@@ -1002,14 +1002,15 @@
             "5일선지지"
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/108490/total",
-          "highest_price": 306000,
+          "highest_price": 316000,
           "lowest_price": 279000,
-          "max_return_pct": 8.13,
-          "status": "1차 분할 달성",
+          "max_return_pct": 11.66,
+          "status": "2차 전량 달성",
           "is_blocked_sim": true,
-          "completed": false,
-          "holding_days": 2,
-          "is_success": true
+          "completed": true,
+          "holding_days": 3,
+          "is_success": true,
+          "final_return_pct": 11.66
         },
         {
           "code": "326030",
@@ -1092,7 +1093,7 @@
           "final_return_pct": 0.3
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": true,
       "risk_score": 90
     },
@@ -1129,14 +1130,15 @@
             "5일선지지"
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/108490/total",
-          "highest_price": 306000,
+          "highest_price": 316000,
           "lowest_price": 292500,
-          "max_return_pct": 7.37,
-          "status": "1차 분할 달성",
+          "max_return_pct": 10.88,
+          "status": "2차 전량 달성",
           "is_blocked_sim": false,
-          "completed": false,
-          "holding_days": 1,
-          "is_success": true
+          "completed": true,
+          "holding_days": 2,
+          "is_success": true,
+          "final_return_pct": 10.88
         },
         {
           "code": "128940",
@@ -1168,14 +1170,15 @@
             "안정적손익비"
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/128940/total",
-          "highest_price": 506000,
+          "highest_price": 523000,
           "lowest_price": 477000,
-          "max_return_pct": 7.43,
-          "status": "1차 분할 달성",
+          "max_return_pct": 11.04,
+          "status": "2차 전량 달성",
           "is_blocked_sim": true,
-          "completed": false,
-          "holding_days": 1,
-          "is_success": true
+          "completed": true,
+          "holding_days": 2,
+          "is_success": true,
+          "final_return_pct": 11.04
         },
         {
           "code": "259960",
@@ -1208,12 +1211,12 @@
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/259960/total",
           "highest_price": 214000,
-          "lowest_price": 208500,
+          "lowest_price": 206500,
           "max_return_pct": 2.15,
-          "status": "진행중 (1일차)",
+          "status": "진행중 (2일차)",
           "is_blocked_sim": true,
           "completed": false,
-          "holding_days": 1
+          "holding_days": 2
         }
       ],
       "evaluated": false,
@@ -1253,16 +1256,18 @@
             "5일선지지"
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/263860/total",
-          "highest_price": 40600,
-          "lowest_price": 40600,
-          "max_return_pct": 0.0,
-          "status": "진행중",
+          "highest_price": 47800,
+          "lowest_price": 40950,
+          "max_return_pct": 17.01,
+          "status": "2차 전량 달성",
           "is_blocked_sim": false,
-          "completed": false,
-          "holding_days": 0
+          "completed": true,
+          "holding_days": 1,
+          "is_success": true,
+          "final_return_pct": 17.01
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
       "risk_score": 21
     }
