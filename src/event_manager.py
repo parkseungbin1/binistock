@@ -7,6 +7,7 @@ BiniStock 주요일정 & 이벤트 인텔리전스 엔진 (src/event_manager.py)
 - 야간 오버나잇 악재 방패(Risk Guard) & 호재 모멘텀 창(Catalyst Booster) 양방향 판정
 """
 import os
+import re
 import json
 import html
 import logging
@@ -237,17 +238,19 @@ def extract_burn_catalysts(ref_date: date = None) -> list:
                 sub = sub.replace("<b>", "").replace("</b>", "").strip()
                 ratio_pct = float(sub)
 
-            # 소각예정일 추출
+            # 소각예정일 추출 (HTML 태그 혼입 방지를 위해 YYYY-MM-DD 정규식 추출)
             burn_date_str = ""
             burn_d_day = None
             if "소각예정일:" in card_html:
-                d_part = card_html.split("소각예정일:")[1].split("|")[0].strip()
-                burn_date_str = d_part.replace(".", "-")
-                try:
-                    b_date = datetime.strptime(burn_date_str, "%Y-%m-%d").date()
-                    burn_d_day = (b_date - ref_date).days
-                except Exception:
-                    pass
+                d_part = card_html.split("소각예정일:")[1].split("|")[0]
+                m_dt = re.search(r'(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})', d_part)
+                if m_dt:
+                    burn_date_str = f"{int(m_dt.group(1)):04d}-{int(m_dt.group(2)):02d}-{int(m_dt.group(3)):02d}"
+                    try:
+                        b_date = datetime.strptime(burn_date_str, "%Y-%m-%d").date()
+                        burn_d_day = (b_date - ref_date).days
+                    except Exception:
+                        pass
 
             corp_name = html.unescape(corp_name).strip() if corp_name else ""
             if corp_name and 0 < ratio_pct <= 50.0:  # 50% 초과는 무상감자/합병 등 이상치 배제
@@ -371,19 +374,19 @@ def evaluate_overnight_event_risk(ref_datetime: datetime = None) -> dict:
                 if us_only and country and not is_us:
                     continue
                 if any(kw in ev_name_low for kw in kw_tuple):
-                    # 동일 유형 지표(예: Core PCE MoM + YoY 동시 발표) 중복 가산 방지
+                    # 동일 유형 지표(예: Core PCE MoM + YoY 동시 발표) 중복 가산 및 중복 pill 노출 방지
                     dedup_key = f"{ev_date}:{desc}"
-                    time_str = ev.get("time", "")
-                    detected_shocks.append({
-                        "event": ev_name,
-                        "desc": desc,
-                        "date": ev_date.strftime("%Y-%m-%d"),
-                        "time": time_str,
-                        "country": country,
-                        "weight": weight if dedup_key not in seen_desc_keys else 0
-                    })
                     if dedup_key not in seen_desc_keys:
                         seen_desc_keys.add(dedup_key)
+                        time_str = ev.get("time", "")
+                        detected_shocks.append({
+                            "event": ev_name,
+                            "desc": desc,
+                            "date": ev_date.strftime("%Y-%m-%d"),
+                            "time": time_str,
+                            "country": country,
+                            "weight": weight
+                        })
                         total_risk_score += weight
                     break
         except Exception:
@@ -419,10 +422,11 @@ def evaluate_overnight_event_risk(ref_datetime: datetime = None) -> dict:
             q_dday = next_quad.get("d_day")
             q_date = next_quad.get("date", "")
             # D-1(익일 또는 금→월 만기) 또는 D-0(당일 장중 15:30 이전)일 때 경계
+            hm_ref = ref_datetime.hour * 100 + ref_datetime.minute
             is_quad_target = (
                 (q_date == next_day.strftime("%Y-%m-%d"))
                 or (is_friday and q_date == window_end_date.strftime("%Y-%m-%d"))
-                or (q_dday == 0 and q_date == cur_date.strftime("%Y-%m-%d") and ref_datetime.hour < 15)
+                or (q_dday == 0 and q_date == cur_date.strftime("%Y-%m-%d") and hm_ref < 1530)
             )
             if is_quad_target:
                 dedup_key = f"{q_date}:네마녀의날"

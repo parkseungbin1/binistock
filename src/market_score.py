@@ -432,9 +432,17 @@ def get_closing_betting_guide():
     if ai_risk_val is not None and ai_risk_val > 70:
         core_action = f"🔴 AI 리스크 {ai_risk_val}점(70점 초과) — 자동매매 전면 차단 (현금 100% 보존)"
         betting_label = "[AI 리스크 패닉 차단 | 현금 100%]"
+        guide = (
+            f"• <b>전략</b>: 9대 복합 AI 리스크가 {ai_risk_val}점으로 패닉 차단 구간(>70점)입니다. 정규장 신규 진입을 전면 보류합니다.\n"
+            "• <b>원칙</b>: 현금 100%를 보존하고 19:40 NXT 야간 리스크 변화를 점검하세요."
+        )
     elif ai_risk_val is not None and ai_risk_val > 60:
         core_action = f"🟠 AI 리스크 {ai_risk_val}점(61~70점) — 역추세 S+(95점↑) 소액 예외 외 관망"
         betting_label = "[약세장 경계 | 역추세 95점↑ 소액 예외]"
+        guide = (
+            f"• <b>전략</b>: AI 리스크 {ai_risk_val}점 경계 구간(61~70점)입니다. 스윙은 전면 차단되며, 종가는 AI 95점+ 역추세 S+ 예외(소액 30%) 외 현금 관망합니다.\n"
+            "• <b>원칙</b>: 약세장 추격 매수를 자제하고 확실한 방어 비중을 유지하세요."
+        )
 
     now_kst = datetime.now(KST)
     ko_wd = ['월', '화', '수', '목', '금', '토', '일'][now_kst.weekday()]
@@ -591,9 +599,17 @@ def get_evening_betting_guide():
     if ai_risk_val is not None and ai_risk_val > 70:
         core_action = f"🔴 AI 리스크 {ai_risk_val}점(70점 초과) — 자동매매 전면 차단 (현금 100% 보존)"
         betting_label = "[AI 리스크 패닉 차단 | 현금 100%]"
+        guide = (
+            f"• <b>전략</b>: 9대 복합 AI 리스크가 {ai_risk_val}점으로 패닉 차단 구간(>70점)입니다. 정규장 신규 진입을 전면 보류합니다.\n"
+            "• <b>원칙</b>: 현금 100%를 보존하고 19:40 NXT 야간 리스크 변화를 점검하세요."
+        )
     elif ai_risk_val is not None and ai_risk_val > 60:
         core_action = f"🟠 AI 리스크 {ai_risk_val}점(61~70점) — 역추세 S+(95점↑) 소액 예외 외 관망"
         betting_label = "[약세장 경계 | 역추세 95점↑ 소액 예외]"
+        guide = (
+            f"• <b>전략</b>: AI 리스크 {ai_risk_val}점 경계 구간(61~70점)입니다. 스윙은 전면 차단되며, 종가는 AI 95점+ 역추세 S+ 예외(소액 30%) 외 현금 관망합니다.\n"
+            "• <b>원칙</b>: 약세장 추격 매수를 자제하고 확실한 방어 비중을 유지하세요."
+        )
 
     now_kst = datetime.now(KST)
     ko_wd = ['월', '화', '수', '목', '금', '토', '일'][now_kst.weekday()]

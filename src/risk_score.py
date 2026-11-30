@@ -86,8 +86,10 @@ def compute_risk_score(context: dict) -> int:
     except Exception:
         fx_level = 1350.0
 
-    cnn_score = float(context.get('cnn_score', 50.0) or 50.0)
-    vix = float(context.get('vix', 18.0) or 18.0)
+    _cnn_raw = context.get('cnn_score')
+    cnn_score = float(50.0 if _cnn_raw is None else _cnn_raw)
+    _vix_raw = context.get('vix')
+    vix = float(18.0 if _vix_raw is None else _vix_raw)
     us10y_diff = float(context.get('us10y', 0.0) or 0.0)
 
     # 국내 외국인·기관 수급 (단위: 억 원)
@@ -130,7 +132,8 @@ def compute_risk_score(context: dict) -> int:
     intraday_tail_risk = clamp(avg_pullback / 1.2) * 6.0
 
     # 시장 상승종목 비율 (Breadth %: 75% 이상 강세장 0점, 반반(50%) 중립장 3.0점, 25% 이하 착시장 6.0점 만점)
-    breadth_pct = float(context.get('breadth_pct', 50.0) or 50.0)
+    _br_raw = context.get('breadth_pct')
+    breadth_pct = float(50.0 if _br_raw is None else _br_raw)
     breadth_risk = clamp((75.0 - breadth_pct) / 50.0) * 6.0
 
     # 6. 원/달러 환율 위험도 (8점 만점 = 등락 속도 6점 + 고환율 레벨 2점)

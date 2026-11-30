@@ -53,29 +53,7 @@ def generate_html():
     kp_close, kp_ratio, kp_for, kp_inst, kp_for_num, kp_inst_num = fetch_kr_market('KOSPI')
     kd_close, kd_ratio, kd_for, kd_inst, kd_for_num, kd_inst_num = fetch_kr_market('KOSDAQ')
 
-    # 2. 4대 가이드 메시지 수집
-    guide_0740 = get_market_score_message('morning_740')
-    guide_0840 = get_market_score_message('morning_840')
-    guide_1510 = get_market_score_message('closing')
-    guide_1940 = get_market_score_message('night')
-
-    # Python 3.12 미만 호환 + JS 템플릿 리터럴 안전 이스케이프 (\, `, ${, </script>)
-    def _esc_js_tpl(txt: str) -> str:
-        return (
-            str(txt)
-            .replace('\\', '\\\\')
-            .replace('`', '\\`')
-            .replace('${', '\\${')
-            .replace('</script>', '<\\/script>')
-        )
-
-    g0740_js = _esc_js_tpl(guide_0740)
-    g0840_js = _esc_js_tpl(guide_0840)
-    g1510_js = _esc_js_tpl(guide_1510)
-    g1940_js = _esc_js_tpl(guide_1940)
-
-    # 2-1. AI 실전 추천 종목 수집 (종가베팅 & 2~5일 스윙)
-    # 2-0. 실시간 복합 AI 리스크 사전 계산
+    # 2-0. 실시간 복합 AI 리스크 사전 계산 & AI 실전 추천 종목 1회 선행 스캔 (가이드 메시지 이중 스캔 방지)
     try:
         from src.risk_score import compute_risk_score
         vix_val_init = float(str(vix_close).replace(',', '')) if vix_close else 20.0
@@ -127,6 +105,27 @@ def generate_html():
         condition_picks = fallback.get('condition', [])
         condition_meta = fallback.get('condition_meta', {})
         hot_sectors = fallback.get('hot_sectors', [])
+
+    # 2. 4대 가이드 메시지 수집 (선행 캐싱된 추천 데이터 즉시 재사용)
+    guide_0740 = get_market_score_message('morning_740')
+    guide_0840 = get_market_score_message('morning_840')
+    guide_1510 = get_market_score_message('closing')
+    guide_1940 = get_market_score_message('night')
+
+    # Python 3.12 미만 호환 + JS 템플릿 리터럴 안전 이스케이프 (\, `, ${, </script>)
+    def _esc_js_tpl(txt: str) -> str:
+        return (
+            str(txt)
+            .replace('\\', '\\\\')
+            .replace('`', '\\`')
+            .replace('${', '\\${')
+            .replace('</script>', '<\\/script>')
+        )
+
+    g0740_js = _esc_js_tpl(guide_0740)
+    g0840_js = _esc_js_tpl(guide_0840)
+    g1510_js = _esc_js_tpl(guide_1510)
+    g1940_js = _esc_js_tpl(guide_1940)
 
     hm_kst = now_kst.hour * 100 + now_kst.minute
     is_closing_window = (now_kst.weekday() < 5) and (1500 <= hm_kst <= 2359)

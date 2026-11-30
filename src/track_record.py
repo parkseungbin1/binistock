@@ -216,93 +216,116 @@ def evaluate_latest_performance():
     now = datetime.now(KST)
     today_str = now.strftime('%Y-%m-%d')
 
-    # 가장 오래된 미검증 일자부터 평가 (최신만 보면 이전 일자가 영원히 '대기'로 남음)
+    # 가장 오래된 미검증 일자부터 평가 (전 종목 스킵 시 7일 경과분은 종결 처리하고 다음 미검증 일자로 진행)
+    pending_targets = [
+        h for h in sorted(history, key=lambda x: x['date'])
+        if not h.get('evaluated', False) and h.get('date') < today_str
+    ]
+    if not pending_targets:
+        return None
+
     target = None
-    for h in sorted(history, key=lambda x: x['date']):
-        if not h.get('evaluated', False) and h.get('date') < today_str:
-            target = h
-            break
-
-    if not target:
-        return None
-
-    picks = target.get('picks', [])
-    if not picks:
-        target['evaluated'] = True
-        save_history(data)
-        return None
-
     results = []
     success_count = 0
+    history_dirty = False
 
-    for p in picks:
-        code = p['code']
-        name = p['name']
-        close_p = p.get('close_price', 0)
-        if close_p <= 0:
+    for cand in pending_targets:
+        picks = cand.get('picks', [])
+        if not picks:
+            cand['evaluated'] = True
+            history_dirty = True
             continue
 
+        cand_results = []
+        cand_success = 0
+        for p in picks:
+            code = p['code']
+            name = p['name']
+            close_p = p.get('close_price', 0)
+            if close_p <= 0:
+                continue
+
+            try:
+                df = fdr.DataReader(code)
+                if df.empty or len(df) < 2:
+                    continue
+
+                # 추천일 '다음 거래일' 시초가 사용 (마지막 행이 아닌)
+                nxt = df[df.index.strftime('%Y-%m-%d') > cand['date']]
+                if nxt.empty:
+                    continue
+
+                open_p = float(nxt['Open'].iloc[0])
+                high_p = float(nxt['High'].iloc[0])
+                low_p = float(nxt['Low'].iloc[0])
+                if cand['date'] in df.index:
+                    close_raw = df.loc[cand['date'], 'Close']
+                    close_p = int(close_raw.iloc[-1] if hasattr(close_raw, 'iloc') else close_raw)
+                    p['close_price'] = close_p
+                    p['price'] = close_p
+                    p['target_1'] = int(round(close_p * 1.03))
+                    p['target_2'] = int(round(close_p * 1.05))
+                    p['stop_loss'] = int(round(close_p * 0.98))
+                    p['support_price'] = int(round(close_p * 0.98))
+                gap_pct = ((open_p - close_p) / close_p) * 100
+                high_pct = ((high_p - close_p) / close_p) * 100
+                low_pct = ((low_p - close_p) / close_p) * 100
+
+                is_success = (gap_pct >= 1.5) or (high_pct >= 3.0)
+                if is_success:
+                    cand_success += 1
+
+                p['open_price'] = int(open_p)
+                p['next_high_price'] = int(high_p)
+                p['next_low_price'] = int(low_p)
+                p['gap_pct'] = round(gap_pct, 2)
+                p['high_pct'] = round(high_pct, 2)
+                p['low_pct'] = round(low_pct, 2)
+                p['path_whipsaw'] = bool(low_pct <= -2.0 and high_pct >= 2.0)
+                p['is_success'] = is_success
+                # 경로 의존성(장중 저점 -2% 터치 여부) + 거래비용(0.23%) 반영 보수적 재현 수익률
+                cost_pct = 0.23
+                if gap_pct <= -2.0:
+                    p['plan_return_pct'] = round(gap_pct - cost_pct, 2)
+                elif low_pct <= -2.0 and high_pct < 2.0:
+                    p['plan_return_pct'] = round(-2.0 - cost_pct, 2)
+                elif low_pct <= -2.0 and high_pct >= 2.0:
+                    # 장중 손절선(-2%)과 익절선(+2%) 동시 터치 혼조일: 50% 손절 + 50% 분할익절 보수 혼합
+                    _a = 2.0
+                    _b = 5.0 if high_pct >= 5.0 else gap_pct
+                    opt_ret = 0.5 * _a + 0.5 * _b
+                    p['plan_return_pct'] = round(0.5 * (-2.0) + 0.5 * opt_ret - cost_pct, 2)
+                else:
+                    _a = 2.0 if high_pct >= 2.0 else gap_pct
+                    _b = 5.0 if high_pct >= 5.0 else gap_pct
+                    p['plan_return_pct'] = round(0.5 * _a + 0.5 * _b - cost_pct, 2)
+
+                badge = "🎯 갭상승 성공" if is_success else ("✨ 보합권" if gap_pct >= 0 else "🔻 갭하락")
+                cand_results.append(f"• <b>{name}</b>: 종가 {close_p:,}원 → 시초가 {int(open_p):,}원 (<b>{gap_pct:+.2f}%</b> {badge})")
+            except Exception as e:
+                logger.warning(f"성과 평가 실패 ({name}): {e}")
+
+        if cand_results:
+            target = cand
+            results = cand_results
+            success_count = cand_success
+            break
+
+        # 7일 이상 경과했는데도 전 종목 시세 조회 불가(거래정지 등)이면 큐 정체 방지를 위해 종결 처리
         try:
-            df = fdr.DataReader(code)
-            if df.empty or len(df) < 2:
-                continue
+            age_days = (now.date() - datetime.strptime(cand['date'], '%Y-%m-%d').date()).days
+            if age_days >= 7:
+                cand['evaluated'] = True
+                cand['success_count'] = 0
+                cand['total_count'] = 0
+                history_dirty = True
+                logger.warning(f"성과 평가 큐 정체 방지: {cand['date']} 전 종목 조회 불가({age_days}일 경과) → 평가 종결 처리")
+        except Exception:
+            pass
 
-            # 추천일 '다음 거래일' 시초가 사용 (마지막 행이 아닌)
-            nxt = df[df.index.strftime('%Y-%m-%d') > target['date']]
-            if nxt.empty:
-                continue
-
-            open_p = float(nxt['Open'].iloc[0])
-            high_p = float(nxt['High'].iloc[0])
-            low_p = float(nxt['Low'].iloc[0])
-            if target['date'] in df.index:
-                close_raw = df.loc[target['date'], 'Close']
-                close_p = int(close_raw.iloc[-1] if hasattr(close_raw, 'iloc') else close_raw)
-                p['close_price'] = close_p
-                p['price'] = close_p
-                p['target_1'] = int(round(close_p * 1.03))
-                p['target_2'] = int(round(close_p * 1.05))
-                p['stop_loss'] = int(round(close_p * 0.98))
-                p['support_price'] = int(round(close_p * 0.98))
-            gap_pct = ((open_p - close_p) / close_p) * 100
-            high_pct = ((high_p - close_p) / close_p) * 100
-            low_pct = ((low_p - close_p) / close_p) * 100
-
-            is_success = (gap_pct >= 1.5) or (high_pct >= 3.0)
-            if is_success:
-                success_count += 1
-
-            p['open_price'] = int(open_p)
-            p['next_high_price'] = int(high_p)
-            p['next_low_price'] = int(low_p)
-            p['gap_pct'] = round(gap_pct, 2)
-            p['high_pct'] = round(high_pct, 2)
-            p['low_pct'] = round(low_pct, 2)
-            p['path_whipsaw'] = bool(low_pct <= -2.0 and high_pct >= 2.0)
-            p['is_success'] = is_success
-            # 경로 의존성(장중 저점 -2% 터치 여부) + 거래비용(0.23%) 반영 보수적 재현 수익률
-            cost_pct = 0.23
-            if gap_pct <= -2.0:
-                p['plan_return_pct'] = round(gap_pct - cost_pct, 2)
-            elif low_pct <= -2.0 and high_pct < 2.0:
-                p['plan_return_pct'] = round(-2.0 - cost_pct, 2)
-            elif low_pct <= -2.0 and high_pct >= 2.0:
-                # 장중 손절선(-2%)과 익절선(+2%) 동시 터치 혼조일: 50% 손절 + 50% 분할익절 보수 혼합
-                _a = 2.0
-                _b = 5.0 if high_pct >= 5.0 else gap_pct
-                opt_ret = 0.5 * _a + 0.5 * _b
-                p['plan_return_pct'] = round(0.5 * (-2.0) + 0.5 * opt_ret - cost_pct, 2)
-            else:
-                _a = 2.0 if high_pct >= 2.0 else gap_pct
-                _b = 5.0 if high_pct >= 5.0 else gap_pct
-                p['plan_return_pct'] = round(0.5 * _a + 0.5 * _b - cost_pct, 2)
-
-            badge = "🎯 갭상승 성공" if is_success else ("✨ 보합권" if gap_pct >= 0 else "🔻 갭하락")
-            results.append(f"• <b>{name}</b>: 종가 {close_p:,}원 → 시초가 {int(open_p):,}원 (<b>{gap_pct:+.2f}%</b> {badge})")
-        except Exception as e:
-            logger.warning(f"성과 평가 실패 ({name}): {e}")
-
-    if not results:
+    if not target or not results:
+        if history_dirty:
+            save_history(data)
         return None
 
     target['evaluated'] = True
