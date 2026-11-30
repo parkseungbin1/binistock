@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 16:35:45",
+  "updated_at": "2026-11-30 19:23:44",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -135,14 +135,6 @@
       "tag": "🔥 시총 4.91% 소각 예정 (D-1)"
     },
     {
-      "corp_name": "에스원",
-      "ratio_pct": 4.01,
-      "burn_date": "2026-11-30",
-      "d_day": 0,
-      "boost_score": 4,
-      "tag": "🔥 시총 4.01% 소각 예정 (D-0)"
-    },
-    {
       "corp_name": "케이씨씨",
       "ratio_pct": 3.41,
       "burn_date": "2026-12-03",
@@ -272,11 +264,6 @@
       "boost_score": 4,
       "tag": "🔥 시총 4.91% 소각 예정 (D-1)",
       "reason": "자사주 시총 4.91% 영구소각 호재"
-    },
-    "에스원": {
-      "boost_score": 4,
-      "tag": "🔥 시총 4.01% 소각 예정 (D-0)",
-      "reason": "자사주 시총 4.01% 영구소각 호재"
     },
     "케이씨씨": {
       "boost_score": 4,
