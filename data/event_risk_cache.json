@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30 13:03:33",
+  "updated_at": "2026-11-30 14:05:51",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -125,14 +125,6 @@
       "d_day": 1,
       "boost_score": 4,
       "tag": "🔥 시총 4.91% 소각 예정 (D-1)"
-    },
-    {
-      "corp_name": "매일홀딩스",
-      "ratio_pct": 4.85,
-      "burn_date": "2026-12-07",
-      "d_day": 7,
-      "boost_score": 4,
-      "tag": "🔥 시총 4.85% 소각 예정 (D-7)"
     },
     {
       "corp_name": "에스원",
@@ -275,11 +267,6 @@
       "boost_score": 4,
       "tag": "🔥 시총 4.91% 소각 예정 (D-1)",
       "reason": "자사주 시총 4.91% 영구소각 호재"
-    },
-    "매일홀딩스": {
-      "boost_score": 4,
-      "tag": "🔥 시총 4.85% 소각 예정 (D-7)",
-      "reason": "자사주 시총 4.85% 영구소각 호재"
     },
     "에스원": {
       "boost_score": 4,
