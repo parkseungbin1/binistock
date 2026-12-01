@@ -255,6 +255,11 @@ def evaluate_latest_performance():
                 if nxt.empty:
                     continue
 
+                # 다음 거래일이 오늘이고 아직 정규장 마감(15:35) 전이면 미완성 일봉 조기 확정 방지
+                nxt_date_str = nxt.index[0].strftime('%Y-%m-%d')
+                if nxt_date_str == today_str and (now.hour * 100 + now.minute) < 1535:
+                    continue
+
                 open_p = float(nxt['Open'].iloc[0])
                 high_p = float(nxt['High'].iloc[0])
                 low_p = float(nxt['Low'].iloc[0])

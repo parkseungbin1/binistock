@@ -1808,23 +1808,12 @@
           "sr_status": "⚡ 20일선 지지 우상향 파동",
           "support_price": 9232,
           "next_resistance": "9,900원 (+5.9%)",
-          "chart_url": "https://m.stock.naver.com/domestic/stock/036540/total",
-          "open_price": 9400,
-          "next_high_price": 9400,
-          "next_low_price": 9120,
-          "gap_pct": -0.21,
-          "high_pct": -0.21,
-          "low_pct": -3.18,
-          "path_whipsaw": false,
-          "is_success": false,
-          "plan_return_pct": -2.23
+          "chart_url": "https://m.stock.naver.com/domestic/stock/036540/total"
         }
       ],
-      "evaluated": true,
+      "evaluated": false,
       "blocked": false,
-      "risk_score": 27,
-      "success_count": 0,
-      "total_count": 1
+      "risk_score": 27
     }
   ]
 }
