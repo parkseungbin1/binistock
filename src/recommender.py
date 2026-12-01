@@ -1908,14 +1908,18 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             _amount_won = float(_row.get('Amount') or 0)
             _marcap = float(_row.get('Marcap') or 0)
 
-            # 누락되었거나 OHLC 미보정(Open==Close==High==Low) 종목 실시간 보정
-            if _close_p <= 0 or (_open_p == _close_p == _high_p == _low_p):
+            # 누락되었거나 OHLC 미보정(Open==Close==High==Low) 또는 장 개장 전 거래대금 0원 리셋 시 직전 거래일 실측 보정
+            if _close_p <= 0 or _amount_won <= 0 or (_open_p == _close_p == _high_p == _low_p):
                 try:
-                    _pr = _req.get(f'https://m.stock.naver.com/api/stock/{_code}/price?pageSize=1&page=1', headers=_nh, timeout=4)
+                    _pr = _req.get(f'https://m.stock.naver.com/api/stock/{_code}/price?pageSize=2&page=1', headers=_nh, timeout=4)
                     if _pr.status_code == 200:
                         _pd_list = _pr.json()
                         if isinstance(_pd_list, list) and _pd_list:
+                            # 09:00 이전(장 개장 전) 첫 행 거래량이 0이면 직전 거래일(어제 마감) 데이터 사용
                             _pd = _pd_list[0]
+                            _v0 = float(str(_pd.get('accumulatedTradingVolume', 0)).replace(',', '') or 0)
+                            if _v0 <= 0 and len(_pd_list) >= 2:
+                                _pd = _pd_list[1]
                             _close_p = float(str(_pd.get('closePrice', _close_p)).replace(',', '') or _close_p)
                             _open_p = float(str(_pd.get('openPrice', _close_p)).replace(',', '') or _close_p)
                             _high_p = float(str(_pd.get('highPrice', _close_p)).replace(',', '') or _close_p)
