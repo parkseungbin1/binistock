@@ -1211,15 +1211,17 @@
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/259960/total",
           "highest_price": 214000,
-          "lowest_price": 206000,
+          "lowest_price": 202500,
           "max_return_pct": 2.15,
-          "status": "진행중 (2일차)",
+          "status": "손절 이탈",
           "is_blocked_sim": true,
-          "completed": false,
-          "holding_days": 2
+          "completed": true,
+          "holding_days": 3,
+          "is_success": false,
+          "final_return_pct": -3.0
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
       "risk_score": 47
     },
@@ -1304,16 +1306,18 @@
             "5일선지지"
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/108490/total",
-          "highest_price": 303500,
-          "lowest_price": 303500,
-          "max_return_pct": 0.0,
-          "status": "진행중",
+          "highest_price": 301500,
+          "lowest_price": 293000,
+          "max_return_pct": -0.82,
+          "status": "손절 이탈",
           "is_blocked_sim": false,
-          "completed": false,
-          "holding_days": 0
+          "completed": true,
+          "holding_days": 1,
+          "is_success": false,
+          "final_return_pct": -3.0
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
       "risk_score": 27
     }
