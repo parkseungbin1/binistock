@@ -2211,5 +2211,196 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     return res
 
 
+def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_codes=None, swing_codes=None) -> list:
+    """
+    키움 자동매매봇 전용 초고속 조건검색식 단독 채점 엔진 (2~4초 완료).
+    - 전체 469종목 스캔 및 Track 1~4 실행을 생략하고 전달된 조건식 종목들만 병렬 채점합니다.
+    - 채점 공식은 Track 5(정석 B: 기본 40 + 핵심 55 + 알파 20 → 99 상한)와 100% 동일합니다.
+    """
+    if not items:
+        return []
+
+    import requests as _req
+    _nh = {'User-Agent': 'Mozilla/5.0'}
+    _closing_set = set(closing_codes or ())
+    _swing_set = set(swing_codes or ())
+
+    # 최근 30일 고승률 섹터 자가보정 (로컬 JSON 읽기 — 0.01초)
+    winning_sectors = set()
+    try:
+        try:
+            from src.track_record import get_self_tuning_insights
+        except ImportError:
+            from track_record import get_self_tuning_insights
+        winning_sectors = get_self_tuning_insights().get('winning_sectors', set())
+    except Exception:
+        pass
+
+    def _score_one(_item):
+        _code = str(_item.get('code', '')).strip() if isinstance(_item, dict) else str(_item).strip()
+        if not _code:
+            return None
+        _name = str(_item.get('name', '')).strip() if isinstance(_item, dict) else _code
+        _market = 'KRX'
+        _close_p = _open_p = _high_p = _low_p = _chg_pct = _amount_won = _marcap = 0.0
+        _stock_sec = '주도주'
+
+        # 1) 일봉 최신 2건 조회 (장 개장 전 거래량 0이면 직전 거래일 보정)
+        try:
+            _pr = _req.get(f'https://m.stock.naver.com/api/stock/{_code}/price?pageSize=2&page=1', headers=_nh, timeout=3)
+            if _pr.status_code == 200:
+                _pd_list = _pr.json()
+                if isinstance(_pd_list, list) and _pd_list:
+                    _pd = _pd_list[0]
+                    _v0 = float(str(_pd.get('accumulatedTradingVolume', 0)).replace(',', '') or 0)
+                    if _v0 <= 0 and len(_pd_list) >= 2:
+                        _pd = _pd_list[1]
+                    _close_p = float(str(_pd.get('closePrice', 0)).replace(',', '') or 0)
+                    _open_p = float(str(_pd.get('openPrice', _close_p)).replace(',', '') or _close_p)
+                    _high_p = float(str(_pd.get('highPrice', _close_p)).replace(',', '') or _close_p)
+                    _low_p = float(str(_pd.get('lowPrice', _close_p)).replace(',', '') or _close_p)
+                    _chg_pct = float(str(_pd.get('fluctuationsRatio', 0)).replace(',', '') or 0)
+                    _vol_raw = float(str(_pd.get('accumulatedTradingVolume', 0)).replace(',', '') or 0)
+                    if _vol_raw > 0 and _close_p > 0:
+                        _amount_won = _vol_raw * _close_p
+        except Exception:
+            pass
+
+        # 2) integration API 1회 호출로 시총 + 외인/기관 수급 동시 확보
+        _major_flow = {'is_dual_buy': False, 'is_organ_accum': False, 'is_major_dump': False, 'toxic_disclosure': None}
+        try:
+            _ir = _req.get(f'https://m.stock.naver.com/api/stock/{_code}/integration', headers=_nh, timeout=3)
+            if _ir.status_code == 200:
+                _ij = _ir.json() or {}
+                if _ij.get('stockName'):
+                    _name = str(_ij['stockName'])
+                _ind = str(_ij.get('industryCode') or _ij.get('industryName') or '')
+                if _ind:
+                    _stock_sec = _ind[:8]
+                for _ti in (_ij.get('totalInfos') or []):
+                    if _ti.get('code') == 'marketValue':
+                        _mv_s = str(_ti.get('value', '')).replace(',', '')
+                        _jo_m = re.search(r'(\d+)조', _mv_s)
+                        _ek_m = re.search(r'(\d+)억', _mv_s)
+                        _mc_e = (int(_jo_m.group(1)) * 10000 if _jo_m else 0) + (int(_ek_m.group(1)) if _ek_m else 0)
+                        if _mc_e > 0:
+                            _marcap = float(_mc_e * 1e8)
+                    elif _ti.get('code') == 'accumulatedTradingValue' and _amount_won <= 0:
+                        _tv_s = str(_ti.get('value', '')).replace(',', '').replace('백만', '').strip()
+                        if _tv_s.isdigit():
+                            _amount_won = float(_tv_s) * 1e6
+                _infos = _ij.get('dealTrendInfos', [])[:3]
+                if _infos:
+                    _fl = _parse_signed_int(_infos[0].get('foreignerPureBuyQuant'))
+                    _ol = _parse_signed_int(_infos[0].get('organPureBuyQuant'))
+                    _f3 = sum(_parse_signed_int(x.get('foreignerPureBuyQuant')) for x in _infos)
+                    _o3 = sum(_parse_signed_int(x.get('organPureBuyQuant')) for x in _infos)
+                    _major_flow['is_dual_buy'] = (_f3 > 0 and _o3 > 0) or (_fl > 0 and _ol > 0)
+                    _major_flow['is_organ_accum'] = (not _major_flow['is_dual_buy']) and (_o3 > 0 and _ol > 0)
+                    _major_flow['is_major_dump'] = (_f3 < 0 and _o3 < 0 and _ol < 0)
+        except Exception:
+            pass
+
+        if _close_p <= 0:
+            return None
+
+        _amount_eok = _amount_won / 1e8
+        _marcap_str = format_marcap(_marcap)
+        _head_ratio = (_high_p - _close_p) / (_high_p - _low_p) if _high_p > _low_p else 0.0
+        _sr = analyze_support_resistance(_code, _name)
+        _sr_score = _sr.get('sr_score', 0.0) if _sr else 0.0
+        _sr_status = _sr.get('status', '60일 추세 돌파 스캔') if _sr else '60일 추세 돌파 스캔'
+        _rvol = _sr.get('rvol', 1.5) if _sr else 1.5
+        _turnover_pct = round((_amount_eok / (_marcap / 1e8)) * 100, 2) if _marcap > 0 else 0.0
+        _micro = analyze_intraday_microstructure(_code, _close_p)
+
+        _abs_vol_score = min((_amount_eok / 500.0) * 13.0, 13.0)
+        _turn_req_pct = 0.5 if _marcap >= 50000 * 1e8 else 3.0
+        _turnover_score = min((_turnover_pct / _turn_req_pct) * 5.0, 5.0)
+        _sr_weighted = 14.0 if _sr_score >= 25.0 else (12.0 if _sr_score >= 15.0 else (9.0 if _sr_score > 0 else 0.0))
+        _candle_score = max(0.0, (1.0 - _head_ratio) * 8.0)
+        _score = 40.0 + _abs_vol_score + _turnover_score + _sr_weighted + _candle_score
+
+        _reasons = [
+            "🎯 조건식('60일이상추가 1000억') 포착",
+            f"거래대금 {int(_amount_eok):,}억(시총회전율 {_turnover_pct:.1f}%)",
+            f"캔들 완성도(윗꼬리 {int(_head_ratio*100)}%)"
+        ]
+        if _rvol > 1.0:
+            _score += min(((_rvol - 1.0) / 1.2) * 4.0, 4.0)
+        if _micro:
+            _vwap_diff = _micro.get('vwap_diff_pct', 0.0)
+            _auc_diff = _micro.get('closing_auction_diff', 0.0)
+            if _vwap_diff >= 0:
+                _score += 4.0
+            if _auc_diff >= 0.3:
+                _score += 2.0
+            if _micro.get('is_morning_dump'):
+                _score -= 6.0
+
+        _sec_bonus = 0.0
+        if _code in _closing_set or _code in _swing_set or _stock_sec in winning_sectors:
+            _sec_bonus += 4.0
+        _score += min(_sec_bonus, 8.0)
+
+        if _head_ratio > 0.38:
+            _score -= 6.0
+        if _major_flow.get('is_dual_buy'):
+            _score += 7.0
+        elif _major_flow.get('is_organ_accum'):
+            _score += 5.5
+        elif _major_flow.get('is_major_dump'):
+            _score -= 5.0
+        else:
+            _score += 2.0
+
+        _cat_info = fetch_stock_catalyst(_code, _name, _stock_sec)
+        _cat_tier = _cat_info.get('tier', 'B')
+        _cat_weight_map = {'S+': 10.0, 'S': 8.0, 'A': 5.0, 'B': 0.0, 'C': -8.0, 'F': -20.0}
+        _score += _cat_weight_map.get(_cat_tier, 0.0)
+
+        _disp20_pct = _sr.get('disp20_pct', 0.0) if _sr else 0.0
+        _disp60_pct = _sr.get('disp60_pct', 0.0) if _sr else 0.0
+        _chg_5d_pct = _sr.get('chg_5d_pct', 0.0) if _sr else 0.0
+        _cond_overheat = (_disp20_pct > 28.0) or (_disp60_pct > 50.0) or (_chg_5d_pct > 35.0)
+        if _cond_overheat:
+            _score -= 10.0
+
+        if _cat_tier == 'F':
+            _score = min(_score, 74.0)
+        elif _head_ratio > 0.38:
+            _score = min(_score, 79.0)
+        elif _cond_overheat:
+            _score = min(_score, 84.0)
+        _score = max(0.0, min(_score, 99.0))
+
+        return {
+            'code': _code,
+            'name': _name,
+            'market': _market,
+            'sector': _stock_sec,
+            'price': int(_close_p),
+            'change_pct': round(_chg_pct, 2),
+            'amount_eok': int(_amount_eok),
+            'target_1': int(_close_p * 1.025),
+            'target_2': int(_close_p * 1.05),
+            'stop_loss': int(_close_p * 0.98),
+            'score': int(round(_score)),
+            'reason': " · ".join(_reasons),
+            'catalyst': _cat_info.get('title', ''),
+            'marcap': int(_marcap),
+            'marcap_str': _marcap_str,
+            'turnover_pct': _turnover_pct,
+        }
+
+    scored = []
+    with ThreadPoolExecutor(max_workers=6) as _ex:
+        for _res in _ex.map(_score_one, items[:15]):
+            if _res:
+                scored.append(_res)
+    scored.sort(key=lambda x: x['score'], reverse=True)
+    return scored
+
+
 def get_fallback_recommendations():
     return {"regime": {"status": "neutral", "badge": "정밀 선별", "badge_class": "regime-neutral", "message": "원칙 준수", "position_advice": "현금 관망"}, "closing": [], "swing": [], "breakout": [], "pullback": [], "condition": [], "condition_meta": {}, "hot_sectors": []}
