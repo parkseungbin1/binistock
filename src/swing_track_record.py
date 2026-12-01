@@ -504,7 +504,7 @@ def render_monthly_swing_history_html():
             else:
                 badge = f'<span class="res-badge wait">⏳ 진행중 ({h_days}일차, 최고 {max_ret:+.2f}%)</span>'
 
-            if not p_blocked:
+            if not p_blocked and not is_sub_score:
                 if '손절' in status:
                     res_str = f"{h_date} 종가 {entry_p:,}원 → 최저 <b>{low_p:,}원</b> (<span class='down'>{min_ret:+.2f}%</span> · 1차목표 +5% 미달, 반등최고 {max_ret:+.2f}%) {badge}"
                 elif '본절' in status:
