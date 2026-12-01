@@ -264,6 +264,9 @@ def evaluate_swing_performance():
                 p['target_1_pct'], p['target_2_pct'], p['stop_loss_pct'] = '+5.0%', '+9.0%', '-3.0%'
 
                 sub = df[df.index.strftime('%Y-%m-%d') > h_date].head(MAX_HOLD_DAYS)
+                # 정규장 마감(15:35) 전에는 오늘 미완성 일봉을 제외하여 장중 조기 확정 방지
+                if (now.hour * 100 + now.minute) < 1535 and not sub.empty:
+                    sub = sub[sub.index.strftime('%Y-%m-%d') < today_str]
                 if sub.empty:
                     all_done = False
                     continue
@@ -467,7 +470,8 @@ def render_monthly_swing_history_html():
                 score_tag = f" <span class='hist-marcap' style='{sc_style} font-weight:700;'>⭐ AI {sc_i}점</span>"
             else:
                 score_tag = ""
-            p_blocked = is_blocked or ('차단' in status) or bool(p.get('is_blocked_sim'))
+            is_sub_score = (raw_sc is not None and int(round(float(raw_sc))) < 85) and not is_blocked and ('차단' not in status)
+            p_blocked = is_blocked or ('차단' in status) or (bool(p.get('is_blocked_sim')) and not is_sub_score)
 
             fin_ret = p.get('final_return_pct', 0.0) or 0.0
             completed = p.get('completed', False)
@@ -481,6 +485,12 @@ def render_monthly_swing_history_html():
                     res_str = f"AI 리스크 <b>{risk_pt}점</b> 매수차단 ➔ <b>[사후 {h_days}일 검증]</b> 기준가 {entry_p:,}원 → 최고 <b>{high_p:,}원</b> (<span class='{'up' if max_ret>0 else 'down'}'>{max_ret:+.2f}%</span>) · 최저 {min_ret:+.2f}% ({status}) {badge}"
                 else:
                     res_str = f"AI 리스크 <b>{risk_pt}점</b> 매수차단 · 기준가 <b>{entry_p:,}원</b> ➔ <i>향후 2~5일 사후 주가 검증 대기</i> {badge}"
+            elif is_sub_score:
+                badge = '<span class="res-badge wait" style="background:#1e293b; color:#94a3b8; border:1px solid #475569; font-weight:700;">⏸️ 85점 미만 관망 (미매수)</span>'
+                if completed or h_days > 0:
+                    res_str = f"AI 기준 미달 관망 ➔ <b>[사후 {h_days}일 참고]</b> 기준가 {entry_p:,}원 → 최고 <b>{high_p:,}원</b> (<span class='{'up' if max_ret>0 else 'down'}'>{max_ret:+.2f}%</span>) · 최저 {min_ret:+.2f}% ({status}) {badge}"
+                else:
+                    res_str = f"AI 기준 미달 관망 · 기준가 <b>{entry_p:,}원</b> ➔ <i>사후 참고 대기</i> {badge}"
             elif '2차' in status:
                 badge = f'<span class="res-badge win-gold">🚀 2차 전량 달성 (+{max_ret:.2f}%)</span>'
             elif '1차' in status:

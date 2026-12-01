@@ -97,6 +97,7 @@ def generate_html():
     except Exception as e:
         print(f"추천 종목 수집 실패: {e}")
         fallback = recommender.get_fallback_recommendations()
+        rec_data = fallback
         rec_regime = fallback.get('regime', {})
         closing_picks = fallback['closing']
         swing_picks = fallback['swing']

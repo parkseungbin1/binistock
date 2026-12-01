@@ -253,16 +253,20 @@ def extract_burn_catalysts(ref_date: date = None) -> list:
                         pass
 
             corp_name = html.unescape(corp_name).strip() if corp_name else ""
+            # 이미 소각일이 지난 과거 공시(burn_d_day < 0)는 D--N 오표기 및 종료 호재 가산 방지를 위해 제외
+            if burn_d_day is not None and burn_d_day < 0:
+                continue
             if corp_name and 0 < ratio_pct <= 50.0:  # 50% 초과는 무상감자/합병 등 이상치 배제
                 # 점수 가산점 환산: 7% 이상(+10점), 5% 이상(+7점), 3% 이상(+4점)
                 boost = 10 if ratio_pct >= 7.0 else (7 if ratio_pct >= 5.0 else (4 if ratio_pct >= 3.0 else 0))
+                d_label = "D-Day" if burn_d_day == 0 else f"D-{burn_d_day if burn_d_day is not None else '?'}"
                 burn_catalysts.append({
                     "corp_name": corp_name,
                     "ratio_pct": ratio_pct,
                     "burn_date": burn_date_str,
                     "d_day": burn_d_day,
                     "boost_score": boost,
-                    "tag": f"🔥 시총 {ratio_pct:.2f}% 소각 예정 (D-{burn_d_day if burn_d_day is not None else '?'})"
+                    "tag": f"🔥 시총 {ratio_pct:.2f}% 소각 예정 ({d_label})"
                 })
         except Exception as e:
             logger.debug(f"소각 공시 카드 파싱 예외: {e}")

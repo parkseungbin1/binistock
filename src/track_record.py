@@ -288,22 +288,22 @@ def evaluate_latest_performance():
                 p['low_pct'] = round(low_pct, 2)
                 p['path_whipsaw'] = bool(low_pct <= -2.0 and high_pct >= 2.0)
                 p['is_success'] = is_success
-                # 경로 의존성(장중 저점 -2% 터치 여부) + 거래비용(0.23%) 반영 보수적 재현 수익률
+                # 경로 의존성(장중 저점 -2% 터치 여부) + 40/60(+2.5%/+5.0%) 분할 + 거래비용(0.23%) 반영 보수적 재현 수익률
                 cost_pct = 0.23
                 if gap_pct <= -2.0:
                     p['plan_return_pct'] = round(gap_pct - cost_pct, 2)
-                elif low_pct <= -2.0 and high_pct < 2.0:
+                elif low_pct <= -2.0 and high_pct < 2.5:
                     p['plan_return_pct'] = round(-2.0 - cost_pct, 2)
-                elif low_pct <= -2.0 and high_pct >= 2.0:
-                    # 장중 손절선(-2%)과 익절선(+2%) 동시 터치 혼조일: 50% 손절 + 50% 분할익절 보수 혼합
-                    _a = 2.0
+                elif low_pct <= -2.0 and high_pct >= 2.5:
+                    # 장중 손절선(-2%)과 1차 익절선(+2.5%) 동시 터치 혼조일: 50% 손절 + 50% 분할익절 보수 혼합
+                    _a = 2.5
                     _b = 5.0 if high_pct >= 5.0 else gap_pct
-                    opt_ret = 0.5 * _a + 0.5 * _b
+                    opt_ret = 0.4 * _a + 0.6 * _b
                     p['plan_return_pct'] = round(0.5 * (-2.0) + 0.5 * opt_ret - cost_pct, 2)
                 else:
-                    _a = 2.0 if high_pct >= 2.0 else gap_pct
+                    _a = 2.5 if high_pct >= 2.5 else gap_pct
                     _b = 5.0 if high_pct >= 5.0 else gap_pct
-                    p['plan_return_pct'] = round(0.5 * _a + 0.5 * _b - cost_pct, 2)
+                    p['plan_return_pct'] = round(0.4 * _a + 0.6 * _b - cost_pct, 2)
 
                 badge = "🎯 갭상승 성공" if is_success else ("✨ 보합권" if gap_pct >= 0 else "🔻 갭하락")
                 cand_results.append(f"• <b>{name}</b>: 종가 {close_p:,}원 → 시초가 {int(open_p):,}원 (<b>{gap_pct:+.2f}%</b> {badge})")

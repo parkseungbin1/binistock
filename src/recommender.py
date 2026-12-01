@@ -2266,17 +2266,36 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         except Exception:
             pass
 
-        # 2) integration API 1회 호출로 시총 + 외인/기관 수급 동시 확보
-        _major_flow = {'is_dual_buy': False, 'is_organ_accum': False, 'is_major_dump': False, 'toxic_disclosure': None}
+        # 2) integration API로 시총/업종 확보 + fetch_stock_major_flow(7일)로 외인·기관 수급 및 악재 공시(toxic_disclosure) 검증
         try:
             _ir = _req.get(f'https://m.stock.naver.com/api/stock/{_code}/integration', headers=_nh, timeout=3)
             if _ir.status_code == 200:
                 _ij = _ir.json() or {}
                 if _ij.get('stockName'):
                     _name = str(_ij['stockName'])
-                _ind = str(_ij.get('industryCode') or _ij.get('industryName') or '')
-                if _ind:
-                    _stock_sec = _ind[:8]
+                _ind_txt = f"{_name} {_ij.get('industryName') or ''}"
+                if any(k in _ind_txt for k in ('반도체', '웨이퍼', 'HBM')):
+                    _stock_sec = '반도체'
+                elif any(k in _ind_txt for k in ('2차전지', '배터리', '전지')):
+                    _stock_sec = '2차전지'
+                elif any(k in _ind_txt for k in ('바이오', '제약', '의약', '의료기기')):
+                    _stock_sec = '제약/바이오'
+                elif any(k in _ind_txt for k in ('AI', '인공지능', '로봇')):
+                    _stock_sec = 'AI/로봇'
+                elif any(k in _ind_txt for k in ('전력', '변압기', '전선', '원전', '원자력')):
+                    _stock_sec = '전력/원전'
+                elif any(k in _ind_txt for k in ('방산', '항공', '우주')):
+                    _stock_sec = '방산/우주'
+                elif any(k in _ind_txt for k in ('조선', '해운', '선박')):
+                    _stock_sec = '조선/해운'
+                elif any(k in _ind_txt for k in ('자동차', '자율주행')):
+                    _stock_sec = '자동차/부품'
+                elif any(k in _ind_txt for k in ('통신', '소프트웨어', '보안', 'IT')):
+                    _stock_sec = 'IT/SW'
+                elif any(k in _ind_txt for k in ('기계', '장비')):
+                    _stock_sec = '기계/장비'
+                elif _ij.get('industryName'):
+                    _stock_sec = str(_ij['industryName'])[:8]
                 for _ti in (_ij.get('totalInfos') or []):
                     if _ti.get('code') == 'marketValue':
                         _mv_s = str(_ti.get('value', '')).replace(',', '')
@@ -2289,17 +2308,10 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
                         _tv_s = str(_ti.get('value', '')).replace(',', '').replace('백만', '').strip()
                         if _tv_s.isdigit():
                             _amount_won = float(_tv_s) * 1e6
-                _infos = _ij.get('dealTrendInfos', [])[:3]
-                if _infos:
-                    _fl = _parse_signed_int(_infos[0].get('foreignerPureBuyQuant'))
-                    _ol = _parse_signed_int(_infos[0].get('organPureBuyQuant'))
-                    _f3 = sum(_parse_signed_int(x.get('foreignerPureBuyQuant')) for x in _infos)
-                    _o3 = sum(_parse_signed_int(x.get('organPureBuyQuant')) for x in _infos)
-                    _major_flow['is_dual_buy'] = (_f3 > 0 and _o3 > 0) or (_fl > 0 and _ol > 0)
-                    _major_flow['is_organ_accum'] = (not _major_flow['is_dual_buy']) and (_o3 > 0 and _ol > 0)
-                    _major_flow['is_major_dump'] = (_f3 < 0 and _o3 < 0 and _ol < 0)
         except Exception:
             pass
+
+        _major_flow = fetch_stock_major_flow(_code, toxic_lookback_days=7)
 
         if _close_p <= 0:
             return None
@@ -2308,9 +2320,10 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         _marcap_str = format_marcap(_marcap)
         _head_ratio = (_high_p - _close_p) / (_high_p - _low_p) if _high_p > _low_p else 0.0
         _sr = analyze_support_resistance(_code, _name)
-        _sr_score = _sr.get('sr_score', 0.0) if _sr else 0.0
+        _sr_invalid = bool(_sr and not _sr.get('is_valid', True))
+        _sr_score = _sr.get('sr_score', 0.0) if (_sr and not _sr_invalid) else 0.0
         _sr_status = _sr.get('status', '60일 추세 돌파 스캔') if _sr else '60일 추세 돌파 스캔'
-        _rvol = _sr.get('rvol', 1.5) if _sr else 1.5
+        _rvol = _sr.get('rvol', 1.5) if (_sr and not _sr_invalid) else 1.5
         _turnover_pct = round((_amount_eok / (_marcap / 1e8)) * 100, 2) if _marcap > 0 else 0.0
         _micro = analyze_intraday_microstructure(_code, _close_p)
 
@@ -2326,6 +2339,9 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
             f"거래대금 {int(_amount_eok):,}억(시총회전율 {_turnover_pct:.1f}%)",
             f"캔들 완성도(윗꼬리 {int(_head_ratio*100)}%)"
         ]
+        if _sr_invalid:
+            _score -= 10.0
+            _reasons.append(f"⚠️{_sr.get('reject_reason', '차트저항/역배열')}")
         if _rvol > 1.0:
             _score += min(((_rvol - 1.0) / 1.2) * 4.0, 4.0)
         if _micro:
@@ -2345,6 +2361,9 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
 
         if _head_ratio > 0.38:
             _score -= 6.0
+        if _major_flow.get('toxic_disclosure'):
+            _score -= 15.0
+            _reasons.append(f"🚨악재공시({_major_flow['toxic_disclosure'][:18]})")
         if _major_flow.get('is_dual_buy'):
             _score += 7.0
         elif _major_flow.get('is_organ_accum'):
@@ -2366,11 +2385,11 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         if _cond_overheat:
             _score -= 10.0
 
-        if _cat_tier == 'F':
+        if _major_flow.get('toxic_disclosure') or _cat_tier == 'F':
             _score = min(_score, 74.0)
         elif _head_ratio > 0.38:
             _score = min(_score, 79.0)
-        elif _cond_overheat:
+        elif _cond_overheat or _sr_invalid:
             _score = min(_score, 84.0)
         _score = max(0.0, min(_score, 99.0))
 
