@@ -3,7 +3,7 @@
     {
       "date": "2026-12-01",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 45,
+      "risk_score": 44,
       "picks": [
         {
           "code": "085620",
@@ -18,27 +18,63 @@
           "is_double_confirmed": false
         },
         {
-          "code": "010140",
-          "name": "삼성중공업",
-          "market": "KOSPI",
-          "sector": "조선/해운",
-          "close_price": 16080,
-          "change_pct": 6.49,
-          "amount_eok": 1350,
-          "marcap_str": "14조 1,504억",
-          "score": 79,
-          "is_double_confirmed": false
-        },
-        {
           "code": "138360",
           "name": "앤로보틱스",
           "market": "KOSDAQ",
           "sector": "AI/로봇",
-          "close_price": 1583,
-          "change_pct": 7.76,
-          "amount_eok": 482,
+          "close_price": 1576,
+          "change_pct": 7.28,
+          "amount_eok": 483,
           "marcap_str": "1,393억",
           "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "010140",
+          "name": "삼성중공업",
+          "market": "KOSPI",
+          "sector": "조선/해운",
+          "close_price": 16100,
+          "change_pct": 6.62,
+          "amount_eok": 1355,
+          "marcap_str": "14조 1,680억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "125490",
+          "name": "한라캐스트",
+          "market": "KOSDAQ",
+          "sector": "자동차/부품",
+          "close_price": 13570,
+          "change_pct": 6.02,
+          "amount_eok": 402,
+          "marcap_str": "4,939억",
+          "score": 78,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "007660",
+          "name": "이수페타시스",
+          "market": "KOSPI",
+          "sector": "전자부품",
+          "close_price": 78100,
+          "change_pct": 3.44,
+          "amount_eok": 917,
+          "marcap_str": "5조 7,333억",
+          "score": 73,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "203650",
+          "name": "드림시큐리티",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 2900,
+          "change_pct": 3.57,
+          "amount_eok": 612,
+          "marcap_str": "2,949억",
+          "score": 73,
           "is_double_confirmed": false
         },
         {
@@ -82,10 +118,10 @@
           "name": "코세스",
           "market": "KOSDAQ",
           "sector": "반도체",
-          "close_price": 39050,
-          "change_pct": 8.77,
-          "amount_eok": 494,
-          "marcap_str": "6,493억",
+          "close_price": 39100,
+          "change_pct": 8.91,
+          "amount_eok": 496,
+          "marcap_str": "6,476억",
           "score": 72,
           "is_double_confirmed": false
         },
@@ -94,11 +130,23 @@
           "name": "대우건설",
           "market": "KOSPI",
           "sector": "기계/장비",
-          "close_price": 11480,
-          "change_pct": 3.24,
-          "amount_eok": 488,
-          "marcap_str": "4조 7,252억",
+          "close_price": 11470,
+          "change_pct": 3.15,
+          "amount_eok": 489,
+          "marcap_str": "4조 7,170억",
           "score": 69,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "018880",
+          "name": "한온시스템",
+          "market": "KOSPI",
+          "sector": "자동차/부품",
+          "close_price": 3440,
+          "change_pct": 8.18,
+          "amount_eok": 471,
+          "marcap_str": "3조 5,354억",
+          "score": 64,
           "is_double_confirmed": false
         },
         {
@@ -106,11 +154,23 @@
           "name": "두산퓨얼셀",
           "market": "KOSPI",
           "sector": "2차전지",
-          "close_price": 30450,
-          "change_pct": 11.54,
-          "amount_eok": 510,
-          "marcap_str": "1조 9,910억",
+          "close_price": 30600,
+          "change_pct": 12.09,
+          "amount_eok": 512,
+          "marcap_str": "1조 9,976억",
           "score": 55,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "003240",
+          "name": "태광산업",
+          "market": "KOSPI",
+          "sector": "화학/소재",
+          "close_price": 882000,
+          "change_pct": -2.86,
+          "amount_eok": 19,
+          "marcap_str": "9,820억",
+          "score": 38,
           "is_double_confirmed": false
         }
       ],
