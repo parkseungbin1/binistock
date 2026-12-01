@@ -219,6 +219,14 @@ def generate_html():
         latest_record = None
 
     try:
+        from src.condition_track_record import evaluate_condition_performance
+        for _ in range(5):
+            if not evaluate_condition_performance():
+                break
+    except Exception as e:
+        print(f"⚠️ 조건식 섀도우 성과 평가 실패: {e}")
+
+    try:
         from src.track_record import get_self_tuning_insights
         tuning_info = get_self_tuning_insights()
     except Exception:

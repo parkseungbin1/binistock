@@ -2179,6 +2179,20 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     except Exception as e:
         logger.warning(f"스윙 트랙 레코드 기록 실패: {e}")
 
+    try:
+        try:
+            from src.condition_track_record import record_condition_picks
+        except ImportError:
+            from condition_track_record import record_condition_picks
+        record_condition_picks(
+            condition_picks,
+            closing_picks=closing_picks,
+            risk_score=risk_val,
+            cond_name=condition_meta.get('cond_name', '60일이상추가 1000억'),
+        )
+    except Exception as e:
+        logger.warning(f"조건식 섀도우 트랙 레코드 기록 실패: {e}")
+
     res = {
         'regime': regime,
         'closing': closing_picks,
