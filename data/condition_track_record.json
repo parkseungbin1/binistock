@@ -1,0 +1,120 @@
+{
+  "history": [
+    {
+      "date": "2026-12-01",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 42,
+      "picks": [
+        {
+          "code": "010140",
+          "name": "삼성중공업",
+          "market": "KOSPI",
+          "sector": "조선/해운",
+          "close_price": 16160,
+          "change_pct": 7.02,
+          "amount_eok": 1325,
+          "marcap_str": "14조 2,208억",
+          "score": 96,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "085620",
+          "name": "미래에셋생명",
+          "market": "KOSPI",
+          "sector": "보험업",
+          "close_price": 23400,
+          "change_pct": 30.0,
+          "amount_eok": 425,
+          "marcap_str": "3조 1,632억",
+          "score": 80,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "007660",
+          "name": "이수페타시스",
+          "market": "KOSPI",
+          "sector": "전자부품",
+          "close_price": 78600,
+          "change_pct": 4.11,
+          "amount_eok": 887,
+          "marcap_str": "5조 7,700억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "018880",
+          "name": "한온시스템",
+          "market": "KOSPI",
+          "sector": "자동차/부품",
+          "close_price": 3460,
+          "change_pct": 8.81,
+          "amount_eok": 464,
+          "marcap_str": "3조 5,457억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "047040",
+          "name": "대우건설",
+          "market": "KOSPI",
+          "sector": "기계/장비",
+          "close_price": 11540,
+          "change_pct": 3.78,
+          "amount_eok": 474,
+          "marcap_str": "4조 7,581억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "138360",
+          "name": "앤로보틱스",
+          "market": "KOSDAQ",
+          "sector": "AI/로봇",
+          "close_price": 1579,
+          "change_pct": 7.49,
+          "amount_eok": 478,
+          "marcap_str": "1,382억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "089890",
+          "name": "코세스",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 39200,
+          "change_pct": 9.19,
+          "amount_eok": 484,
+          "marcap_str": "6,576억",
+          "score": 76,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "203650",
+          "name": "드림시큐리티",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 2930,
+          "change_pct": 4.64,
+          "amount_eok": 604,
+          "marcap_str": "2,980억",
+          "score": 75,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "336260",
+          "name": "두산퓨얼셀",
+          "market": "KOSPI",
+          "sector": "2차전지",
+          "close_price": 30600,
+          "change_pct": 12.09,
+          "amount_eok": 486,
+          "marcap_str": "2조 74억",
+          "score": 55,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
+    }
+  ]
+}
