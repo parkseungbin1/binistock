@@ -1709,6 +1709,13 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             (common['ChagesRatio'] <= 5.5)
         ].sort_values(by='Amount', ascending=False).head(25)
 
+        # Track 2 스윙과 동일한 10일 손절 쿨다운 적용
+        try:
+            if _stopped:
+                pb_pool = pb_pool[~pb_pool['Code'].astype(str).isin(_stopped)].copy()
+        except Exception:
+            pass
+
         import requests
         import xml.etree.ElementTree as ET
 
@@ -1739,7 +1746,20 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                         'low': float(p[3]), 'close': float(p[4]), 'vol': float(p[5])
                     })
                 today_r = rows[-1]
+                # [Track 4 안전필터 1] 당일 음봉 및 윗꼬리 42% 초과 설거지 캔들 차단 (Track 2 스윙 동일 기준)
+                if today_r['close'] < today_r['open']:
+                    return None
+                if today_r['high'] > today_r['low'] and ((today_r['high'] - today_r['close']) / (today_r['high'] - today_r['low'])) > 0.42:
+                    return None
+
                 ma5 = sum(x['close'] for x in rows[-5:]) / 5.0
+                ma20 = sum(x['close'] for x in rows[-20:]) / 20.0
+                # [Track 4 안전필터 2] 20일선 이격 +28% 초과 급등 상투 구간 차단
+                disp20_pb = ((close_p - ma20) / ma20) * 100.0 if ma20 > 0 else 0.0
+                if disp20_pb > 28.0:
+                    logger.info(f"[기준봉 눌림목 이격과열 차단] {name}({code}): 20일선 +{disp20_pb:.1f}% > +28.0%")
+                    return None
+
                 avg_20_vol = sum(x['vol'] for x in rows[-21:-1]) / 20.0
 
                 found_base = None
@@ -1764,6 +1784,11 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 dist_mid = abs(close_p - base_mid) / close_p * 100
 
                 if close_p >= base_bar['open'] * 0.99 and (dist_ma5 <= 4.5 or dist_mid <= 4.5) and vol_ratio <= 65.0:
+                    # [Track 4 안전필터 3] 최근 14일 위험·단기과열·투자경고 공시 차단 (Track 2 스윙 동일 기준)
+                    pb_flow = fetch_stock_major_flow(code, toxic_lookback_days=14)
+                    if pb_flow.get('toxic_disclosure'):
+                        logger.warning(f"[기준봉 눌림목 악재/과열 공시 차단] {name}({code}): {pb_flow['toxic_disclosure']}")
+                        return None
                     pb_score = 88 + int(max(0, (65.0 - vol_ratio) * 0.15))
                     support_line = int(round(max(base_bar['open'], min(ma5, base_mid))))
                     return {
