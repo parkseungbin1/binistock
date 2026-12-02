@@ -1404,6 +1404,52 @@
       "evaluated": false,
       "blocked": false,
       "risk_score": 42
+    },
+    {
+      "date": "2026-12-02",
+      "picks": [
+        {
+          "code": "086280",
+          "name": "현대글로비스",
+          "market": "KOSPI",
+          "sector": "주도주",
+          "catalyst": "현대글로비스, '북극항로' 주목하는 이유",
+          "catalyst_url": "https://n.news.naver.com/mnews/article/014/0005611242",
+          "catalyst_source": "파이낸셜뉴스",
+          "entry_price": 206500,
+          "price": 206500,
+          "change_pct": 0.98,
+          "amount_eok": 235,
+          "marcap": 15487500000000,
+          "marcap_str": "15조 4,875억",
+          "target_1": 216825,
+          "target_1_pct": "+5.0%",
+          "target_2": 225085,
+          "target_2_pct": "+9.0%",
+          "stop_loss": 200305,
+          "stop_loss_pct": "-3.0%",
+          "rule_v": 2,
+          "score": 73,
+          "reason": "20일선(200,705원) 눌림목 지지 · 이격도 2.8% 안정 구간 · 🟡C급 단발·홍보·재료소멸 주의(-6점)",
+          "holding_period": "2~5영업일 분할 매도 (1차 +5% / 2차 +9%)",
+          "tags": [
+            "20일선눌림목",
+            "추세우상향",
+            "안정적손익비"
+          ],
+          "chart_url": "https://m.stock.naver.com/domestic/stock/086280/total",
+          "highest_price": 206500,
+          "lowest_price": 206500,
+          "max_return_pct": 0.0,
+          "status": "⏸️ 85점 미달 관망 (사후추적)",
+          "is_blocked_sim": true,
+          "completed": false,
+          "holding_days": 0
+        }
+      ],
+      "evaluated": false,
+      "blocked": false,
+      "risk_score": 53
     }
   ]
 }

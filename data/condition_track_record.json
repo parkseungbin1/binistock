@@ -139,6 +139,74 @@
         }
       ],
       "evaluated": false
+    },
+    {
+      "date": "2026-12-02",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 53,
+      "picks": [
+        {
+          "code": "018880",
+          "name": "한온시스템",
+          "market": "KOSPI",
+          "sector": "주도주",
+          "close_price": 3675,
+          "change_pct": 6.83,
+          "amount_eok": 430,
+          "marcap_str": "3조 7,612억",
+          "score": 91,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006340",
+          "name": "대원전선",
+          "market": "KOSPI",
+          "sector": "주도주",
+          "close_price": 10920,
+          "change_pct": 28.77,
+          "amount_eok": 2888,
+          "marcap_str": "8,563억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "009830",
+          "name": "한화솔루션",
+          "market": "KOSPI",
+          "sector": "주도주",
+          "close_price": 23350,
+          "change_pct": 4.94,
+          "amount_eok": 598,
+          "marcap_str": "5조 2,512억",
+          "score": 84,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "001440",
+          "name": "대한전선",
+          "market": "KOSPI",
+          "sector": "주도주",
+          "close_price": 20150,
+          "change_pct": 3.87,
+          "amount_eok": 1130,
+          "marcap_str": "3조 9,493억",
+          "score": 79,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "012200",
+          "name": "계양전기",
+          "market": "KOSPI",
+          "sector": "주도주",
+          "close_price": 3275,
+          "change_pct": 15.72,
+          "amount_eok": 559,
+          "marcap_str": "1,149억",
+          "score": 49,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
