@@ -152,7 +152,7 @@
           "sector": "주도주",
           "close_price": 3670,
           "change_pct": 6.69,
-          "amount_eok": 435,
+          "amount_eok": 436,
           "marcap_str": "3조 7,663억",
           "score": 91,
           "is_double_confirmed": false
@@ -176,7 +176,7 @@
           "sector": "주도주",
           "close_price": 23300,
           "change_pct": 4.72,
-          "amount_eok": 617,
+          "amount_eok": 618,
           "marcap_str": "5조 2,400억",
           "score": 83,
           "is_double_confirmed": true
@@ -204,18 +204,6 @@
           "marcap_str": "3조 9,689억",
           "score": 79,
           "is_double_confirmed": true
-        },
-        {
-          "code": "452400",
-          "name": "이닉스",
-          "market": "KOSDAQ",
-          "sector": "주도주",
-          "close_price": 4375,
-          "change_pct": 0.81,
-          "amount_eok": 0,
-          "marcap_str": "397억",
-          "score": 66,
-          "is_double_confirmed": false
         },
         {
           "code": "004720",
