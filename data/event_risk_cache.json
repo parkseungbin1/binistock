@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02 13:01:19",
+  "updated_at": "2026-12-02 14:03:43",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -95,14 +95,6 @@
   ],
   "burn_catalysts": [
     {
-      "corp_name": "린드먼아시아",
-      "ratio_pct": 12.41,
-      "burn_date": "2026-12-02",
-      "d_day": 0,
-      "boost_score": 10,
-      "tag": "🔥 시총 12.41% 소각 예정 (D-Day)"
-    },
-    {
       "corp_name": "삼성중공업",
       "ratio_pct": 7.31,
       "burn_date": "2026-12-14",
@@ -133,6 +125,14 @@
       "d_day": 6,
       "boost_score": 4,
       "tag": "🔥 시총 4.84% 소각 예정 (D-6)"
+    },
+    {
+      "corp_name": "월덱스",
+      "ratio_pct": 4.64,
+      "burn_date": "2026-12-28",
+      "d_day": 26,
+      "boost_score": 4,
+      "tag": "🔥 시총 4.64% 소각 예정 (D-26)"
     },
     {
       "corp_name": "케이씨씨",
@@ -232,11 +232,6 @@
     }
   ],
   "stock_boost_map": {
-    "린드먼아시아": {
-      "boost_score": 10,
-      "tag": "🔥 시총 12.41% 소각 예정 (D-Day)",
-      "reason": "자사주 시총 12.41% 영구소각 호재"
-    },
     "삼성중공업": {
       "boost_score": 10,
       "tag": "🔥 시총 7.31% 소각 예정 (D-12)",
@@ -256,6 +251,11 @@
       "boost_score": 4,
       "tag": "🔥 시총 4.84% 소각 예정 (D-6)",
       "reason": "자사주 시총 4.84% 영구소각 호재"
+    },
+    "월덱스": {
+      "boost_score": 4,
+      "tag": "🔥 시총 4.64% 소각 예정 (D-26)",
+      "reason": "자사주 시총 4.64% 영구소각 호재"
     },
     "케이씨씨": {
       "boost_score": 4,
