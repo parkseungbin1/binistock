@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 13:47:27",
+  "updated_at": "2026-12-03 13:48:08",
   "sector_count": 8,
   "sectors": [
     {
@@ -762,8 +762,8 @@
           "code": "083310",
           "name": "엘오티베큠",
           "stars": "",
-          "change_pct": 3.7,
-          "change_str": "+3.7%",
+          "change_pct": 3.8,
+          "change_str": "+3.8%",
           "volume_str": "8억",
           "volume_eok": 8.0,
           "note": "",
@@ -2787,8 +2787,8 @@
           "leader": false
         },
         {
-          "code": "052400",
-          "name": "코나아이",
+          "code": "158430",
+          "name": "아톤",
           "stars": "",
           "change_pct": 3.0,
           "change_str": "+3.0%",
