@@ -1835,7 +1835,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     if len(swing_picks) < 3 and pullback_picks:
         existing_sw_codes = {s['code'] for s in swing_picks}
         for pb in pullback_picks:
-            if pb.get('score', 0) >= 85 and pb['code'] not in existing_sw_codes:
+            if pb.get('score', 0) >= 85 and pb.get('marcap', 0) >= 3000 * 1e8 and pb['code'] not in existing_sw_codes:
                 swing_picks.append(dict(pb))
                 existing_sw_codes.add(pb['code'])
             if len(swing_picks) >= 3:
@@ -1993,13 +1993,14 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             _marcap_str = format_marcap(_marcap)
             _head_ratio = (_high_p - _close_p) / (_high_p - _low_p) if _high_p > _low_p else 0.0
             _sr = analyze_support_resistance(_code, _name)
-            _sr_score = _sr.get('sr_score', 0.0) if _sr else 0.0
+            _sr_invalid = bool(_sr and not _sr.get('is_valid', True))
+            _sr_score = _sr.get('sr_score', 0.0) if (_sr and not _sr_invalid) else 0.0
             _sr_status = _sr.get('status', '60일 추세 돌파 스캔') if _sr else '60일 추세 돌파 스캔'
             _support_price = _sr.get('support_price', int(_close_p * 0.98)) if _sr else int(_close_p * 0.98)
             _next_res = _sr.get('next_res', f"{int(_close_p * 1.05):,}원") if _sr else f"{int(_close_p * 1.05):,}원"
             _room_pct = _sr.get('room_pct', 5.0) if _sr else 5.0
             _sr_tags = _sr.get('tags', []) if _sr else []
-            _rvol = _sr.get('rvol', 1.5) if _sr else 1.5
+            _rvol = _sr.get('rvol', 1.5) if (_sr and not _sr_invalid) else 1.5
             _disp5_pct = _sr.get('disp5_pct', 0.0) if _sr else 0.0
             _turnover_pct = round((_amount_eok / (_marcap / 1e8)) * 100, 2) if _marcap > 0 else 0.0
             _stock_sec = get_stock_sector(_code)
@@ -2021,6 +2022,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             ]
             if _sr_status:
                 _reasons.append(f"차트: {_sr_status}")
+            if _sr_invalid:
+                _score -= 10.0
+                _reasons.append(f"⚠️{_sr.get('reject_reason', '차트저항/역배열')}")
             if _rvol > 1.0:
                 _score += min(((_rvol - 1.0) / 1.2) * 4.0, 4.0)
                 if _rvol >= 2.0:
@@ -2123,7 +2127,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 74.0)
             elif _head_ratio > 0.38:
                 _score = min(_score, 79.0)
-            elif _cond_overheat:
+            elif _cond_overheat or _sr_invalid:
                 _score = min(_score, 84.0)
 
             _score = max(0.0, min(_score, 99.0))
