@@ -1238,7 +1238,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             # 핵심 실력(55점): 거래대금(13) + 대형주 보정 회전율(5) + 돌파(14) + 캔들(8) + RVOL(4) + VWAP(4) + 외인·기관(7)
             # 알파 보너스(20점): 동시호가(2) + 주도섹터(4) + 1등대장/고승률(4) + 뉴스·공시(S+ 10 / S 8 / A 5 / B 0 / C -8 / F -20)
             abs_vol_score = min((amount_eok / 500.0) * 13.0, 13.0)               # 거래대금 500억 이상 13점 만점
-            turn_req_pct = 0.5 if marcap >= 50000 * 1e8 else 3.0                 # 시총 5조↑ 대형주는 회전율 0.5% 만점, 일반주는 3.0% 만점
+            turn_req_pct = 2.0 if marcap >= 50000 * 1e8 else 3.0                 # 시총 5조↑ 대형주는 회전율 2.0% 만점, 일반주는 3.0% 만점
             turnover_score = min((turnover_pct / turn_req_pct) * 5.0, 5.0)       # 최대 5점
             volume_score = abs_vol_score + turnover_score                        # 수급 규모 최대 18점
             sr_weighted = 14.0 if sr_score >= 25.0 else (12.0 if sr_score >= 15.0 else (9.0 if sr_score > 0 else 0.0))
@@ -1335,9 +1335,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             if cat_tier == 'F' or major_flow.get('toxic_disclosure'):
                 score = min(score, 74.0)
             score = max(0.0, min(score, 99.0))
-            if marcap >= 100000 * 1e8:
+            if marcap >= 100000 * 1e8 and turnover_pct < 2.0:
                 score = max(0.0, score - 6.0)
-                reasons.append("⚖️시총10조+대형주(-6점)")
+                reasons.append("⚖️시총10조+저회전대형주(-6점)")
             final_cl_score = int(round(score))
             is_sub_cl = (final_cl_score < 90) or bool(filter_fail_reasons)
             cand_item = {
@@ -1568,9 +1568,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             if cat_tier_sw == 'F':
                 score = min(score, 74.0)
             score = min(99.0, max(0.0, score))
-            if marcap >= 100000 * 1e8:
+            sw_turnover_pct = (amount_eok / (marcap / 1e8)) * 100.0 if marcap > 0 else 0.0
+            if marcap >= 100000 * 1e8 and sw_turnover_pct < 2.0:
                 score = max(0.0, score - 3.0)
-                reasons.append("⚖️시총10조+대형주(-3점)")
+                reasons.append("⚖️시총10조+저회전대형주(-3점)")
             final_sw_score = int(round(score))
             if final_sw_score < 85:
                 logger.info(f"[스윙 85점 미달(관망 후보 보존)] {name}({code}): AI 점수 {score:.1f}점 < 기준 85점 (재료등급: {cat_tier_sw})")
@@ -2015,7 +2016,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
 
             # 종가베팅과 100% 동일한 [정석 B: 기본 40점 고정 + 핵심 실력 55점 + 알파 보너스 20점 → 99점 상한] 적용
             _abs_vol_score = min((_amount_eok / 500.0) * 13.0, 13.0)
-            _turn_req_pct = 0.5 if _marcap >= 50000 * 1e8 else 3.0
+            _turn_req_pct = 2.0 if _marcap >= 50000 * 1e8 else 3.0
             _turnover_score = min((_turnover_pct / _turn_req_pct) * 5.0, 5.0)
             _sr_weighted = 14.0 if _sr_score >= 25.0 else (12.0 if _sr_score >= 15.0 else (9.0 if _sr_score > 0 else 0.0))
             _candle_score = max(0.0, (1.0 - _head_ratio) * 8.0)
@@ -2137,9 +2138,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 84.0)
 
             _score = max(0.0, min(_score, 99.0))
-            if _marcap >= 100000 * 1e8:
+            if _marcap >= 100000 * 1e8 and _turnover_pct < 2.0:
                 _score = max(0.0, _score - 6.0)
-                _reasons.append("⚖️시총10조+대형주(-6점)")
+                _reasons.append("⚖️시총10조+저회전대형주(-6점)")
             _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가/스윙 분할 매수, 90점 미만 시 관망"
 
             condition_picks.append({
@@ -2366,7 +2367,7 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         _micro = analyze_intraday_microstructure(_code, _close_p)
 
         _abs_vol_score = min((_amount_eok / 500.0) * 13.0, 13.0)
-        _turn_req_pct = 0.5 if _marcap >= 50000 * 1e8 else 3.0
+        _turn_req_pct = 2.0 if _marcap >= 50000 * 1e8 else 3.0
         _turnover_score = min((_turnover_pct / _turn_req_pct) * 5.0, 5.0)
         _sr_weighted = 14.0 if _sr_score >= 25.0 else (12.0 if _sr_score >= 15.0 else (9.0 if _sr_score > 0 else 0.0))
         _candle_score = max(0.0, (1.0 - _head_ratio) * 8.0)
@@ -2430,9 +2431,9 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         elif _cond_overheat or _sr_invalid:
             _score = min(_score, 84.0)
         _score = max(0.0, min(_score, 99.0))
-        if _marcap >= 100000 * 1e8:
+        if _marcap >= 100000 * 1e8 and _turnover_pct < 2.0:
             _score = max(0.0, _score - 6.0)
-            _reasons.append("⚖️시총10조+대형주(-6점)")
+            _reasons.append("⚖️시총10조+저회전대형주(-6점)")
 
         return {
             'code': _code,
