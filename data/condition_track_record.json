@@ -404,7 +404,7 @@
           "sector": "AI/로봇",
           "close_price": 90800,
           "change_pct": 20.58,
-          "amount_eok": 3303,
+          "amount_eok": 3305,
           "marcap_str": "8조 7,972억",
           "score": 82,
           "is_double_confirmed": false
@@ -416,7 +416,7 @@
           "sector": "조선/해운",
           "close_price": 16600,
           "change_pct": 2.47,
-          "amount_eok": 755,
+          "amount_eok": 756,
           "marcap_str": "14조 6,080억",
           "score": 81,
           "is_double_confirmed": false
@@ -440,7 +440,7 @@
           "sector": "화학/소재",
           "close_price": 24550,
           "change_pct": 5.36,
-          "amount_eok": 842,
+          "amount_eok": 843,
           "marcap_str": "5조 5,211억",
           "score": 79,
           "is_double_confirmed": false
@@ -476,7 +476,7 @@
           "sector": "전력/원전",
           "close_price": 23750,
           "change_pct": 17.28,
-          "amount_eok": 3833,
+          "amount_eok": 3835,
           "marcap_str": "4조 6,548억",
           "score": 72,
           "is_double_confirmed": false
@@ -488,7 +488,7 @@
           "sector": "전력/원전",
           "close_price": 11680,
           "change_pct": 5.99,
-          "amount_eok": 3599,
+          "amount_eok": 3600,
           "marcap_str": "9,159억",
           "score": 72,
           "is_double_confirmed": false
