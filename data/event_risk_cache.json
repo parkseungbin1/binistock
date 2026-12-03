@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-03 13:01:29",
+  "updated_at": "2026-12-03 13:41:26",
   "overnight_risk": {
     "score": 30,
     "level": "GREEN",
@@ -112,6 +112,14 @@
   ],
   "burn_catalysts": [
     {
+      "corp_name": "세경하이테크",
+      "ratio_pct": 8.87,
+      "burn_date": "2026-12-18",
+      "d_day": 15,
+      "boost_score": 10,
+      "tag": "🔥 시총 8.87% 소각 예정 (D-15)"
+    },
+    {
       "corp_name": "삼성중공업",
       "ratio_pct": 7.31,
       "burn_date": "2026-12-14",
@@ -200,14 +208,6 @@
       "tag": "🔥 시총 0.33% 소각 예정 (D-1)"
     },
     {
-      "corp_name": "SDN",
-      "ratio_pct": 0.11,
-      "burn_date": "2026-12-03",
-      "d_day": 0,
-      "boost_score": 0,
-      "tag": "🔥 시총 0.11% 소각 예정 (D-Day)"
-    },
-    {
       "corp_name": "성우하이텍",
       "ratio_pct": 0.03,
       "burn_date": "2026-12-15",
@@ -233,6 +233,11 @@
     }
   ],
   "stock_boost_map": {
+    "세경하이테크": {
+      "boost_score": 10,
+      "tag": "🔥 시총 8.87% 소각 예정 (D-15)",
+      "reason": "자사주 시총 8.87% 영구소각 호재"
+    },
     "삼성중공업": {
       "boost_score": 10,
       "tag": "🔥 시총 7.31% 소각 예정 (D-11)",
@@ -287,11 +292,6 @@
       "boost_score": 0,
       "tag": "🔥 시총 0.33% 소각 예정 (D-1)",
       "reason": "자사주 시총 0.33% 영구소각 호재"
-    },
-    "SDN": {
-      "boost_score": 0,
-      "tag": "🔥 시총 0.11% 소각 예정 (D-Day)",
-      "reason": "자사주 시총 0.11% 영구소각 호재"
     },
     "성우하이텍": {
       "boost_score": 0,
