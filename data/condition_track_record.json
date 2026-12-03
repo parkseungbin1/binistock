@@ -321,6 +321,170 @@
         }
       ],
       "evaluated": false
+    },
+    {
+      "date": "2026-12-03",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 34,
+      "picks": [
+        {
+          "code": "064400",
+          "name": "LG씨엔에스",
+          "market": "KOSPI",
+          "sector": "AI/로봇",
+          "close_price": 89400,
+          "change_pct": 18.73,
+          "amount_eok": 2801,
+          "marcap_str": "8조 6,616억",
+          "score": 89,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "010140",
+          "name": "삼성중공업",
+          "market": "KOSPI",
+          "sector": "조선/해운",
+          "close_price": 16530,
+          "change_pct": 2.04,
+          "amount_eok": 668,
+          "marcap_str": "14조 5,464억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "007660",
+          "name": "이수페타시스",
+          "market": "KOSPI",
+          "sector": "전자부품",
+          "close_price": 84500,
+          "change_pct": 6.16,
+          "amount_eok": 982,
+          "marcap_str": "6조 2,031억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "028050",
+          "name": "삼성E&A",
+          "market": "KOSPI",
+          "sector": "건축기술, 엔지",
+          "close_price": 65200,
+          "change_pct": 5.67,
+          "amount_eok": 2085,
+          "marcap_str": "12조 7,792억",
+          "score": 78,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "009830",
+          "name": "한화솔루션",
+          "market": "KOSPI",
+          "sector": "화학/소재",
+          "close_price": 24350,
+          "change_pct": 4.51,
+          "amount_eok": 801,
+          "marcap_str": "5조 4,761억",
+          "score": 76,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006800",
+          "name": "미래에셋증권",
+          "market": "KOSPI",
+          "sector": "금융 지원",
+          "close_price": 27450,
+          "change_pct": 8.07,
+          "amount_eok": 727,
+          "marcap_str": "14조 9,059억",
+          "score": 73,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "024840",
+          "name": "KBI메탈",
+          "market": "KOSDAQ",
+          "sector": "철강/금속",
+          "close_price": 5250,
+          "change_pct": 3.14,
+          "amount_eok": 813,
+          "marcap_str": "2,292억",
+          "score": 72,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006340",
+          "name": "대원전선",
+          "market": "KOSPI",
+          "sector": "전력/원전",
+          "close_price": 11705,
+          "change_pct": 6.22,
+          "amount_eok": 3574,
+          "marcap_str": "9,178억",
+          "score": 72,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "001440",
+          "name": "대한전선",
+          "market": "KOSPI",
+          "sector": "전력/원전",
+          "close_price": 23550,
+          "change_pct": 16.3,
+          "amount_eok": 3756,
+          "marcap_str": "4조 6,156억",
+          "score": 69,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006660",
+          "name": "삼성공조",
+          "market": "KOSPI",
+          "sector": "자동차/부품",
+          "close_price": 10680,
+          "change_pct": 4.2,
+          "amount_eok": 5,
+          "marcap_str": "868억",
+          "score": 68,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "098460",
+          "name": "고영",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 27500,
+          "change_pct": 12.94,
+          "amount_eok": 792,
+          "marcap_str": "1조 8,756억",
+          "score": 55,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "047040",
+          "name": "대우건설",
+          "market": "KOSPI",
+          "sector": "기계/장비",
+          "close_price": 12240,
+          "change_pct": 6.07,
+          "amount_eok": 582,
+          "marcap_str": "5조 292억",
+          "score": 54,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006360",
+          "name": "GS건설",
+          "market": "KOSPI",
+          "sector": "건물 건설업",
+          "close_price": 31750,
+          "change_pct": 8.92,
+          "amount_eok": 615,
+          "marcap_str": "2조 7,172억",
+          "score": 53,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
