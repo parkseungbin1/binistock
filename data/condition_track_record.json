@@ -325,7 +325,7 @@
     {
       "date": "2026-12-03",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 36,
+      "risk_score": 35,
       "picks": [
         {
           "code": "010140",
@@ -347,7 +347,7 @@
           "close_price": 12330,
           "change_pct": 6.85,
           "amount_eok": 594,
-          "marcap_str": "5조 580억",
+          "marcap_str": "5조 539억",
           "score": 82,
           "is_double_confirmed": false
         },
@@ -356,10 +356,10 @@
           "name": "LG씨엔에스",
           "market": "KOSPI",
           "sector": "AI/로봇",
-          "close_price": 90400,
-          "change_pct": 20.05,
-          "amount_eok": 3164,
-          "marcap_str": "8조 7,585억",
+          "close_price": 90700,
+          "change_pct": 20.45,
+          "amount_eok": 3188,
+          "marcap_str": "8조 7,876억",
           "score": 82,
           "is_double_confirmed": false
         },
@@ -380,10 +380,10 @@
           "name": "삼성E&A",
           "market": "KOSPI",
           "sector": "건축기술, 엔지",
-          "close_price": 65200,
-          "change_pct": 5.67,
-          "amount_eok": 2110,
-          "marcap_str": "12조 7,792억",
+          "close_price": 65300,
+          "change_pct": 5.83,
+          "amount_eok": 2113,
+          "marcap_str": "12조 7,988억",
           "score": 79,
           "is_double_confirmed": false
         },
@@ -412,18 +412,6 @@
           "is_double_confirmed": false
         },
         {
-          "code": "001440",
-          "name": "대한전선",
-          "market": "KOSPI",
-          "sector": "전력/원전",
-          "close_price": 23750,
-          "change_pct": 17.28,
-          "amount_eok": 3803,
-          "marcap_str": "4조 6,548억",
-          "score": 72,
-          "is_double_confirmed": false
-        },
-        {
           "code": "006340",
           "name": "대원전선",
           "market": "KOSPI",
@@ -433,6 +421,30 @@
           "amount_eok": 3589,
           "marcap_str": "9,159억",
           "score": 72,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006800",
+          "name": "미래에셋증권",
+          "market": "KOSPI",
+          "sector": "전력/원전",
+          "close_price": 23750,
+          "change_pct": 17.28,
+          "amount_eok": 3803,
+          "marcap_str": "4조 6,548억",
+          "score": 70,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006660",
+          "name": "삼성공조",
+          "market": "KOSPI",
+          "sector": "자동차/부품",
+          "close_price": 10640,
+          "change_pct": 3.8,
+          "amount_eok": 5,
+          "marcap_str": "865억",
+          "score": 67,
           "is_double_confirmed": false
         },
         {
