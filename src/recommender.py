@@ -1334,8 +1334,11 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 score = min(score, 84.0)
             if cat_tier == 'F' or major_flow.get('toxic_disclosure'):
                 score = min(score, 74.0)
-            score = max(0.0, score)
-            final_cl_score = int(round(min(score, 99.0)))
+            score = max(0.0, min(score, 99.0))
+            if marcap >= 100000 * 1e8:
+                score = max(0.0, score - 6.0)
+                reasons.append("⚖️시총10조+대형주(-6점)")
+            final_cl_score = int(round(score))
             is_sub_cl = (final_cl_score < 90) or bool(filter_fail_reasons)
             cand_item = {
                 'code': code,
@@ -1565,7 +1568,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             if cat_tier_sw == 'F':
                 score = min(score, 74.0)
             score = min(99.0, max(0.0, score))
-            final_sw_score = int(round(min(score, 99.0)))
+            if marcap >= 100000 * 1e8:
+                score = max(0.0, score - 3.0)
+                reasons.append("⚖️시총10조+대형주(-3점)")
+            final_sw_score = int(round(score))
             if final_sw_score < 85:
                 logger.info(f"[스윙 85점 미달(관망 후보 보존)] {name}({code}): AI 점수 {score:.1f}점 < 기준 85점 (재료등급: {cat_tier_sw})")
 
@@ -2131,6 +2137,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 84.0)
 
             _score = max(0.0, min(_score, 99.0))
+            if _marcap >= 100000 * 1e8:
+                _score = max(0.0, _score - 6.0)
+                _reasons.append("⚖️시총10조+대형주(-6점)")
             _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가/스윙 분할 매수, 90점 미만 시 관망"
 
             condition_picks.append({
@@ -2421,6 +2430,9 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         elif _cond_overheat or _sr_invalid:
             _score = min(_score, 84.0)
         _score = max(0.0, min(_score, 99.0))
+        if _marcap >= 100000 * 1e8:
+            _score = max(0.0, _score - 6.0)
+            _reasons.append("⚖️시총10조+대형주(-6점)")
 
         return {
             'code': _code,
