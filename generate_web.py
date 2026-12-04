@@ -1852,15 +1852,15 @@ def generate_html():
             line-height: 1.45;
         }}
 
-        /* AI 추천 종목 레이더 - 1줄 4칸 대칭형 대형 카드 네비게이션 */
+        /* AI 추천 종목 레이더 - 1줄 5칸 대칭형 카드 네비게이션 (2줄 x 5칸) */
         .rec-nav {{
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            gap: 9px;
             width: 100%;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }}
-        @media (max-width: 1220px) {{
+        @media (max-width: 1120px) {{
             .rec-nav {{
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }}
@@ -1876,26 +1876,29 @@ def generate_html():
             border: 1.5px solid rgba(255, 255, 255, 0.11);
             border-top: 3px solid rgba(255, 255, 255, 0.2);
             color: var(--text-main);
-            padding: 15px 10px;
-            min-height: 84px;
-            border-radius: 14px;
+            padding: 11px 6px;
+            min-height: 70px;
+            border-radius: 12px;
             cursor: pointer;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             text-align: center;
-            gap: 8px;
+            gap: 6px;
             transition: all 0.22s ease;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
         }}
         .rec-tab-title {{
-            font-size: 1.0rem;
+            font-size: 0.88rem;
             font-weight: 800;
             color: #f3f4f6;
-            letter-spacing: -0.02em;
+            letter-spacing: -0.03em;
             line-height: 1.25;
             white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }}
         .rec-tab:hover {{
             transform: translateY(-2px);
@@ -2264,14 +2267,17 @@ def generate_html():
             border-color: #d97706;
         }}
         .rec-tag-pill {{
-            font-size: 0.77rem;
+            font-size: 0.70rem;
             font-weight: 700;
-            padding: 4px 10px;
+            padding: 3px 8px;
             border-radius: 999px;
             background: rgba(245, 158, 11, 0.22);
             color: #fbbf24;
             border: 1px solid rgba(245, 158, 11, 0.42);
             white-space: nowrap;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }}
         .pill-emerald {{
             background: rgba(16, 185, 129, 0.22);
