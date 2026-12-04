@@ -633,7 +633,7 @@
     {
       "date": "2026-12-04",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 83,
+      "risk_score": 84,
       "picks": [
         {
           "code": "053300",
@@ -642,7 +642,7 @@
           "sector": "IT/SW",
           "close_price": 8420,
           "change_pct": 29.94,
-          "amount_eok": 788,
+          "amount_eok": 900,
           "marcap_str": "3,331억",
           "score": 84,
           "is_double_confirmed": false
@@ -652,11 +652,23 @@
           "name": "한컴위드",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 5900,
-          "change_pct": 22.03,
-          "amount_eok": 1135,
-          "marcap_str": "1,665억",
+          "close_price": 5940,
+          "change_pct": 22.85,
+          "amount_eok": 1160,
+          "marcap_str": "1,676억",
           "score": 82,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "150900",
+          "name": "파수AI",
+          "market": "KOSDAQ",
+          "sector": "AI/로봇",
+          "close_price": 10620,
+          "change_pct": 24.65,
+          "amount_eok": 540,
+          "marcap_str": "1,243억",
+          "score": 74,
           "is_double_confirmed": false
         },
         {
@@ -672,26 +684,14 @@
           "is_double_confirmed": false
         },
         {
-          "code": "150900",
-          "name": "파수AI",
-          "market": "KOSDAQ",
-          "sector": "AI/로봇",
-          "close_price": 10090,
-          "change_pct": 18.43,
-          "amount_eok": 517,
-          "marcap_str": "1,181억",
-          "score": 62,
-          "is_double_confirmed": false
-        },
-        {
           "code": "084670",
           "name": "동양고속",
           "market": "KOSPI",
           "sector": "육상 여객 운송",
-          "close_price": 40800,
-          "change_pct": 9.53,
-          "amount_eok": 1030,
-          "marcap_str": "1,181억",
+          "close_price": 40850,
+          "change_pct": 9.66,
+          "amount_eok": 1036,
+          "marcap_str": "1,183억",
           "score": 46,
           "is_double_confirmed": false
         }
