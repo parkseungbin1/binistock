@@ -480,10 +480,14 @@ def get_closing_betting_guide():
                 next_res = s.get('next_resistance')
                 marcap_str = s.get('marcap_str') or (format_marcap(s.get('marcap')) if s.get('marcap') else '')
                 marcap_part = f" | 🏢 시총: <b>{marcap_str}</b>" if marcap_str else ""
+                to_val = float(s.get('turnover_pct') or 0.0)
+                if to_val <= 0 and s.get('marcap') and s.get('amount_eok'):
+                    to_val = round((float(s['amount_eok']) / (float(s['marcap']) / 1e8)) * 100.0, 2)
+                to_part = f" | 🔄 회전율: <b>{to_val:.2f}%</b>" if to_val > 0 else ""
                 ai_tag = _format_ai_score_tag(s, min_score=90, ai_risk_val=ai_risk_val)
 
                 msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{ai_tag}\n"
-                msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part} (종가: {s['price']:,}원)\n"
+                msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part}{to_part} (종가: {s['price']:,}원)\n"
                 if sr_status:
                     msg += f"   ├ 📈 <b>차트분석</b>: {sr_status}\n"
                     if support_p and next_res:
@@ -491,7 +495,9 @@ def get_closing_betting_guide():
                 if cat:
                     src_tag = f" ({cat_src})" if cat_src else ""
                     msg += f"   ├ 📰 <b>핵심재료</b>: <a href=\"{cat_url}\"><i>{cat}</i>{src_tag} ↗</a>\n"
-                msg += f"   ├ 🎯 <b>참고 목표가</b>: <b>{s['target_1']:,}원</b> (+3%) | 참고 손절: {s['stop_loss']:,}원 (-2%)\n"
+                if s.get('reason'):
+                    msg += f"   ├ 💡 <b>선정 이유</b>: <i>{s['reason']}</i>\n"
+                msg += f"   ├ 🎯 <b>참고 목표가</b>: <b>{s['target_1']:,}원</b> (+2.5%) | 참고 손절: {s['stop_loss']:,}원 (-2%)\n"
                 msg += f"   └ 📱 <a href=\"{chart_url}\">네이버 증권 차트/호가 바로보기 ↗</a>\n\n"
 
         swing_picks = rec.get('swing', []) if isinstance(rec, dict) else []
@@ -502,12 +508,16 @@ def get_closing_betting_guide():
                 sec = s.get('sector', '우량스윙')
                 marcap_str = s.get('marcap_str') or (format_marcap(s.get('marcap')) if s.get('marcap') else '')
                 marcap_part = f" | 🏢 시총: <b>{marcap_str}</b>" if marcap_str else ""
+                to_val = float(s.get('turnover_pct') or 0.0)
+                if to_val <= 0 and s.get('marcap') and s.get('amount_eok'):
+                    to_val = round((float(s['amount_eok']) / (float(s['marcap']) / 1e8)) * 100.0, 2)
+                to_part = f" | 🔄 회전율: <b>{to_val:.2f}%</b>" if to_val > 0 else ""
                 hold_period = s.get('holding_period', '2~5거래일')
                 target_2_str = f" | 🚀 <b>2차 목표</b>: <b>{s['target_2']:,}원</b> (+9%)" if s.get('target_2') else ""
                 ai_tag = _format_ai_score_tag(s, min_score=85, ai_risk_val=ai_risk_val)
 
                 msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{ai_tag}\n"
-                msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part} (종가: {s['price']:,}원)\n"
+                msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part}{to_part} (종가: {s['price']:,}원)\n"
                 msg += f"   ├ 🎯 <b>참고 1차 목표</b>: <b>{s['target_1']:,}원</b> (+5%){target_2_str}\n"
                 msg += f"   ├ 🛡️ <b>참고 손절선</b>: {s['stop_loss']:,}원 (-3%) | ⏳ <b>권장 보유</b>: {hold_period}\n"
                 if s.get('reason'):
@@ -659,10 +669,14 @@ def get_evening_betting_guide():
                 next_res = s.get('next_resistance')
                 marcap_str = s.get('marcap_str') or (format_marcap(s.get('marcap')) if s.get('marcap') else '')
                 marcap_part = f" | 🏢 시총: <b>{marcap_str}</b>" if marcap_str else ""
+                to_val = float(s.get('turnover_pct') or 0.0)
+                if to_val <= 0 and s.get('marcap') and s.get('amount_eok'):
+                    to_val = round((float(s['amount_eok']) / (float(s['marcap']) / 1e8)) * 100.0, 2)
+                to_part = f" | 🔄 회전율: <b>{to_val:.2f}%</b>" if to_val > 0 else ""
                 ai_tag = _format_ai_score_tag(s, min_score=90, ai_risk_val=ai_risk_val)
 
                 msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{ai_tag}\n"
-                msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part} (종가: {s['price']:,}원)\n"
+                msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part}{to_part} (종가: {s['price']:,}원)\n"
                 if sr_status:
                     msg += f"   ├ 📈 <b>차트분석</b>: {sr_status}\n"
                     if support_p and next_res:
@@ -670,7 +684,9 @@ def get_evening_betting_guide():
                 if cat:
                     src_tag = f" ({cat_src})" if cat_src else ""
                     msg += f"   ├ 📰 <b>핵심재료</b>: <a href=\"{cat_url}\"><i>{cat}</i>{src_tag} ↗</a>\n"
-                msg += f"   ├ 🎯 <b>참고 목표가</b>: <b>{s['target_1']:,}원</b> (+3%) | 참고 손절: {s['stop_loss']:,}원 (-2%)\n"
+                if s.get('reason'):
+                    msg += f"   ├ 💡 <b>선정 이유</b>: <i>{s['reason']}</i>\n"
+                msg += f"   ├ 🎯 <b>참고 목표가</b>: <b>{s['target_1']:,}원</b> (+2.5%) | 참고 손절: {s['stop_loss']:,}원 (-2%)\n"
                 msg += f"   └ 📱 <a href=\"{chart_url}\">네이버 증권 차트/호가 바로보기 ↗</a>\n\n"
     except Exception as e:
         logger.warning(f"야간 추천 종목 포맷 실패: {e}")
