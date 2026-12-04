@@ -3842,7 +3842,7 @@ def generate_html():
         </button>
         <button class="rec-tab tab-purple" onclick="switchRecTrack('swing', this)">
             <span class="rec-tab-title">🌊 2~5일 스윙 추천</span>
-            <span class="rec-tag-pill pill-purple">3분할 +3/+5/+9% · 손절 -3%</span>
+            <span class="rec-tag-pill pill-purple">+2.5% 본절 · +5% 1차 · -3% 손절</span>
         </button>
         <button class="rec-tab tab-red" onclick="switchRecTrack('breakout', this)">
             <span class="rec-tab-title">🔥 당일 +15% 돌파 대장주</span>
@@ -4155,7 +4155,7 @@ def generate_html():
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">최상단 <b>[🛡️ AI 실시간 시장 리스크 스코어]</b>와 <b>[💰 하프 켈리 실전 시드머니 계산기]</b>의 오늘 권장 총 투입 비중(%)</div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 리스크 점수가 <b>60점(경고) 초과</b>일 때는 1차 시황 필터가 작동해 신규 매수를 전면 차단(0%)합니다.<br>• 리스크 <b>51~60점(주의)</b> 구간에서는 계산기가 비중을 자동 축소하므로, <b>90점 이상 대장주</b>에만 계산기가 알려주는 <code>1종목당 권장 주식 수(주)</code>만큼 진입하세요.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• <b>4단계 시황 연동 컷오프</b>: <code>≤40점</code>(강세 완화: 종가85↑/스윙82↑) · <code>41~60점</code>(표준: 종가90↑/스윙85↑) · <code>61~70점</code>(약세 역추세 예외: 종가 <b>95점↑ 1종목·30% 소액</b> / 스윙 차단) · <code>&gt;70점</code>(패닉장 <b>전면 차단 0%</b>).<br>• 스윙 종목은 손절폭(-3%)을 감안해 종가(-2%) 대비 <b><code>0.70</code> 리스크 패리티 비중</b>으로 자동 배분됩니다.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 하락장에서 계좌가 녹는 유일한 이유는 상승장과 똑같은 비중으로 베팅하기 때문입니다.</div>
                 </div>
             </div>
@@ -4185,7 +4185,7 @@ def generate_html():
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">종목 카드 내부의 <b>[🔥 상대거래량 RVOL X.X배]</b> 및 <b>[💫 시총회전율 X.X%]</b> 배지</div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 3개의 추천 종목 중 어디에 비중을 더 실을지 고민될 때, <b><code>RVOL 2.5배~5.0배</code></b>이면서 <b><code>시총회전율 5% ~ 25%</code></b> 사이인 종목을 1순위로 선택하세요.<br>• 회전율이 45%를 초과하면 단타 과열로 익일 시초가 변동성이 커지므로 목표가를 짧게(+2~3%) 잡으세요.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 중소형주는 <b><code>RVOL 2.5~5.0배 · 회전율 5~25%</code></b>가 황금 구간이며, 시총 5조~10조+ 대형주는 <b><code>회전율 2.0% 이상</code></b>이면 충분한 메이저 수급으로 인정됩니다.<br>• 2+2 슬롯 운용 시 <b>동일 섹터 동시 진입 및 미잠금 보유종목 섹터 중복은 자동 차단</b>되어 분산 리스크를 지킵니다.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 평소 거래량의 3배 이상이 터졌다는 것은 단순 개인 매수가 아닌 메이저 기관/세력의 신규 자금 유입 증거입니다.</div>
                 </div>
             </div>
@@ -4223,14 +4223,14 @@ def generate_html():
             <!-- 06 -->
             <div class="rec-card pb-card" data-pb-cat="timing" style="border-top: 3px solid #f59e0b;">
                 <div class="rec-card-top">
-                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #fbbf24;">06. [NXT 프리마켓 시차 차익] 08:05 절반(+3.5%) 선제 지정가 매도</div>
+                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #fbbf24;">06. [종가베팅 40/60 청산] +2.5% 1차 40% 익절 + 본절·트레일링</div>
                     <span class="rec-score-badge" style="background:rgba(245,158,11,0.18); color:#fde68a; border-color:rgba(245,158,11,0.4);">⚡ NXT 시차</span>
                 </div>
                 <div class="rec-desc-box" style="margin-bottom: 0;">
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">종목 카드의 <b>[🌙 NXT 프리마켓/야간마켓]</b> 배지 및 하단 <b>[🌅 07:40 / 08:40 매도 가이드]</b></div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 전일 종가베팅 보유 종목은 아침 <code>08:00~08:40</code> NXT 프리마켓에서 호가창이 얇아 작은 매수세에도 +3~5% 쉽게 튑니다.<br>• 아침 08:05에 <b>보유 물량의 50%를 <code>+3.5% 지정가 매도</code>로 미리 걸어 선제 익절</b>하고, 나머지 50%만 09:00 정규장 시초가에 대응하세요.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 프리마켓(`08:00~08:50`) 또는 정규장에서 <b><code>+2.5%</code> 도달 시 보유량의 <code>40%</code>를 1차 분할익절</b>하고, 잔량 <code>60%</code>는 <b>본절(`+0.3%`) 잠금 + 고점 대비 `-1.5%`</b>(`+5.0%` 돌파 시 `-1.0%`) 무제한 트레일링으로 추세를 끝까지 추종합니다.<br>• 손절선은 <code>-2.0%</code>(개장 5분 휩소 유예 + 15초 연속 이탈 확인)로 기계적 집행합니다.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 09:00 정규장 동시호가에 쏟아지는 차익 매물보다 30분 먼저 고가에 수익을 확정할 수 있습니다.</div>
                 </div>
             </div>
@@ -4260,7 +4260,7 @@ def generate_html():
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">하단 <code>[🔥 자사주·소각]</code> 공시 카드 내 <b>[⚡ 수급 파괴력: 시총 대비 X% | 일일 매수압력 X%]</b></div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 자사주 취득 공시 중 <b><code>일일 매수압력이 일평균 거래대금의 3.0% 이상(🔥초강력 하방지지)</code></b>인 종목을 관심종목에 넣어두세요.<br>• 지수가 급락하는 날 이 종목들이 장중 -2~-3% 눌릴 때 저가 매수하면 회사 자사주 자금이 호가창 하단을 받쳐주어 안전하게 반등합니다.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 자사주 취득 공시 중 <b><code>일일 매수압력 3.0% 이상</code></b> 종목은 지수 조정 시 강력한 하방 지지가 작동합니다.<br>• <b>자사주 영구 소각(1년 백테스트 검증)</b>: 공시 익일 갭 추격은 재료 소멸 위험(특히 7%+ 초특급)이 크므로 금지하고, <b>시총 5%+ 대형소각주의 <code>눌림목(-3%↑) 후 5일선 양봉 반등</code> 또는 <code>공시 고점 박스권 돌파</code></b> 타점만 선별 공략하세요.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 회사가 매일 장내 거래량의 상당 비율을 기계적으로 사들이므로 강력한 하방 풋옵션(Put Option)이 작동합니다.</div>
                 </div>
             </div>
@@ -4283,14 +4283,14 @@ def generate_html():
             <!-- 10 -->
             <div class="rec-card pb-card" data-pb-cat="risk" style="border-top: 3px solid #3b82f6;">
                 <div class="rec-card-top">
-                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #60a5fa;">10. [스윙 What-If 3분할 청산] 1차 익절 후 '본절 스탑(무패 잠금)' 공식</div>
+                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #60a5fa;">10. [스윙 40/60 무제한 트레일링] +2.5% 조기본절 · +5% 1차익절 공식</div>
                     <span class="rec-score-badge" style="background:rgba(59,130,246,0.18); color:#93c5fd; border-color:rgba(59,130,246,0.4);">💰 청산공식</span>
                 </div>
                 <div class="rec-desc-box" style="margin-bottom: 0;">
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;"><code>[🌊 2~5일 스윙 추천]</code> 탭 하단의 <b>[🎯 스윙 What-If 목표 수익 시뮬레이터]</b> 표</div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 시뮬레이터 표의 권장 주식 수(예: 30주) 매수 후 <b>1차 목표가(+3%) 도달 시 1/3(10주)을 즉시 매도</b>하여 수익을 챙기세요.<br>• 동시에 남은 2/3(20주)의 손절선을 <code>-2%</code>에서 <b><code>내 매수 본절가(0%)</code>로 올려두면</b>, 이후 주가가 어떻게 흔들려도 절대 손실이 안 나는 <b>100% 무패(Risk-Free) 포지션</b>으로 2차(+5%)·3차(+9%) 파동을 끝까지 먹을 수 있습니다.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 기본 손절선은 <code>-3.0%</code>(최대 5영업일 보유)이며, 장중 <b><code>+2.5%</code> 터치 시 손절선을 즉시 본절(<code>+0.3%</code>)로 자동 잠금</b>합니다.<br>• <b>1차 목표(<code>+5.0%</code>) 도달 시 <code>40%</code> 수익 확정</b> 후 잔량 <code>60%</code>는 <b>고점 대비 <code>-2.0%</code> 트레일링</b>(2차 <code>+9.0%</code> 돌파 시 <code>-1.2%</code> 초밀착)으로 대시세 파동을 끝까지 추종합니다.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 1차 수익 확정 + 본절 스탑 잠금은 트레이더의 심리적 불안을 제거하여 큰 추세 수익을 끝까지 지키게 해줍니다.</div>
                 </div>
             </div>
