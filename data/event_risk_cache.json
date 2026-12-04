@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 15:41:38",
+  "updated_at": "2026-12-04 15:42:56",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -130,7 +130,7 @@
       "max_ret_pct": 0.62,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
-      "is_golden_burn": true
+      "is_golden_burn": false
     },
     {
       "corp_name": "삼성중공업",
