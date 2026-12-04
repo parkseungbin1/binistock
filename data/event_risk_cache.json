@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 13:34:05",
+  "updated_at": "2026-12-04 13:37:12",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -121,12 +121,12 @@
       "code": "010140",
       "ai_score": 95,
       "ai_verdict": "🟢 진입유효",
-      "price": 15700,
-      "day_chg_pct": -5.25,
-      "val_eok": 521.4,
-      "disp20_pct": 0.7,
+      "price": 15665,
+      "day_chg_pct": -5.46,
+      "val_eok": 525.5,
+      "disp20_pct": 0.5,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -1.01,
+      "cum_ret_pct": -1.23,
       "max_ret_pct": 0.0
     },
     {
@@ -139,12 +139,12 @@
       "code": "148150",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 3070,
-      "day_chg_pct": -2.07,
+      "price": 3085,
+      "day_chg_pct": -1.59,
       "val_eok": 1.1,
-      "disp20_pct": 4.3,
+      "disp20_pct": 4.8,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -0.97,
+      "cum_ret_pct": -0.48,
       "max_ret_pct": 0.0
     },
     {
@@ -157,12 +157,12 @@
       "code": "030520",
       "ai_score": 70,
       "ai_verdict": "🟡 관망",
-      "price": 17760,
-      "day_chg_pct": -1.66,
-      "val_eok": 122.4,
-      "disp20_pct": 23.2,
+      "price": 17710,
+      "day_chg_pct": -1.94,
+      "val_eok": 123.5,
+      "disp20_pct": 22.9,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -0.34,
+      "cum_ret_pct": -0.62,
       "max_ret_pct": 0.39
     },
     {
