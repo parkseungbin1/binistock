@@ -1682,6 +1682,19 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             reasons = [f"거래대금 {int(amount_eok):,}억 폭발", f"+{change_pct:.1f}% 강력 돌파 장대양봉", f"윗꼬리 {int(head_ratio*100)}% 유지"]
             tags = ['강력기준봉', '거래대금폭발', '눌림목공략대기']
 
+            # 극단적 단타 과열(시총회전율) 감점 (관찰 전용 Track 3 점수 현실화)
+            br_turn_pct = round((amount_eok / (marcap / 1e8)) * 100.0, 2) if marcap > 0 else 0.0
+            if br_turn_pct > 100.0:
+                score -= 18.0
+                reasons.append(f"회전율 {br_turn_pct:.1f}% 초과열 감점")
+                tags.append('초과열주의')
+            elif br_turn_pct > 60.0:
+                score -= 10.0
+                reasons.append(f"회전율 {br_turn_pct:.1f}% 과열 감점")
+                tags.append('단타과열주의')
+            elif br_turn_pct > 45.0:
+                score -= 5.0
+
             if code in catalyst_codes:
                 score += 10.0
                 reasons.append("실적/호재 공시 수반")
@@ -1701,7 +1714,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'stop_loss': int(open_p),
                 'stop_loss_pct': '기준봉 시초가 이탈',
                 'holding_period': '당일 추격매수 금지 ⚠️ → 향후 2~5일 5일선/눌림목 지지 시 분할 매수 타겟',
-                'score': int(min(score, 99)),
+                'score': int(max(0, min(score, 99))),
                 'reason': " · ".join(reasons),
                 'tags': tags,
                 'marcap': int(marcap),

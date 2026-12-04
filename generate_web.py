@@ -428,7 +428,12 @@ def generate_html():
         if rvol_val:
             micro_pills.append(f'<span class="sr-pill pill-gold">🔥 상대거래량 RVOL <b>{rvol_val:.1f}배</b></span>')
         if turn_val:
-            micro_pills.append(f'<span class="sr-pill pill-green">💫 시총회전율 <b>{turn_val:.1f}%</b></span>')
+            if turn_val > 60.0:
+                micro_pills.append(f'<span class="sr-pill pill-red">⚠️ 시총회전율 <b>{turn_val:.1f}% (초과열)</b></span>')
+            elif turn_val > 45.0:
+                micro_pills.append(f'<span class="sr-pill pill-gold">⚡ 시총회전율 <b>{turn_val:.1f}% (과열주의)</b></span>')
+            else:
+                micro_pills.append(f'<span class="sr-pill pill-green">💫 시총회전율 <b>{turn_val:.1f}%</b></span>')
         if vwap_diff is not None:
             pk_str = f" · 고점 {peak_t}" if peak_t else ""
             micro_pills.append(f'<span class="sr-pill pill-green">📈 VWAP <b>{vwap_diff:+.1f}%</b>{pk_str}</span>')
