@@ -282,6 +282,198 @@ def extract_burn_catalysts(ref_date: date = None) -> list:
     return sorted_burns
 
 
+def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date = None) -> tuple:
+    """
+    자사주 소각 레이더 상위 6종목에 대해 시세·거래대금·정배열·이격도 기반 AI 일정매매 점수(0~100)를 산출하고
+    data/event_track_record.json에 포착일 대비 수익률/MFE를 누적 기록해 일정매매 유효성을 검증합니다.
+    """
+    if ref_date is None:
+        ref_date = get_current_kst().date()
+    ref_str = ref_date.strftime("%Y-%m-%d")
+
+    base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    rec_path = os.path.join(base_dir, "data", "event_track_record.json")
+    rec_db = {}
+    if os.path.exists(rec_path):
+        try:
+            with open(rec_path, "r", encoding="utf-8") as f:
+                rec_db = json.load(f) or {}
+        except Exception:
+            rec_db = {}
+
+    try:
+        import requests
+    except Exception:
+        requests = None
+
+    headers = {"User-Agent": "Mozilla/5.0"}
+
+    def _resolve_code(cname: str) -> str:
+        if not requests or not cname:
+            return ""
+        try:
+            r = requests.get(
+                "https://ac.stock.naver.com/ac",
+                params={"q": cname, "target": "stock"},
+                headers=headers,
+                timeout=3,
+            )
+            if r.status_code == 200:
+                items = (r.json() or {}).get("items") or []
+                for it in items:
+                    if str(it.get("nationCode", "")).upper() == "KOR" and str(it.get("name", "")).strip() == cname:
+                        return str(it.get("code", "")).strip()
+                for it in items:
+                    if str(it.get("nationCode", "")).upper() == "KOR" and len(str(it.get("code", ""))) == 6:
+                        return str(it.get("code", "")).strip()
+        except Exception:
+            pass
+        return ""
+
+    def _fetch_daily_ohlcv(code: str) -> list:
+        if not requests or not code:
+            return []
+        try:
+            r = requests.get(
+                f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=25&requestType=0",
+                headers=headers,
+                timeout=3,
+            )
+            if r.status_code != 200:
+                return []
+            rows = []
+            for m in re.finditer(r'data="(\d{8})\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)"', r.text):
+                rows.append({
+                    "date": m.group(1),
+                    "close": int(m.group(5)),
+                    "vol": int(m.group(6)),
+                })
+            return rows
+        except Exception:
+            return []
+
+    changed = False
+    for bc in burn_catalysts[:6]:
+        cname = bc.get("corp_name", "")
+        b_date = bc.get("burn_date", "") or "TBD"
+        rec_key = f"{cname}_{b_date}"
+        code = bc.get("code") or (rec_db.get(rec_key) or {}).get("code") or _resolve_code(cname)
+        if not code:
+            continue
+        bc["code"] = code
+        rows = _fetch_daily_ohlcv(code)
+        if not rows:
+            continue
+
+        closes = [x["close"] for x in rows if x["close"] > 0]
+        if not closes:
+            continue
+        cur_p = closes[-1]
+        prev_p = closes[-2] if len(closes) >= 2 else cur_p
+        day_chg = round((cur_p / prev_p - 1.0) * 100.0, 2) if prev_p > 0 else 0.0
+        val_eok = round(cur_p * rows[-1]["vol"] / 1e8, 1)
+        ma5 = sum(closes[-5:]) / min(len(closes), 5)
+        ma20 = sum(closes[-20:]) / min(len(closes), 20)
+        disp20 = round((cur_p / ma20 - 1.0) * 100.0, 1) if ma20 > 0 else 0.0
+        is_aligned = (cur_p >= ma5 >= ma20)
+
+        # AI 일정매매 적합도 점수 산출 (0~100)
+        ratio = float(bc.get("ratio_pct", 0.0) or 0.0)
+        d_day = bc.get("d_day")
+        sc = 50
+        sc += 20 if ratio >= 7.0 else (14 if ratio >= 5.0 else (8 if ratio >= 3.0 else 3))
+        sc += 12 if val_eok >= 500 else (8 if val_eok >= 100 else (4 if val_eok >= 30 else (-12 if val_eok < 15 else 0)))
+        sc += 10 if is_aligned else (-8 if cur_p < ma20 else 0)
+        if 0.0 <= disp20 <= 10.0:
+            sc += 8
+        elif disp20 > 18.0:
+            sc -= 12
+        elif disp20 < -8.0:
+            sc -= 6
+        if d_day is not None:
+            if 3 <= d_day <= 20:
+                sc += 5
+            elif d_day <= 1:
+                sc -= 5
+        ai_sc = max(0, min(100, int(round(sc))))
+
+        if ai_sc >= 80:
+            verdict = "🟢 진입유효"
+        elif ai_sc >= 65:
+            verdict = "🟡 관망"
+        else:
+            verdict = "🔴 선반영·유동성주의"
+
+        # 모의 트랙레코드 누적 기록
+        entry = rec_db.get(rec_key)
+        if not entry:
+            entry = {
+                "corp_name": cname,
+                "code": code,
+                "burn_date": b_date,
+                "ratio_pct": ratio,
+                "first_seen_date": ref_str,
+                "first_seen_price": cur_p,
+                "initial_ai_score": ai_sc,
+                "latest_date": ref_str,
+                "latest_price": cur_p,
+                "latest_ai_score": ai_sc,
+                "cum_ret_pct": 0.0,
+                "max_ret_pct": 0.0,
+                "status": "TRACKING",
+            }
+            rec_db[rec_key] = entry
+            changed = True
+        else:
+            base_p = int(entry.get("first_seen_price") or cur_p)
+            cum_ret = round((cur_p / base_p - 1.0) * 100.0, 2) if base_p > 0 else 0.0
+            max_ret = max(float(entry.get("max_ret_pct", 0.0) or 0.0), cum_ret)
+            entry["latest_date"] = ref_str
+            entry["latest_price"] = cur_p
+            entry["latest_ai_score"] = ai_sc
+            entry["cum_ret_pct"] = cum_ret
+            entry["max_ret_pct"] = max_ret
+            if b_date != "TBD" and ref_str >= b_date:
+                entry["status"] = "COMPLETED"
+            changed = True
+
+        bc["ai_score"] = ai_sc
+        bc["ai_verdict"] = verdict
+        bc["price"] = cur_p
+        bc["day_chg_pct"] = day_chg
+        bc["val_eok"] = val_eok
+        bc["disp20_pct"] = disp20
+        bc["first_seen_date"] = entry["first_seen_date"]
+        bc["cum_ret_pct"] = entry["cum_ret_pct"]
+        bc["max_ret_pct"] = entry["max_ret_pct"]
+
+    if changed:
+        try:
+            os.makedirs(os.path.dirname(rec_path), exist_ok=True)
+            tmp_rec = f"{rec_path}.tmp"
+            with open(tmp_rec, "w", encoding="utf-8") as f:
+                json.dump(rec_db, f, ensure_ascii=False, indent=2)
+            os.replace(tmp_rec, rec_path)
+        except Exception as e:
+            logger.debug(f"자사주 소각 트랙레코드 저장 실패: {e}")
+
+    # 누적 검증 요약 통계 산출
+    vals = list(rec_db.values())
+    tot = len(vals)
+    rets = [float(v.get("cum_ret_pct", 0.0) or 0.0) for v in vals]
+    mfes = [float(v.get("max_ret_pct", 0.0) or 0.0) for v in vals]
+    wins = sum(1 for r in rets if r > 0)
+    summary = {
+        "total": tot,
+        "wins": wins,
+        "win_rate": round(wins / tot * 100.0, 1) if tot > 0 else 0.0,
+        "avg_ret": round(sum(rets) / tot, 2) if tot > 0 else 0.0,
+        "avg_mfe": round(sum(mfes) / tot, 2) if tot > 0 else 0.0,
+    }
+    burn_catalysts.sort(key=lambda x: (x.get("ai_score", 0), x.get("boost_score", 0), x.get("ratio_pct", 0.0)), reverse=True)
+    return burn_catalysts, summary
+
+
 # ---------------------------------------------------------------------------
 # 4. 야간 거시경제 일정 수집 및 오버나잇 리스크 지수 산출 (Risk Guard — 슬림 정밀판)
 # ---------------------------------------------------------------------------
@@ -503,8 +695,9 @@ def build_and_save_event_intelligence(ref_datetime: datetime = None) -> dict:
     # 2) 글로벌 마스터 이벤트 (금통위, MSCI, 전시회)
     master_events = load_global_master_events(ref_date)
 
-    # 3) 자사주 소각 호재
+    # 3) 자사주 소각 호재 + AI 일정매매 점수 및 모의 성과 추적
     burn_catalysts = extract_burn_catalysts(ref_date)
+    burn_catalysts, burn_track_summary = enrich_burn_catalysts_with_ai_and_track(burn_catalysts, ref_date)
 
     # 4) 야간 거시 리스크
     overnight_risk = evaluate_overnight_event_risk(ref_datetime)
@@ -524,6 +717,7 @@ def build_and_save_event_intelligence(ref_datetime: datetime = None) -> dict:
         "derivatives": derivatives,
         "upcoming_catalysts": master_events[:6],
         "burn_catalysts": burn_catalysts,
+        "burn_track_summary": burn_track_summary,
         "stock_boost_map": stock_boost_map
     }
 

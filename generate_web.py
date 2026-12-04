@@ -898,11 +898,12 @@ def generate_html():
     t2_act = ' active' if def_guide_idx == 2 else ''
     t3_act = ' active' if def_guide_idx == 3 else ''
 
-    # 월간 일별 손익 캘린더 (Daily P&L Calendar Heatmap - 실전 계좌 텔레메트리 기준)
+    # 월간 일별 손익 캘린더 (Daily P&L Calendar Heatmap - 실전 계좌 텔레메트리 + 당일 AI 리스크/종목 점수)
     def _build_daily_pnl_calendar_html():
         import calendar as _cal
         from collections import defaultdict as _dd
-        tel_path = Path(__file__).resolve().parent / 'data' / 'live_trade_telemetry.json'
+        data_dir = Path(__file__).resolve().parent / 'data'
+        tel_path = data_dir / 'live_trade_telemetry.json'
         trades = []
         updated_at = ''
         if tel_path.exists():
@@ -913,6 +914,66 @@ def generate_html():
             except Exception:
                 trades = []
 
+        # 당일 시장 AI 리스크 점수 누적 저장/로드 (data/daily_market_meta.json)
+        meta_path = data_dir / 'daily_market_meta.json'
+        market_meta = {}
+        if meta_path.exists():
+            try:
+                market_meta = json.loads(meta_path.read_text(encoding='utf-8')) or {}
+            except Exception:
+                market_meta = {}
+        today_ymd = now_kst.strftime('%Y-%m-%d')
+        try:
+            market_meta[today_ymd] = {'ai_risk_score': int(round(float(ai_risk_score)))}
+            tmp_meta = data_dir / 'daily_market_meta.json.tmp'
+            tmp_meta.write_text(json.dumps(market_meta, ensure_ascii=False, indent=2), encoding='utf-8')
+            os.replace(tmp_meta, meta_path)
+        except Exception:
+            pass
+
+        # 종가/스윙/조건식 트랙레코드에서 종목별 진입 AI 점수 매핑 구축
+        pick_score_index = _dd(list)  # name -> [(date_str, track_tag, score)]
+        for fn, trk_tag in (
+            ('betting_track_record.json', 'CLOSING'),
+            ('swing_track_record.json', 'SWING'),
+            ('condition_track_record.json', 'CLOSING'),
+        ):
+            fp = data_dir / fn
+            if not fp.exists():
+                continue
+            try:
+                h_list = (json.loads(fp.read_text(encoding='utf-8')) or {}).get('history') or []
+                for h in h_list:
+                    hd = str(h.get('date') or '')[:10]
+                    for pk in h.get('picks') or []:
+                        nm = str(pk.get('name') or '').strip()
+                        sc = pk.get('score', pk.get('ai_score'))
+                        if nm and sc is not None and len(hd) == 10:
+                            pick_score_index[nm].append((hd, trk_tag, int(round(float(sc)))))
+            except Exception:
+                pass
+
+        def _lookup_stock_ai_score(name: str, trade_date: str, is_swing: bool):
+            cands = pick_score_index.get(name, [])
+            if not cands:
+                return None
+            try:
+                td_dt = datetime.strptime(trade_date, '%Y-%m-%d')
+            except Exception:
+                return None
+            want_tag = 'SWING' if is_swing else 'CLOSING'
+            best = None
+            for hd, tg, sc in cands:
+                try:
+                    diff = (td_dt - datetime.strptime(hd, '%Y-%m-%d')).days
+                except Exception:
+                    continue
+                if 0 <= diff <= 8:
+                    prio = (0 if tg == want_tag else 1, diff)
+                    if best is None or prio < best[0]:
+                        best = (prio, sc)
+            return best[1] if best else None
+
         by_month = _dd(lambda: _dd(lambda: {'s1_pnl': 0, 's1_cnt': 0, 's2_pnl': 0, 's2_cnt': 0, 'items': []}))
         for t in trades:
             d_str = str(t.get('date') or str(t.get('timestamp') or '')[:10]).strip()
@@ -922,19 +983,23 @@ def generate_html():
             pnl = int(t.get('pnl_won', 0) or 0)
             ret = float(t.get('ret_pct', 0.0) or 0.0)
             trk = str(t.get('track') or 'CLOSING_BETTING')
+            is_sw = (trk == 'SWING_TREND')
+            nm = str(t.get('name', '')).strip()
+            ai_sc = _lookup_stock_ai_score(nm, d_str, is_sw)
             cell = by_month[ym][d_str]
-            if trk == 'SWING_TREND':
+            if is_sw:
                 cell['s2_pnl'] += pnl
                 cell['s2_cnt'] += 1
             else:
                 cell['s1_pnl'] += pnl
                 cell['s1_cnt'] += 1
             cell['items'].append({
-                'name': str(t.get('name', '')),
-                'track': '스윙' if trk == 'SWING_TREND' else '종가',
+                'name': nm,
+                'track': '스윙' if is_sw else '종가',
                 'label': str(t.get('action_label') or t.get('action') or ''),
                 'pnl': pnl,
                 'ret': ret,
+                'ai_score': ai_sc,
             })
 
         cur_ym = now_kst.strftime('%Y-%m')
@@ -948,6 +1013,14 @@ def generate_html():
             if av >= 1000000:
                 return f"{sign}{av/10000:.0f}만"
             return f"{sign}{av:,}원"
+
+        def _risk_pill_html(d_str):
+            m = market_meta.get(d_str)
+            if not isinstance(m, dict) or m.get('ai_risk_score') is None:
+                return ''
+            rs = int(m['ai_risk_score'])
+            r_cls = 'r-safe' if rs <= 40 else ('r-warn' if rs <= 60 else 'r-danger')
+            return f'<span class="dpnl-risk-pill {r_cls}" title="당일 AI 시장 리스크 {rs}점">R {rs}</span>'
 
         m_btns = []
         m_panels = []
@@ -970,11 +1043,12 @@ def generate_html():
                         cells_html.append('<div class="dpnl-cell dpnl-empty"></div>')
                         continue
                     d_str = f"{yr:04d}-{mo:02d}-{d_num:02d}"
+                    r_pill = _risk_pill_html(d_str)
                     c = day_map.get(d_str)
                     if not c or (c['s1_cnt'] == 0 and c['s2_cnt'] == 0):
                         cells_html.append(
                             f'<div class="dpnl-cell dpnl-none">'
-                            f'<div class="dpnl-day">{d_num}</div>'
+                            f'<div class="dpnl-day-hdr"><span class="dpnl-day">{d_num}</span>{r_pill}</div>'
                             f'<div class="dpnl-notrade">no trade</div>'
                             f'</div>'
                         )
@@ -995,13 +1069,17 @@ def generate_html():
 
                     s1_str = f'<span class="{"pos" if c["s1_pnl"]>=0 else "neg"}">{c["s1_cnt"]}t {_fmt_won_short(c["s1_pnl"])}</span>' if c['s1_cnt'] else '<span class="dim">—</span>'
                     s2_str = f'<span class="{"pos" if c["s2_pnl"]>=0 else "neg"}">{c["s2_cnt"]}t {_fmt_won_short(c["s2_pnl"])}</span>' if c['s2_cnt'] else '<span class="dim">—</span>'
-                    det_lines = ' · '.join(
-                        f"[{it['track']}] {it['name']} {it['label']} ({it['pnl']:+,}원 / {it['ret']:+.2f}%)"
+                    ai_vals = [it['ai_score'] for it in c['items'] if it.get('ai_score') is not None]
+                    ai_badge = f'<span class="dpnl-ai-pill" title="당일 매매 종목 평균 AI 점수">AI {int(round(sum(ai_vals)/len(ai_vals)))}</span>' if ai_vals else ''
+                    m_info = market_meta.get(d_str)
+                    m_prefix = f"[시장리스크 {int(m_info['ai_risk_score'])}점] " if isinstance(m_info, dict) and m_info.get('ai_risk_score') is not None else ""
+                    det_lines = (m_prefix + ' · '.join(
+                        f"[{it['track']}] {it['name']}{(' (AI ' + str(it['ai_score']) + '점)') if it.get('ai_score') is not None else ''} {it['label']} ({it['pnl']:+,}원 / {it['ret']:+.2f}%)"
                         for it in c['items']
-                    ).replace("'", "").replace('"', '')
+                    )).replace("'", "").replace('"', '')
                     cells_html.append(
                         f'<div class="dpnl-cell {box_cls}" onclick="showPnlDayDetail(\'{d_str}\', \'{det_lines}\')" title="클릭하여 당일 상세 보기">'
-                        f'<div class="dpnl-day">{d_num}</div>'
+                        f'<div class="dpnl-day-hdr"><span class="dpnl-day">{d_num}</span><span class="dpnl-hdr-tags">{ai_badge}{r_pill}</span></div>'
                         f'<div class="dpnl-row"><span>S1</span>{s1_str}</div>'
                         f'<div class="dpnl-row"><span>S2</span>{s2_str}</div>'
                         f'<div class="dpnl-total"><span>DAY</span><b>{_fmt_won_short(day_pnl)}</b></div>'
@@ -1031,12 +1109,12 @@ def generate_html():
             <div class="dpnl-header">
                 <div>
                     <div class="dpnl-title">📅 Daily P&amp;L Calendar <span class="dpnl-badge">실전 계좌</span></div>
-                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · S1 = 종가베팅 · S2 = 스윙 ({upd_tag})</div>
+                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · AI = 매매 종목 평균 점수 · R = 당일 시장 리스크 ({upd_tag})</div>
                 </div>
                 <div class="dpnl-mbtns">{''.join(m_btns)}</div>
             </div>
             {''.join(m_panels)}
-            <div id="dpnl-day-detail" class="dpnl-detail-bar">💡 날짜 박스를 클릭하면 해당 일자의 종목별 익절·손절 상세 내역이 여기에 표시됩니다.</div>
+            <div id="dpnl-day-detail" class="dpnl-detail-bar">💡 날짜 박스를 클릭하면 해당 일자의 시장 리스크·종목 AI 점수 및 익절·손절 상세 내역이 여기에 표시됩니다.</div>
         </div>
         '''
 
@@ -3339,7 +3417,21 @@ def generate_html():
         .dpnl-cell.dpnl-up:hover, .dpnl-cell.dpnl-down:hover {{ transform: translateY(-2px); }}
         .dpnl-cell.dpnl-none {{ background: rgba(31, 41, 55, 0.75); }}
         .dpnl-cell.dpnl-empty {{ background: transparent; border-color: transparent; }}
-        .dpnl-day {{ font-size: 0.92rem; font-weight: 800; color: #f9fafb; margin-bottom: 4px; }}
+        .dpnl-day-hdr {{ display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }}
+        .dpnl-day {{ font-size: 0.92rem; font-weight: 800; color: #f9fafb; }}
+        .dpnl-hdr-tags {{ display: inline-flex; align-items: center; gap: 3px; flex-wrap: nowrap; }}
+        .dpnl-ai-pill {{
+            font-size: 0.62rem; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+            background: rgba(59, 130, 246, 0.25); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.45);
+            font-family: 'JetBrains Mono', monospace; white-space: nowrap;
+        }}
+        .dpnl-risk-pill {{
+            font-size: 0.62rem; font-weight: 800; padding: 1px 5px; border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace; white-space: nowrap;
+        }}
+        .dpnl-risk-pill.r-safe {{ background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }}
+        .dpnl-risk-pill.r-warn {{ background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }}
+        .dpnl-risk-pill.r-danger {{ background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }}
         .dpnl-notrade {{ font-size: 0.72rem; color: #6b7280; text-align: center; margin: auto 0; }}
         .dpnl-row {{
             display: flex;

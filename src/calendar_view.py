@@ -195,18 +195,59 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
         else:
             badge_html = '<span style="background:rgba(156,163,175,0.15); color:#9ca3af; padding:2px 8px; border-radius:6px; font-size:0.75rem;">⚪ 단순소각</span>'
 
+        ai_sc = b.get("ai_score")
+        ai_badge_html = ""
+        if ai_sc is not None:
+            if ai_sc >= 80:
+                ai_sty = "background:rgba(16,185,129,0.22); color:#34d399; border:1px solid rgba(16,185,129,0.45);"
+            elif ai_sc >= 65:
+                ai_sty = "background:rgba(245,158,11,0.22); color:#fbbf24; border:1px solid rgba(245,158,11,0.45);"
+            else:
+                ai_sty = "background:rgba(239,68,68,0.18); color:#f87171; border:1px solid rgba(239,68,68,0.4);"
+            ai_badge_html = f'<span style="{ai_sty} padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.75rem;">AI {ai_sc}점 · {b.get("ai_verdict", "")}</span>'
+
+        meta_str = ""
+        if b.get("val_eok") is not None:
+            cum_r = float(b.get("cum_ret_pct", 0.0) or 0.0)
+            mfe_r = float(b.get("max_ret_pct", 0.0) or 0.0)
+            r_col = "#4ade80" if cum_r >= 0 else "#f87171"
+            meta_str = (
+                f'<span style="font-size:0.74rem; color:#94a3b8;">'
+                f'거래 {b.get("val_eok", 0):.0f}억 · 이격 {b.get("disp20_pct", 0):+.1f}% · '
+                f'포착후 <b style="color:{r_col};">{cum_r:+.2f}%</b> (최고 {mfe_r:+.2f}%)'
+                f'</span>'
+            )
+
         burn_rows_html.append(f"""
         <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div style="display:flex; align-items:center; gap:10px;">
-                <span style="font-weight:800; font-size:0.95rem; color:#ffffff;">{b.get('corp_name')}</span>
-                <span style="font-size:0.8rem; background:rgba(239,68,68,0.15); color:#fca5a5; padding:2px 8px; border-radius:6px; font-weight:700;">시총 대비 {ratio:.2f}% 소각</span>
-                <span style="font-size:0.75rem; color:#9ca3af;">예정일: {b.get('burn_date', '-')} ({d_str})</span>
+            <div style="display:flex; flex-direction:column; gap:4px;">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <span style="font-weight:800; font-size:0.95rem; color:#ffffff;">{b.get('corp_name')}</span>
+                    <span style="font-size:0.78rem; background:rgba(239,68,68,0.15); color:#fca5a5; padding:2px 8px; border-radius:6px; font-weight:700;">시총 대비 {ratio:.2f}% 소각</span>
+                    <span style="font-size:0.75rem; color:#9ca3af;">예정일: {b.get('burn_date', '-')} ({d_str})</span>
+                </div>
+                {meta_str}
             </div>
-            <div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                {ai_badge_html}
                 {badge_html}
             </div>
         </div>
         """)
+
+    bt_sum = event_intel.get("burn_track_summary") or {}
+    bt_bar_html = ""
+    if bt_sum.get("total", 0) > 0:
+        avg_r = float(bt_sum.get("avg_ret", 0.0) or 0.0)
+        avg_m = float(bt_sum.get("avg_mfe", 0.0) or 0.0)
+        wr = float(bt_sum.get("win_rate", 0.0) or 0.0)
+        r_col = "#4ade80" if avg_r >= 0 else "#f87171"
+        bt_bar_html = f"""
+        <div style="margin-top:10px; padding:10px 14px; border-radius:10px; background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.78rem; color:#cbd5e1;">
+            <span>📊 <b>일정매매 모의 검증 (Paper Track)</b> · 추적 <b>{bt_sum['total']}건</b></span>
+            <span>평균 누적 <b style="color:{r_col};">{avg_r:+.2f}%</b> · 평균 최고(MFE) <b style="color:#60a5fa;">{avg_m:+.2f}%</b> · 승률 <b>{wr:.1f}%</b></span>
+        </div>
+        """
 
     burn_section_html = f"""
     <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:28px;">
@@ -214,7 +255,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
             <div>
                 <span style="font-size:1.05rem; font-weight:800; color:#fbbf24;">🔥 확정된 주주환원: 자사주 영구 소각 레이더</span>
                 <div style="font-size:0.78rem; color:#9ca3af; margin-top:3px;">
-                    💡 1조짜리 100억 소각(1%)은 노이즈지만, <b>시총 대비 5~7% 이상 대규모 소각은 유통주식이 영구 증발하여 1주당 가치(EPS)가 직접 상승</b>하는 최상급 호재입니다.
+                    💡 시총 대비 5~7% 이상 대규모 소각 + <b>차트·거래대금·이격도 AI 점수화 및 D-day 모의 수익률 자동 검증</b> (자동매매 미연동)
                 </div>
             </div>
             <span style="font-size:0.75rem; color:#9ca3af;">DART 실시간 공시 연동</span>
@@ -222,6 +263,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
         <div style="display:flex; flex-direction:column; gap:8px;">
             {''.join(burn_rows_html) if burn_rows_html else '<div class="empty-card">최근 30일 이내 공시된 유효 자사주 소각 건이 없습니다.</div>'}
         </div>
+        {bt_bar_html}
     </div>
     """
 
