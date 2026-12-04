@@ -231,8 +231,19 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
                 s_sty = "background:rgba(148,163,184,0.16); color:#cbd5e1; border:1px solid rgba(148,163,184,0.35);"
             sig_badge_html = f'<span style="{s_sty} padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.75rem;">{sig_tag}</span>'
 
+        is_golden = bool(b.get("is_golden_burn", False))
+        golden_badge_html = (
+            '<span style="background:linear-gradient(135deg, rgba(251,191,36,0.28), rgba(16,185,129,0.28)); color:#fde68a; border:1px solid rgba(251,191,36,0.65); padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.75rem;">💎 황금타점 (3대조건)</span>'
+            if is_golden else ""
+        )
+        row_style = (
+            "background:rgba(251,191,36,0.07); border:1px solid rgba(251,191,36,0.55);"
+            if is_golden else
+            "background:rgba(255,255,255,0.02); border:1px solid var(--border);"
+        )
+
         burn_rows_html.append(f"""
-        <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div class="burn-radar-row" data-golden="{'1' if is_golden else '0'}" style="{row_style} border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div style="display:flex; flex-direction:column; gap:4px;">
                 <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
                     <span style="font-weight:800; font-size:0.95rem; color:#ffffff;">{b.get('corp_name')}</span>
@@ -242,6 +253,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
                 {meta_str}
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                {golden_badge_html}
                 {sig_badge_html}
                 {ai_badge_html}
                 {badge_html}
@@ -263,22 +275,47 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
         </div>
         """
 
+    golden_cnt = sum(1 for b in burn_catalysts[:6] if b.get("is_golden_burn"))
+    shown_cnt = len(burn_rows_html)
     burn_section_html = f"""
     <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:28px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
                 <span style="font-size:1.05rem; font-weight:800; color:#fbbf24;">🔥 확정된 주주환원: 자사주 영구 소각 레이더 (시총 5%+ 선별)</span>
                 <div style="font-size:0.78rem; color:#9ca3af; margin-top:3px;">
-                    💡 <b>등급 기준</b>: 🔥 초특급(시총 7%↑, +10점) · 🚀 대형호재(5~7%, +7점) · 5% 미만 노이즈 제외 | <b>1년 백테스트</b>: 익일 추격 금지 · 눌림목(-3%↑) 5일선 반등/박스돌파 유효
+                    💡 <b>💎 황금타점 3대조건</b>: ① 20일 이격 ≤+10%(비과열) · ② 시총 5%↑(대형/초특급) · ③ 눌림목 반등 또는 박스돌파 | 🔥 초특급(7%↑) · 🚀 대형호재(5~7%)
                 </div>
             </div>
-            <span style="font-size:0.75rem; color:#9ca3af;">DART 실시간 공시 연동</span>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <button type="button" id="btn-burn-golden" onclick="filterBurnRadar('golden')" style="cursor:pointer; background:rgba(251,191,36,0.14); color:#fde68a; border:1px solid rgba(251,191,36,0.45); border-radius:8px; padding:4px 10px; font-size:0.76rem; font-weight:800;">💎 황금타점만 보기 ({golden_cnt})</button>
+                <button type="button" id="btn-burn-all" onclick="filterBurnRadar('all')" style="cursor:pointer; background:rgba(59,130,246,0.28); color:#ffffff; border:1px solid rgba(59,130,246,0.6); border-radius:8px; padding:4px 10px; font-size:0.76rem; font-weight:800;">전체 5%+ 보기 ({shown_cnt})</button>
+            </div>
         </div>
-        <div style="display:flex; flex-direction:column; gap:8px;">
-            {''.join(burn_rows_html) if burn_rows_html else '<div class="empty-card">최근 30일 이내 공시된 유효 자사주 소각 건이 없습니다.</div>'}
+        <div id="burn-radar-list" style="display:flex; flex-direction:column; gap:8px;">
+            {''.join(burn_rows_html) if burn_rows_html else '<div class="empty-card">최근 30일 이내 공시된 시총 5% 이상 자사주 소각 건이 없습니다.</div>'}
         </div>
+        <div id="burn-golden-empty" class="empty-card" style="display:none; margin-top:8px;">⏳ 현재 3대 황금타점(비과열 · 시총 5%+ · 눌림반등/박스돌파)을 모두 충족한 종목이 없습니다. 눌림 조정 후 반등 시 자동 포착됩니다.</div>
         {bt_bar_html}
     </div>
+    <script>
+    function filterBurnRadar(mode) {{
+        var rows = document.querySelectorAll('#burn-radar-list .burn-radar-row');
+        var shown = 0;
+        rows.forEach(function(el) {{
+            var ok = (mode === 'all') || (el.getAttribute('data-golden') === '1');
+            el.style.display = ok ? 'flex' : 'none';
+            if (ok) shown++;
+        }});
+        var emptyEl = document.getElementById('burn-golden-empty');
+        if (emptyEl) emptyEl.style.display = (mode === 'golden' && shown === 0) ? 'block' : 'none';
+        var bG = document.getElementById('btn-burn-golden');
+        var bA = document.getElementById('btn-burn-all');
+        if (bG && bA) {{
+            bG.style.background = (mode === 'golden') ? 'rgba(251,191,36,0.34)' : 'rgba(251,191,36,0.14)';
+            bA.style.background = (mode === 'all') ? 'rgba(59,130,246,0.28)' : 'rgba(148,163,184,0.12)';
+        }}
+    }}
+    </script>
     """
 
     # ---------------------------------------------------------

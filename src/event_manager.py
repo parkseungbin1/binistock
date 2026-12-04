@@ -474,6 +474,7 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
             sig_tag, sig_prio = "⏳ 눌림 대기", 1
         bc["entry_signal"] = sig_tag
         bc["signal_prio"] = sig_prio
+        bc["is_golden_burn"] = bool(ratio >= 5.0 and disp20 <= 10.0 and sig_prio >= 2)
 
     if changed:
         try:
@@ -499,7 +500,7 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
         "avg_mfe": round(sum(mfes) / tot, 2) if tot > 0 else 0.0,
     }
     burn_catalysts.sort(
-        key=lambda x: (x.get("signal_prio", 0), x.get("ai_score", 0), x.get("boost_score", 0), x.get("ratio_pct", 0.0)),
+        key=lambda x: (1 if x.get("is_golden_burn") else 0, x.get("signal_prio", 0), x.get("ai_score", 0), x.get("boost_score", 0), x.get("ratio_pct", 0.0)),
         reverse=True,
     )
     return burn_catalysts, summary
