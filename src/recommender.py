@@ -810,6 +810,8 @@ def analyze_support_resistance(code: str, name: str) -> dict:
         disp60_pct = round(((today_close - ma60) / ma60) * 100.0, 2) if (ma60 and ma60 > 0) else 0.0
         base_5d_close = rows[-6]['close'] if len(rows) >= 6 else rows[0]['close']
         chg_5d_pct = round(((today_close - base_5d_close) / base_5d_close) * 100.0, 2) if base_5d_close > 0 else 0.0
+        prev_day_is_red = bool(len(rows) >= 2 and rows[-2]['close'] < rows[-2]['open'])
+        prev_day_chg_pct = round(((rows[-2]['close'] - rows[-3]['close']) / rows[-3]['close']) * 100.0, 2) if (len(rows) >= 3 and rows[-3]['close'] > 0) else 0.0
 
         # 1. 역배열 하향 추세 (20일선 밑에 주가가 위치) -> 탈락
         if today_close < ma20:
@@ -875,6 +877,8 @@ def analyze_support_resistance(code: str, name: str) -> dict:
             'disp20_pct': disp20_pct,
             'disp60_pct': disp60_pct,
             'chg_5d_pct': chg_5d_pct,
+            'prev_day_is_red': prev_day_is_red,
+            'prev_day_chg_pct': prev_day_chg_pct,
             'tags': tags
         }
     except Exception as e:
@@ -1471,6 +1475,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             sr = analyze_support_resistance(code, name)
             if sr is not None and not sr.get('is_valid', True):
                 logger.info(f"[스윙 필터 탈락] {name}({code}): {sr.get('reject_reason')}")
+                return None
+            # 직전 거래일 -5.0% 이하 장대음봉 투매 직후의 데드캣 바운스(기술적 반등) 차단
+            if sr is not None and sr.get('prev_day_is_red') and float(sr.get('prev_day_chg_pct', 0.0)) <= -5.0:
+                logger.info(f"[스윙 전일급락 차단] {name}({code}): 직전일 {sr.get('prev_day_chg_pct'):+.2f}% 음봉 투매")
                 return None
 
             if sr is not None and sr.get('ma20') and sr.get('ma20_prev'):
