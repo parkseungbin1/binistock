@@ -349,6 +349,9 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
             for m in re.finditer(r'data="(\d{8})\|(\d+)\|(\d+)\|(\d+)\|(\d+)\|(\d+)"', r.text):
                 rows.append({
                     "date": m.group(1),
+                    "open": int(m.group(2)),
+                    "high": int(m.group(3)),
+                    "low": int(m.group(4)),
                     "close": int(m.group(5)),
                     "vol": int(m.group(6)),
                 })
@@ -454,6 +457,24 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
         bc["cum_ret_pct"] = entry["cum_ret_pct"]
         bc["max_ret_pct"] = entry["max_ret_pct"]
 
+        # 실시간 타점 판별 (1년 백테스트 검증 타점: 박스권 돌파 / 눌림목 5일선 양봉반등 / 과열 / 대기)
+        recent_rows = rows[-15:] if len(rows) >= 5 else rows
+        cur_open = recent_rows[-1].get("open", cur_p)
+        prev_highs = [rw.get("high", rw["close"]) for rw in recent_rows[:-1]]
+        prev_peak = max(prev_highs) if prev_highs else cur_p
+        min_recent_low = min(rw.get("low", rw["close"]) for rw in recent_rows[-5:])
+        is_bull_candle = (cur_p > cur_open)
+        if disp20 > 18.0:
+            sig_tag, sig_prio = "⚠️ 과열 주의", 0
+        elif is_bull_candle and cur_p > prev_peak and prev_peak > 0:
+            sig_tag, sig_prio = "🚀 박스권 돌파", 3
+        elif is_bull_candle and cur_p >= ma5 and prev_peak > 0 and min_recent_low <= prev_peak * 0.97:
+            sig_tag, sig_prio = "🟢 눌림목 반등", 2
+        else:
+            sig_tag, sig_prio = "⏳ 눌림 대기", 1
+        bc["entry_signal"] = sig_tag
+        bc["signal_prio"] = sig_prio
+
     if changed:
         try:
             os.makedirs(os.path.dirname(rec_path), exist_ok=True)
@@ -477,7 +498,10 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
         "avg_ret": round(sum(rets) / tot, 2) if tot > 0 else 0.0,
         "avg_mfe": round(sum(mfes) / tot, 2) if tot > 0 else 0.0,
     }
-    burn_catalysts.sort(key=lambda x: (x.get("ai_score", 0), x.get("boost_score", 0), x.get("ratio_pct", 0.0)), reverse=True)
+    burn_catalysts.sort(
+        key=lambda x: (x.get("signal_prio", 0), x.get("ai_score", 0), x.get("boost_score", 0), x.get("ratio_pct", 0.0)),
+        reverse=True,
+    )
     return burn_catalysts, summary
 
 

@@ -218,6 +218,19 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
                 f'</span>'
             )
 
+        sig_tag = b.get("entry_signal", "")
+        sig_badge_html = ""
+        if sig_tag:
+            if "박스권" in sig_tag:
+                s_sty = "background:rgba(16,185,129,0.28); color:#6ee7b7; border:1px solid rgba(16,185,129,0.55);"
+            elif "눌림목" in sig_tag:
+                s_sty = "background:rgba(59,130,246,0.24); color:#93c5fd; border:1px solid rgba(59,130,246,0.5);"
+            elif "과열" in sig_tag:
+                s_sty = "background:rgba(239,68,68,0.2); color:#fca5a5; border:1px solid rgba(239,68,68,0.45);"
+            else:
+                s_sty = "background:rgba(148,163,184,0.16); color:#cbd5e1; border:1px solid rgba(148,163,184,0.35);"
+            sig_badge_html = f'<span style="{s_sty} padding:2px 8px; border-radius:6px; font-weight:800; font-size:0.75rem;">{sig_tag}</span>'
+
         burn_rows_html.append(f"""
         <div style="background:rgba(255,255,255,0.02); border:1px solid var(--border); border-radius:10px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
             <div style="display:flex; flex-direction:column; gap:4px;">
@@ -229,6 +242,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
                 {meta_str}
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                {sig_badge_html}
                 {ai_badge_html}
                 {badge_html}
             </div>
@@ -245,7 +259,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
         bt_bar_html = f"""
         <div style="margin-top:10px; padding:10px 14px; border-radius:10px; background:rgba(15,23,42,0.55); border:1px solid rgba(255,255,255,0.08); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.78rem; color:#cbd5e1;">
             <span>📊 <b>일정매매 모의 검증 (Paper Track)</b> · 추적 <b>{bt_sum['total']}건</b></span>
-            <span>평균 누적 <b style="color:{r_col};">{avg_r:+.2f}%</b> · 평균 최고(MFE) <b style="color:#60a5fa;">{avg_m:+.2f}%</b> · 승률 <b>{wr:.1f}%</b></span>
+            <span>평균 누적 <b style="color:{r_col};">{avg_r:+.2f}%</b> · 평균 최고수익 <b style="color:#60a5fa;">{avg_m:+.2f}%</b> · 승률 <b>{wr:.1f}%</b></span>
         </div>
         """
 
