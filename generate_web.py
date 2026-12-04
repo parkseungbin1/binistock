@@ -1067,8 +1067,8 @@ def generate_html():
                     else:
                         box_cls = 'dpnl-flat'
 
-                    s1_str = f'<span class="{"pos" if c["s1_pnl"]>=0 else "neg"}">{c["s1_cnt"]}t {_fmt_won_short(c["s1_pnl"])}</span>' if c['s1_cnt'] else '<span class="dim">—</span>'
-                    s2_str = f'<span class="{"pos" if c["s2_pnl"]>=0 else "neg"}">{c["s2_cnt"]}t {_fmt_won_short(c["s2_pnl"])}</span>' if c['s2_cnt'] else '<span class="dim">—</span>'
+                    s1_str = f'<span class="{"pos" if c["s1_pnl"]>=0 else "neg"}">{c["s1_cnt"]}건 {_fmt_won_short(c["s1_pnl"])}</span>' if c['s1_cnt'] else '<span class="dim">—</span>'
+                    s2_str = f'<span class="{"pos" if c["s2_pnl"]>=0 else "neg"}">{c["s2_cnt"]}건 {_fmt_won_short(c["s2_pnl"])}</span>' if c['s2_cnt'] else '<span class="dim">—</span>'
                     ai_vals = [it['ai_score'] for it in c['items'] if it.get('ai_score') is not None]
                     ai_badge = f'<span class="dpnl-ai-pill" title="당일 매매 종목 평균 AI 점수">AI {int(round(sum(ai_vals)/len(ai_vals)))}</span>' if ai_vals else ''
                     m_info = market_meta.get(d_str)
@@ -1109,7 +1109,7 @@ def generate_html():
             <div class="dpnl-header">
                 <div>
                     <div class="dpnl-title">📅 Daily P&amp;L Calendar <span class="dpnl-badge">실전 계좌</span></div>
-                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · AI = 매매 종목 평균 점수 · R = 당일 시장 리스크 ({upd_tag})</div>
+                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · S1 = 종가베팅 · S2 = 스윙 · N건 = 체결건수 · AI = 종목 평균 점수 · R = 시장 리스크 ({upd_tag})</div>
                 </div>
                 <div class="dpnl-mbtns">{''.join(m_btns)}</div>
             </div>
