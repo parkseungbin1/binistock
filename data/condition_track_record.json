@@ -538,15 +538,27 @@
       "risk_score": 81,
       "picks": [
         {
+          "code": "053300",
+          "name": "한국정보인증",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 7650,
+          "change_pct": 18.06,
+          "amount_eok": 440,
+          "marcap_str": "3,027억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
           "code": "054920",
           "name": "한컴위드",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 5970,
-          "change_pct": 23.47,
-          "amount_eok": 1027,
-          "marcap_str": "1,685억",
-          "score": 83,
+          "close_price": 5830,
+          "change_pct": 20.58,
+          "amount_eok": 1069,
+          "marcap_str": "1,645억",
+          "score": 82,
           "is_double_confirmed": false
         },
         {
@@ -562,26 +574,14 @@
           "is_double_confirmed": false
         },
         {
-          "code": "203650",
-          "name": "드림시큐리티",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "close_price": 3670,
-          "change_pct": 6.07,
-          "amount_eok": 1755,
-          "marcap_str": "3,733억",
-          "score": 57,
-          "is_double_confirmed": true
-        },
-        {
           "code": "150900",
           "name": "파수AI",
           "market": "KOSDAQ",
           "sector": "AI/로봇",
-          "close_price": 9850,
-          "change_pct": 15.61,
-          "amount_eok": 498,
-          "marcap_str": "1,153억",
+          "close_price": 9910,
+          "change_pct": 16.31,
+          "amount_eok": 502,
+          "marcap_str": "1,161억",
           "score": 53,
           "is_double_confirmed": false
         },
@@ -590,11 +590,11 @@
           "name": "동양고속",
           "market": "KOSPI",
           "sector": "육상 여객 운송",
-          "close_price": 42250,
-          "change_pct": 13.42,
-          "amount_eok": 978,
-          "marcap_str": "1,223억",
-          "score": 35,
+          "close_price": 40000,
+          "change_pct": 7.38,
+          "amount_eok": 996,
+          "marcap_str": "1,158억",
+          "score": 45,
           "is_double_confirmed": false
         }
       ],
