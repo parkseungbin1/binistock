@@ -1138,7 +1138,114 @@ def generate_html():
         </div>
         '''
 
-    daily_pnl_cal_html = _build_daily_pnl_calendar_html()
+    def _wrap_encrypted_pnl_calendar(raw_cal_html: str) -> str:
+        pnl_pw = os.getenv('PNL_CAL_PASSWORD', '').strip()
+        if not pnl_pw:
+            return raw_cal_html
+        import base64 as _b64
+        import hashlib as _hl
+        import hmac as _hm
+        salt = os.urandom(16)
+        nonce = os.urandom(16)
+        dk = _hl.pbkdf2_hmac('sha256', pnl_pw.encode('utf-8'), salt, 100000, dklen=64)
+        enc_key, mac_key = dk[:32], dk[32:]
+        pt = raw_cal_html.encode('utf-8')
+        ks = bytearray()
+        ctr = 0
+        while len(ks) < len(pt):
+            ks.extend(_hl.sha256(enc_key + nonce + ctr.to_bytes(4, 'big')).digest())
+            ctr += 1
+        ct = bytes(a ^ b for a, b in zip(pt, ks))
+        tag = _hm.new(mac_key, salt + nonce + ct, _hl.sha256).digest()
+        b64_payload = _b64.b64encode(salt + nonce + tag + ct).decode('ascii')
+        return f'''
+        <div id="dpnl-lock-wrap" class="dpnl-wrap" style="text-align:center; padding:34px 20px;">
+            <div style="font-size:1.8rem; margin-bottom:8px;">🔒</div>
+            <div style="font-size:1.1rem; font-weight:800; color:#f8fafc; margin-bottom:6px;">개인 실전 손익 캘린더 (암호화 잠금)</div>
+            <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:18px;">PBKDF2 + 256-bit 암호화로 보호 중입니다. 본인 비밀번호를 입력해야 열람됩니다.</div>
+            <div style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; max-width:420px; margin:0 auto;">
+                <input id="dpnl-pw-input" type="password" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter') unlockPnlCalendar();" style="flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-size:0.9rem;" />
+                <button type="button" onclick="unlockPnlCalendar()" style="cursor:pointer; padding:9px 16px; border-radius:8px; border:none; background:#10b981; color:#ffffff; font-weight:800; font-size:0.88rem;">🔓 잠금 해제</button>
+            </div>
+            <label style="display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-size:0.78rem; color:#94a3b8; cursor:pointer;">
+                <input id="dpnl-pw-remember" type="checkbox" checked /> 이 기기(내 폰/PC)에서 자동 잠금해제 기억
+            </label>
+            <div id="dpnl-pw-err" style="margin-top:10px; font-size:0.8rem; color:#f87171; min-height:18px;"></div>
+        </div>
+        <div id="dpnl-unlocked-area" style="display:none;"></div>
+        <script>
+        window.__DPNL_ENC__ = "{b64_payload}";
+        async function _decryptDpnlPayload(pw) {{
+            if (!window.crypto || !window.crypto.subtle) throw new Error("HTTPS 환경에서만 복호화가 지원됩니다.");
+            var bin = atob(window.__DPNL_ENC__);
+            var raw = new Uint8Array(bin.length);
+            for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+            var salt = raw.slice(0, 16), nonce = raw.slice(16, 32), tag = raw.slice(32, 64), ct = raw.slice(64);
+            var te = new TextEncoder();
+            var km = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveBits"]);
+            var dkBuf = await crypto.subtle.deriveBits({{name:"PBKDF2", salt:salt, iterations:100000, hash:"SHA-256"}}, km, 512);
+            var dk = new Uint8Array(dkBuf);
+            var encKey = dk.slice(0, 32), macKeyBytes = dk.slice(32, 64);
+            var macKey = await crypto.subtle.importKey("raw", macKeyBytes, {{name:"HMAC", hash:"SHA-256"}}, false, ["verify"]);
+            var macInput = new Uint8Array(32 + ct.length);
+            macInput.set(salt, 0); macInput.set(nonce, 16); macInput.set(ct, 32);
+            var ok = await crypto.subtle.verify("HMAC", macKey, tag, macInput);
+            if (!ok) throw new Error("비밀번호가 일치하지 않습니다.");
+            var pt = new Uint8Array(ct.length);
+            var blockIn = new Uint8Array(52);
+            blockIn.set(encKey, 0); blockIn.set(nonce, 32);
+            var dv = new DataView(blockIn.buffer);
+            for (var off = 0, ctr = 0; off < ct.length; off += 32, ctr++) {{
+                dv.setUint32(48, ctr, false);
+                var blk = new Uint8Array(await crypto.subtle.digest("SHA-256", blockIn));
+                for (var j = 0; j < 32 && off + j < ct.length; j++) pt[off + j] = ct[off + j] ^ blk[j];
+            }}
+            return new TextDecoder("utf-8").decode(pt);
+        }}
+        async function unlockPnlCalendar(savedPw) {{
+            var inp = document.getElementById("dpnl-pw-input");
+            var err = document.getElementById("dpnl-pw-err");
+            var pw = (typeof savedPw === "string") ? savedPw : (inp ? inp.value.trim() : "");
+            if (!pw) {{ if (err) err.textContent = "비밀번호를 입력해 주세요."; return; }}
+            if (err) err.textContent = "복호화 중...";
+            try {{
+                var html = await _decryptDpnlPayload(pw);
+                var rem = document.getElementById("dpnl-pw-remember");
+                if (typeof savedPw !== "string" && rem && rem.checked) {{
+                    try {{ localStorage.setItem("binistock_pnl_pw", pw); }} catch(e) {{}}
+                }}
+                var lockBtn = '<div style="text-align:right; margin-bottom:8px;"><button type="button" onclick="lockPnlCalendar()" style="cursor:pointer; background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); border-radius:7px; padding:4px 10px; font-size:0.76rem; font-weight:700;">🔒 다시 잠그기</button></div>';
+                document.getElementById("dpnl-unlocked-area").innerHTML = lockBtn + html;
+                document.getElementById("dpnl-unlocked-area").style.display = "block";
+                document.getElementById("dpnl-lock-wrap").style.display = "none";
+                if (err) err.textContent = "";
+            }} catch(e) {{
+                if (typeof savedPw === "string") {{
+                    try {{ localStorage.removeItem("binistock_pnl_pw"); }} catch(_) {{}}
+                    if (err) err.textContent = "";
+                }} else {{
+                    if (err) err.textContent = "❌ " + (e.message || "비밀번호가 틀렸습니다.");
+                }}
+            }}
+        }}
+        function lockPnlCalendar() {{
+            try {{ localStorage.removeItem("binistock_pnl_pw"); }} catch(e) {{}}
+            document.getElementById("dpnl-unlocked-area").innerHTML = "";
+            document.getElementById("dpnl-unlocked-area").style.display = "none";
+            document.getElementById("dpnl-lock-wrap").style.display = "block";
+            var inp = document.getElementById("dpnl-pw-input");
+            if (inp) inp.value = "";
+        }}
+        document.addEventListener("DOMContentLoaded", function() {{
+            try {{
+                var sp = localStorage.getItem("binistock_pnl_pw");
+                if (sp) unlockPnlCalendar(sp);
+            }} catch(e) {{}}
+        }});
+        </script>
+        '''
+
+    daily_pnl_cal_html = _wrap_encrypted_pnl_calendar(_build_daily_pnl_calendar_html())
 
     # HTML 템플릿
     html = f"""<!DOCTYPE html>
