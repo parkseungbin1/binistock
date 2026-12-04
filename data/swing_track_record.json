@@ -1305,7 +1305,7 @@
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/090430/total",
           "highest_price": 145100,
-          "lowest_price": 140000,
+          "lowest_price": 139200,
           "max_return_pct": 1.26,
           "status": "진행중 (2일차)",
           "is_blocked_sim": true,
