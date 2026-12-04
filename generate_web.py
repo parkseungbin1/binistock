@@ -974,7 +974,7 @@ def generate_html():
                         best = (prio, sc)
             return best[1] if best else None
 
-        by_month = _dd(lambda: _dd(lambda: {'s1_pnl': 0, 's1_cnt': 0, 's2_pnl': 0, 's2_cnt': 0, 'items': []}))
+        by_month = _dd(lambda: _dd(lambda: {'s1_pnl': 0, 's1_cnt': 0, 's1_names': [], 's2_pnl': 0, 's2_cnt': 0, 's2_names': [], 'items': []}))
         for t in trades:
             d_str = str(t.get('date') or str(t.get('timestamp') or '')[:10]).strip()
             if len(d_str) != 10:
@@ -990,9 +990,13 @@ def generate_html():
             if is_sw:
                 cell['s2_pnl'] += pnl
                 cell['s2_cnt'] += 1
+                if nm and nm not in cell['s2_names']:
+                    cell['s2_names'].append(nm)
             else:
                 cell['s1_pnl'] += pnl
                 cell['s1_cnt'] += 1
+                if nm and nm not in cell['s1_names']:
+                    cell['s1_names'].append(nm)
             cell['items'].append({
                 'name': nm,
                 'track': '스윙' if is_sw else '종가',
@@ -1032,7 +1036,7 @@ def generate_html():
 
             cal_weeks = _cal.Calendar(firstweekday=0).monthdayscalendar(yr, mo)
             day_map = by_month[ym]
-            s1_m_pnl = s2_m_pnl = s1_m_cnt = s2_m_cnt = win_days = loss_days = 0
+            s1_m_pnl = s2_m_pnl = s1_m_cnt = s2_m_cnt = s1_m_stk = s2_m_stk = win_days = loss_days = 0
             cells_html = []
             for wk in cal_weeks:
                 wk_5 = wk[:5]
@@ -1058,6 +1062,10 @@ def generate_html():
                     s2_m_pnl += c['s2_pnl']
                     s1_m_cnt += c['s1_cnt']
                     s2_m_cnt += c['s2_cnt']
+                    s1_stk = len(c['s1_names']) or (1 if c['s1_cnt'] else 0)
+                    s2_stk = len(c['s2_names']) or (1 if c['s2_cnt'] else 0)
+                    s1_m_stk += s1_stk
+                    s2_m_stk += s2_stk
                     if day_pnl > 0:
                         win_days += 1
                         box_cls = 'dpnl-up'
@@ -1067,8 +1075,11 @@ def generate_html():
                     else:
                         box_cls = 'dpnl-flat'
 
-                    s1_str = f'<span class="{"pos" if c["s1_pnl"]>=0 else "neg"}">{c["s1_cnt"]}건 {_fmt_won_short(c["s1_pnl"])}</span>' if c['s1_cnt'] else '<span class="dim">—</span>'
-                    s2_str = f'<span class="{"pos" if c["s2_pnl"]>=0 else "neg"}">{c["s2_cnt"]}건 {_fmt_won_short(c["s2_pnl"])}</span>' if c['s2_cnt'] else '<span class="dim">—</span>'
+                    all_names = list(dict.fromkeys(c['s1_names'] + c['s2_names']))
+                    names_str = ' · '.join(all_names)
+                    stocks_html = f'<div class="dpnl-stocks" title="{names_str}">{names_str}</div>' if names_str else ''
+                    s1_str = f'<span class="{"pos" if c["s1_pnl"]>=0 else "neg"}">{s1_stk}종목 {_fmt_won_short(c["s1_pnl"])}</span>' if c['s1_cnt'] else '<span class="dim">—</span>'
+                    s2_str = f'<span class="{"pos" if c["s2_pnl"]>=0 else "neg"}">{s2_stk}종목 {_fmt_won_short(c["s2_pnl"])}</span>' if c['s2_cnt'] else '<span class="dim">—</span>'
                     ai_vals = [it['ai_score'] for it in c['items'] if it.get('ai_score') is not None]
                     ai_badge = f'<span class="dpnl-ai-pill" title="당일 매매 종목 평균 AI 점수">AI {int(round(sum(ai_vals)/len(ai_vals)))}</span>' if ai_vals else ''
                     m_info = market_meta.get(d_str)
@@ -1080,6 +1091,7 @@ def generate_html():
                     cells_html.append(
                         f'<div class="dpnl-cell {box_cls}" onclick="showPnlDayDetail(\'{d_str}\', \'{det_lines}\')" title="클릭하여 당일 상세 보기">'
                         f'<div class="dpnl-day-hdr"><span class="dpnl-day">{d_num}</span><span class="dpnl-hdr-tags">{ai_badge}{r_pill}</span></div>'
+                        f'{stocks_html}'
                         f'<div class="dpnl-row"><span>S1</span>{s1_str}</div>'
                         f'<div class="dpnl-row"><span>S2</span>{s2_str}</div>'
                         f'<div class="dpnl-total"><span>DAY</span><b>{_fmt_won_short(day_pnl)}</b></div>'
@@ -1088,6 +1100,7 @@ def generate_html():
 
             tot_m_pnl = s1_m_pnl + s2_m_pnl
             tot_m_cnt = s1_m_cnt + s2_m_cnt
+            tot_m_stk = s1_m_stk + s2_m_stk
             tot_days = win_days + loss_days
             day_wr = round(win_days / tot_days * 100.0, 1) if tot_days > 0 else 0.0
             m_panels.append(f'''
@@ -1096,9 +1109,9 @@ def generate_html():
                 <div class="dpnl-grid">{''.join(cells_html)}</div>
                 <div class="dpnl-summary">
                     <div class="dpnl-sum-title">MONTH TO DATE ({yr}년 {mo}월 · 실전 세후 체결 기준)</div>
-                    <div class="dpnl-sum-row"><span>S1 종가베팅</span><b class="{"pos" if s1_m_pnl>=0 else "neg"}">{s1_m_pnl:+,}원</b><small>{s1_m_cnt}건</small></div>
-                    <div class="dpnl-sum-row"><span>S2 스윙</span><b class="{"pos" if s2_m_pnl>=0 else "neg"}">{s2_m_pnl:+,}원</b><small>{s2_m_cnt}건</small></div>
-                    <div class="dpnl-sum-row dpnl-sum-tot"><span>합계 (Combined)</span><b class="{"pos" if tot_m_pnl>=0 else "neg"}">{tot_m_pnl:+,}원</b><small>{tot_m_cnt}건 · 수익일 {win_days}/{tot_days}일 ({day_wr}%)</small></div>
+                    <div class="dpnl-sum-row"><span>S1 종가베팅</span><b class="{"pos" if s1_m_pnl>=0 else "neg"}">{s1_m_pnl:+,}원</b><small>{s1_m_stk}종목 ({s1_m_cnt}체결)</small></div>
+                    <div class="dpnl-sum-row"><span>S2 스윙</span><b class="{"pos" if s2_m_pnl>=0 else "neg"}">{s2_m_pnl:+,}원</b><small>{s2_m_stk}종목 ({s2_m_cnt}체결)</small></div>
+                    <div class="dpnl-sum-row dpnl-sum-tot"><span>합계 (Combined)</span><b class="{"pos" if tot_m_pnl>=0 else "neg"}">{tot_m_pnl:+,}원</b><small>{tot_m_stk}종목 ({tot_m_cnt}체결) · 수익일 {win_days}/{tot_days}일 ({day_wr}%)</small></div>
                 </div>
             </div>
             ''')
@@ -1109,7 +1122,7 @@ def generate_html():
             <div class="dpnl-header">
                 <div>
                     <div class="dpnl-title">📅 Daily P&amp;L Calendar <span class="dpnl-badge">실전 계좌</span></div>
-                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · S1 = 종가베팅 · S2 = 스윙 · N건 = 체결건수 · AI = 종목 평균 점수 · R = 시장 리스크 ({upd_tag})</div>
+                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · S1 = 종가베팅 · S2 = 스윙 · N종목 = 당일 매매종목 수 · AI = 종목 평균 점수 · R = 시장 리스크 ({upd_tag})</div>
                 </div>
                 <div class="dpnl-mbtns">{''.join(m_btns)}</div>
             </div>
@@ -3417,7 +3430,12 @@ def generate_html():
         .dpnl-cell.dpnl-up:hover, .dpnl-cell.dpnl-down:hover {{ transform: translateY(-2px); }}
         .dpnl-cell.dpnl-none {{ background: rgba(31, 41, 55, 0.75); }}
         .dpnl-cell.dpnl-empty {{ background: transparent; border-color: transparent; }}
-        .dpnl-day-hdr {{ display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }}
+        .dpnl-day-hdr {{ display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 3px; }}
+        .dpnl-stocks {{
+            font-size: 0.69rem; font-weight: 700; color: #e2e8f0;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+            margin-bottom: 4px; letter-spacing: -0.02em;
+        }}
         .dpnl-day {{ font-size: 0.92rem; font-weight: 800; color: #f9fafb; }}
         .dpnl-hdr-tags {{ display: inline-flex; align-items: center; gap: 3px; flex-wrap: nowrap; }}
         .dpnl-ai-pill {{
