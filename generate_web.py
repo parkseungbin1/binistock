@@ -915,8 +915,28 @@ def generate_html():
         if tel_path.exists():
             try:
                 _tj = json.loads(tel_path.read_text(encoding='utf-8'))
-                trades = _tj.get('trades') or []
-                updated_at = str(_tj.get('updated_at') or '')
+                if isinstance(_tj, dict) and _tj.get('encrypted') and _tj.get('payload'):
+                    _pw = os.getenv('PNL_CAL_PASSWORD', '').strip()
+                    if _pw:
+                        import base64 as _b64
+                        import hashlib as _hl
+                        import hmac as _hm
+                        _raw = _b64.b64decode(_tj['payload'])
+                        _s, _n, _t, _c = _raw[:16], _raw[16:32], _raw[32:64], _raw[64:]
+                        _dk = _hl.pbkdf2_hmac('sha256', _pw.encode('utf-8'), _s, 100000, dklen=64)
+                        _ek, _mk = _dk[:32], _dk[32:]
+                        if _hm.compare_digest(_hm.new(_mk, _s + _n + _c, _hl.sha256).digest(), _t):
+                            _ks = bytearray()
+                            _ctr = 0
+                            while len(_ks) < len(_c):
+                                _ks.extend(_hl.sha256(_ek + _n + _ctr.to_bytes(4, 'big')).digest())
+                                _ctr += 1
+                            _dec = json.loads(bytes(a ^ b for a, b in zip(_c, _ks)).decode('utf-8'))
+                            trades = _dec.get('trades') or []
+                            updated_at = str(_dec.get('updated_at') or _tj.get('updated_at') or '')
+                else:
+                    trades = _tj.get('trades') or []
+                    updated_at = str(_tj.get('updated_at') or '')
             except Exception:
                 trades = []
 
