@@ -1691,9 +1691,19 @@ def generate_html():
         /* 지표 그리드 */
         .grid-indicators {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin-bottom: 28px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }}
+        @media (max-width: 1080px) {{
+            .grid-indicators {{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }}
+        }}
+        @media (max-width: 560px) {{
+            .grid-indicators {{
+                grid-template-columns: 1fr;
+            }}
         }}
         .metric-card {{
             background: var(--surface);
