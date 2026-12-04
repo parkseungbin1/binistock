@@ -208,6 +208,7 @@ def generate_html():
         risk_color = "#f59e0b"
         risk_badge_class = "risk-caution"
         risk_desc = "단기 변동성 주의: 분할 매수 및 익절 원칙 준수"
+    market_health_score = max(0, min(100, 100 - int(round(float(ai_risk_score)))))
 
     try:
         from src.track_record import get_latest_closing_record, render_monthly_history_html, evaluate_latest_performance
@@ -1023,8 +1024,9 @@ def generate_html():
             if not isinstance(m, dict) or m.get('ai_risk_score') is None:
                 return ''
             rs = int(m['ai_risk_score'])
-            r_cls = 'r-safe' if rs <= 40 else ('r-warn' if rs <= 60 else 'r-danger')
-            return f'<span class="dpnl-risk-pill {r_cls}" title="당일 AI 시장 리스크 {rs}점">R {rs}</span>'
+            ms = max(0, min(100, 100 - rs))
+            r_cls = 'r-safe' if ms >= 60 else ('r-warn' if ms >= 40 else 'r-danger')
+            return f'<span class="dpnl-risk-pill {r_cls}" title="당일 AI 시장 안전점수 {ms}점 (높을수록 강세·안전)">시장 {ms}</span>'
 
         m_btns = []
         m_panels = []
@@ -1083,7 +1085,7 @@ def generate_html():
                     ai_vals = [it['ai_score'] for it in c['items'] if it.get('ai_score') is not None]
                     ai_badge = f'<span class="dpnl-ai-pill" title="당일 매매 종목 평균 AI 점수">AI {int(round(sum(ai_vals)/len(ai_vals)))}</span>' if ai_vals else ''
                     m_info = market_meta.get(d_str)
-                    m_prefix = f"[시장리스크 {int(m_info['ai_risk_score'])}점] " if isinstance(m_info, dict) and m_info.get('ai_risk_score') is not None else ""
+                    m_prefix = f"[시장안전 {max(0, min(100, 100 - int(m_info['ai_risk_score'])))}점] " if isinstance(m_info, dict) and m_info.get('ai_risk_score') is not None else ""
                     det_lines = (m_prefix + ' · '.join(
                         f"[{it['track']}] {it['name']}{(' (AI ' + str(it['ai_score']) + '점)') if it.get('ai_score') is not None else ''} {it['label']} ({it['pnl']:+,}원 / {it['ret']:+.2f}%)"
                         for it in c['items']
@@ -1122,7 +1124,7 @@ def generate_html():
             <div class="dpnl-header">
                 <div>
                     <div class="dpnl-title">📅 Daily P&amp;L Calendar <span class="dpnl-badge">실전 계좌</span></div>
-                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · S1 = 종가베팅 · S2 = 스윙 · N종목 = 당일 매매종목 수 · AI = 종목 평균 점수 · R = 시장 리스크 ({upd_tag})</div>
+                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · S1 = 종가베팅 · S2 = 스윙 · N종목 = 당일 매매종목 수 · AI = 종목 평균 점수 · 시장 = 시장 안전점수(높을수록 좋음) ({upd_tag})</div>
                 </div>
                 <div class="dpnl-mbtns">{''.join(m_btns)}</div>
             </div>
@@ -1534,7 +1536,7 @@ def generate_html():
             gap: 6px;
         }}
         .risk-score-display {{ display: flex; align-items: baseline; gap: 4px; }}
-        .risk-score-num {{
+        .risk-score-num, .market-health-num {{
             font-family: 'JetBrains Mono', monospace;
             font-size: 2rem;
             font-weight: 800;
@@ -3607,11 +3609,11 @@ def generate_html():
         </div>
     </div>
 
-    <!-- 0. AI 실시간 복합 시장 리스크 스코어 배너 -->
+    <!-- 0. AI 실시간 복합 시장 안전점수 배너 (높을수록 강세·안전 · 봇 파싱용 원본 risk-score-num 숨김 보존) -->
     <div class="risk-banner-card {risk_badge_class}">
         <div class="risk-left">
             <div class="risk-title-row">
-                <span class="risk-icon-pill">🛡️ AI 실시간 시장 리스크 스코어</span>
+                <span class="risk-icon-pill">🛡️ AI 실시간 시장 안전점수 (높을수록 좋음)</span>
                 <span class="risk-status-badge">{risk_grade}</span>
                 <button class="risk-quick-refresh-btn" onclick="refreshDashboardNow()" title="실시간 최신 데이터 동기화">🔄 새로고침</button>
             </div>
@@ -3619,11 +3621,12 @@ def generate_html():
         </div>
         <div class="risk-right">
             <div class="risk-score-display">
-                <span class="risk-score-num" style="color: {risk_color};">{ai_risk_score}</span>
+                <span class="risk-score-num" style="display:none;">{ai_risk_score}</span>
+                <span class="market-health-num" style="color: {risk_color};">{market_health_score}</span>
                 <span class="risk-score-unit">/ 100점</span>
             </div>
             <div class="risk-meter-bar-container">
-                <div class="risk-meter-bar-fill" style="width: {ai_risk_score}%; background: {risk_color};"></div>
+                <div class="risk-meter-bar-fill" style="width: {market_health_score}%; background: {risk_color};"></div>
             </div>
         </div>
     </div>
@@ -3631,7 +3634,7 @@ def generate_html():
     <!-- 1. 핵심 지표 그리드 (상세 시황·시드 계산기 기본 접기 ➔ 첫 화면에서 종목·탭 즉시 노출) -->
     <details class="macro-accordion">
         <summary>
-            <span>📊 글로벌 핵심 지표 · 하프 켈리 시드 계산기 (AI 리스크 {ai_risk_score}점)</span>
+            <span>📊 글로벌 핵심 지표 · 하프 켈리 시드 계산기 (시장 안전점수 {market_health_score}점)</span>
             <span class="acc-hint">▼ 클릭해서 펼치기</span>
         </summary>
         <div class="macro-accordion-body">
