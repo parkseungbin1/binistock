@@ -898,6 +898,150 @@ def generate_html():
     t2_act = ' active' if def_guide_idx == 2 else ''
     t3_act = ' active' if def_guide_idx == 3 else ''
 
+    # 월간 일별 손익 캘린더 (Daily P&L Calendar Heatmap - 실전 계좌 텔레메트리 기준)
+    def _build_daily_pnl_calendar_html():
+        import calendar as _cal
+        from collections import defaultdict as _dd
+        tel_path = Path(__file__).resolve().parent / 'data' / 'live_trade_telemetry.json'
+        trades = []
+        updated_at = ''
+        if tel_path.exists():
+            try:
+                _tj = json.loads(tel_path.read_text(encoding='utf-8'))
+                trades = _tj.get('trades') or []
+                updated_at = str(_tj.get('updated_at') or '')
+            except Exception:
+                trades = []
+
+        by_month = _dd(lambda: _dd(lambda: {'s1_pnl': 0, 's1_cnt': 0, 's2_pnl': 0, 's2_cnt': 0, 'items': []}))
+        for t in trades:
+            d_str = str(t.get('date') or str(t.get('timestamp') or '')[:10]).strip()
+            if len(d_str) != 10:
+                continue
+            ym = d_str[:7]
+            pnl = int(t.get('pnl_won', 0) or 0)
+            ret = float(t.get('ret_pct', 0.0) or 0.0)
+            trk = str(t.get('track') or 'CLOSING_BETTING')
+            cell = by_month[ym][d_str]
+            if trk == 'SWING_TREND':
+                cell['s2_pnl'] += pnl
+                cell['s2_cnt'] += 1
+            else:
+                cell['s1_pnl'] += pnl
+                cell['s1_cnt'] += 1
+            cell['items'].append({
+                'name': str(t.get('name', '')),
+                'track': '스윙' if trk == 'SWING_TREND' else '종가',
+                'label': str(t.get('action_label') or t.get('action') or ''),
+                'pnl': pnl,
+                'ret': ret,
+            })
+
+        cur_ym = now_kst.strftime('%Y-%m')
+        if cur_ym not in by_month:
+            by_month[cur_ym]
+        months = sorted(by_month.keys(), reverse=True)[:4]
+
+        def _fmt_won_short(v):
+            sign = '+' if v > 0 else ('-' if v < 0 else '')
+            av = abs(v)
+            if av >= 1000000:
+                return f"{sign}{av/10000:.0f}만"
+            return f"{sign}{av:,}원"
+
+        m_btns = []
+        m_panels = []
+        for idx_m, ym in enumerate(months):
+            yr, mo = int(ym[:4]), int(ym[5:7])
+            act_cls = ' active' if idx_m == 0 else ''
+            disp_style = 'block' if idx_m == 0 else 'none'
+            m_btns.append(f'<button class="dpnl-mbtn{act_cls}" onclick="switchPnlMonth(\'{ym}\', this)">{yr}년 {mo}월</button>')
+
+            cal_weeks = _cal.Calendar(firstweekday=0).monthdayscalendar(yr, mo)
+            day_map = by_month[ym]
+            s1_m_pnl = s2_m_pnl = s1_m_cnt = s2_m_cnt = win_days = loss_days = 0
+            cells_html = []
+            for wk in cal_weeks:
+                wk_5 = wk[:5]
+                if all(d == 0 for d in wk_5):
+                    continue
+                for d_num in wk_5:
+                    if d_num == 0:
+                        cells_html.append('<div class="dpnl-cell dpnl-empty"></div>')
+                        continue
+                    d_str = f"{yr:04d}-{mo:02d}-{d_num:02d}"
+                    c = day_map.get(d_str)
+                    if not c or (c['s1_cnt'] == 0 and c['s2_cnt'] == 0):
+                        cells_html.append(
+                            f'<div class="dpnl-cell dpnl-none">'
+                            f'<div class="dpnl-day">{d_num}</div>'
+                            f'<div class="dpnl-notrade">no trade</div>'
+                            f'</div>'
+                        )
+                        continue
+                    day_pnl = c['s1_pnl'] + c['s2_pnl']
+                    s1_m_pnl += c['s1_pnl']
+                    s2_m_pnl += c['s2_pnl']
+                    s1_m_cnt += c['s1_cnt']
+                    s2_m_cnt += c['s2_cnt']
+                    if day_pnl > 0:
+                        win_days += 1
+                        box_cls = 'dpnl-up'
+                    elif day_pnl < 0:
+                        loss_days += 1
+                        box_cls = 'dpnl-down'
+                    else:
+                        box_cls = 'dpnl-flat'
+
+                    s1_str = f'<span class="{"pos" if c["s1_pnl"]>=0 else "neg"}">{c["s1_cnt"]}t {_fmt_won_short(c["s1_pnl"])}</span>' if c['s1_cnt'] else '<span class="dim">—</span>'
+                    s2_str = f'<span class="{"pos" if c["s2_pnl"]>=0 else "neg"}">{c["s2_cnt"]}t {_fmt_won_short(c["s2_pnl"])}</span>' if c['s2_cnt'] else '<span class="dim">—</span>'
+                    det_lines = ' · '.join(
+                        f"[{it['track']}] {it['name']} {it['label']} ({it['pnl']:+,}원 / {it['ret']:+.2f}%)"
+                        for it in c['items']
+                    ).replace("'", "").replace('"', '')
+                    cells_html.append(
+                        f'<div class="dpnl-cell {box_cls}" onclick="showPnlDayDetail(\'{d_str}\', \'{det_lines}\')" title="클릭하여 당일 상세 보기">'
+                        f'<div class="dpnl-day">{d_num}</div>'
+                        f'<div class="dpnl-row"><span>S1</span>{s1_str}</div>'
+                        f'<div class="dpnl-row"><span>S2</span>{s2_str}</div>'
+                        f'<div class="dpnl-total"><span>DAY</span><b>{_fmt_won_short(day_pnl)}</b></div>'
+                        f'</div>'
+                    )
+
+            tot_m_pnl = s1_m_pnl + s2_m_pnl
+            tot_m_cnt = s1_m_cnt + s2_m_cnt
+            tot_days = win_days + loss_days
+            day_wr = round(win_days / tot_days * 100.0, 1) if tot_days > 0 else 0.0
+            m_panels.append(f'''
+            <div class="dpnl-month-panel" id="dpnl-m-{ym}" style="display:{disp_style};">
+                <div class="dpnl-dow"><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div></div>
+                <div class="dpnl-grid">{''.join(cells_html)}</div>
+                <div class="dpnl-summary">
+                    <div class="dpnl-sum-title">MONTH TO DATE ({yr}년 {mo}월 · 실전 세후 체결 기준)</div>
+                    <div class="dpnl-sum-row"><span>S1 종가베팅</span><b class="{"pos" if s1_m_pnl>=0 else "neg"}">{s1_m_pnl:+,}원</b><small>{s1_m_cnt}건</small></div>
+                    <div class="dpnl-sum-row"><span>S2 스윙</span><b class="{"pos" if s2_m_pnl>=0 else "neg"}">{s2_m_pnl:+,}원</b><small>{s2_m_cnt}건</small></div>
+                    <div class="dpnl-sum-row dpnl-sum-tot"><span>합계 (Combined)</span><b class="{"pos" if tot_m_pnl>=0 else "neg"}">{tot_m_pnl:+,}원</b><small>{tot_m_cnt}건 · 수익일 {win_days}/{tot_days}일 ({day_wr}%)</small></div>
+                </div>
+            </div>
+            ''')
+
+        upd_tag = f'최종 동기화: {updated_at}' if updated_at else '실전 봇 체결 시 자동 갱신'
+        return f'''
+        <div class="dpnl-wrap">
+            <div class="dpnl-header">
+                <div>
+                    <div class="dpnl-title">📅 Daily P&amp;L Calendar <span class="dpnl-badge">실전 계좌</span></div>
+                    <div class="dpnl-sub">초록 = 수익일 · 빨강 = 손실일 · S1 = 종가베팅 · S2 = 스윙 ({upd_tag})</div>
+                </div>
+                <div class="dpnl-mbtns">{''.join(m_btns)}</div>
+            </div>
+            {''.join(m_panels)}
+            <div id="dpnl-day-detail" class="dpnl-detail-bar">💡 날짜 박스를 클릭하면 해당 일자의 종목별 익절·손절 상세 내역이 여기에 표시됩니다.</div>
+        </div>
+        '''
+
+    daily_pnl_cal_html = _build_daily_pnl_calendar_html()
+
     # HTML 템플릿
     html = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -3033,6 +3177,226 @@ def generate_html():
             color: var(--text-sub);
             font-size: 0.82rem;
         }}
+
+        /* 🔝 상단 고정(Sticky) 퀵 탭바 */
+        .top-sticky-nav {{
+            position: sticky;
+            top: 0;
+            z-index: 120;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            margin: 0 0 14px 0;
+            background: rgba(15, 23, 42, 0.92);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+        }}
+        .top-sticky-nav::-webkit-scrollbar {{ display: none; }}
+        .top-nav-pill {{
+            flex: 0 0 auto;
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-main);
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }}
+        .top-nav-pill:hover {{ background: rgba(255, 255, 255, 0.12); transform: translateY(-1px); }}
+        .top-nav-pill.active {{
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #ffffff;
+            border-color: transparent;
+            box-shadow: 0 3px 12px rgba(245, 158, 11, 0.38);
+        }}
+        .top-nav-pill.pill-pnl.active {{
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 3px 12px rgba(16, 185, 129, 0.4);
+        }}
+        body.light-theme .top-sticky-nav {{ background: rgba(255, 255, 255, 0.94); box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08); }}
+        body.light-theme .top-nav-pill {{ border-color: rgba(15, 23, 42, 0.12); background: rgba(15, 23, 42, 0.04); color: #1e293b; }}
+
+        /* 📐 상단 상세 시황 접기/펼치기 아코디언 */
+        .macro-accordion {{
+            margin: 0 0 16px 0;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.02);
+            overflow: hidden;
+        }}
+        .macro-accordion > summary {{
+            list-style: none;
+            cursor: pointer;
+            padding: 12px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.03);
+            user-select: none;
+        }}
+        .macro-accordion > summary::-webkit-details-marker {{ display: none; }}
+        .macro-accordion > summary .acc-hint {{ font-size: 0.78rem; color: var(--text-sub); font-weight: 500; }}
+        .macro-accordion[open] > summary {{ border-bottom: 1px solid var(--border); }}
+        .macro-accordion-body {{ padding: 14px; }}
+
+        /* 📅 Daily P&L Calendar Heatmap */
+        .dpnl-wrap {{
+            background: #111827;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 18px;
+            color: #f3f4f6;
+        }}
+        .dpnl-header {{
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }}
+        .dpnl-title {{ font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }}
+        .dpnl-badge {{
+            font-size: 0.72rem;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            vertical-align: middle;
+            margin-left: 6px;
+        }}
+        .dpnl-sub {{ font-size: 0.78rem; color: #9ca3af; margin-top: 4px; }}
+        .dpnl-mbtns {{ display: flex; gap: 6px; flex-wrap: wrap; }}
+        .dpnl-mbtn {{
+            padding: 6px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: #d1d5db;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }}
+        .dpnl-mbtn.active {{ background: #10b981; color: #052e16; border-color: #34d399; }}
+        .dpnl-dow {{
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            text-align: center;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #9ca3af;
+            margin-bottom: 6px;
+        }}
+        .dpnl-grid {{
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }}
+        .dpnl-cell {{
+            border-radius: 10px;
+            padding: 9px 10px;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.12s ease;
+        }}
+        .dpnl-cell.dpnl-up {{
+            background: linear-gradient(180deg, rgba(16, 185, 129, 0.28), rgba(6, 78, 59, 0.45));
+            border-color: rgba(52, 211, 153, 0.65);
+            cursor: pointer;
+        }}
+        .dpnl-cell.dpnl-down {{
+            background: linear-gradient(180deg, rgba(239, 68, 68, 0.28), rgba(127, 29, 29, 0.48));
+            border-color: rgba(248, 113, 113, 0.65);
+            cursor: pointer;
+        }}
+        .dpnl-cell.dpnl-flat {{
+            background: rgba(100, 116, 139, 0.25);
+            border-color: rgba(148, 163, 184, 0.5);
+            cursor: pointer;
+        }}
+        .dpnl-cell.dpnl-up:hover, .dpnl-cell.dpnl-down:hover {{ transform: translateY(-2px); }}
+        .dpnl-cell.dpnl-none {{ background: rgba(31, 41, 55, 0.75); }}
+        .dpnl-cell.dpnl-empty {{ background: transparent; border-color: transparent; }}
+        .dpnl-day {{ font-size: 0.92rem; font-weight: 800; color: #f9fafb; margin-bottom: 4px; }}
+        .dpnl-notrade {{ font-size: 0.72rem; color: #6b7280; text-align: center; margin: auto 0; }}
+        .dpnl-row {{
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #d1d5db;
+            gap: 4px;
+        }}
+        .dpnl-row .pos, .dpnl-sum-row .pos {{ color: #4ade80; font-weight: 700; }}
+        .dpnl-row .neg, .dpnl-sum-row .neg {{ color: #f87171; font-weight: 700; }}
+        .dpnl-row .dim {{ color: #6b7280; }}
+        .dpnl-total {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 6px;
+            padding-top: 5px;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 0.76rem;
+            font-family: 'JetBrains Mono', monospace;
+            color: #ffffff;
+        }}
+        .dpnl-summary {{
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }}
+        .dpnl-sum-title {{ font-size: 0.75rem; font-weight: 700; color: #9ca3af; letter-spacing: 0.04em; margin-bottom: 8px; }}
+        .dpnl-sum-row {{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 4px 0;
+            font-size: 0.88rem;
+            font-family: 'JetBrains Mono', monospace;
+        }}
+        .dpnl-sum-row small {{ color: #9ca3af; font-size: 0.76rem; min-width: 110px; text-align: right; }}
+        .dpnl-sum-tot {{
+            margin-top: 6px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.96rem;
+            font-weight: 800;
+        }}
+        .dpnl-detail-bar {{
+            margin-top: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(96, 165, 250, 0.3);
+            font-size: 0.8rem;
+            color: #dbeafe;
+            line-height: 1.5;
+        }}
+        @media (max-width: 640px) {{
+            .dpnl-grid, .dpnl-dow {{ gap: 4px; }}
+            .dpnl-cell {{ padding: 6px 5px; min-height: 78px; }}
+            .dpnl-row, .dpnl-total {{ font-size: 0.63rem; }}
+            .dpnl-day {{ font-size: 0.8rem; }}
+        }}
     </style>
 </head>
 <body>
@@ -3064,6 +3428,20 @@ def generate_html():
             </div>
         </div>
     </header>
+
+    <!-- 🔝 상단 고정(Sticky) 퀵 탭바 -->
+    <nav class="top-sticky-nav" aria-label="메인 빠른 탭">
+        <button class="top-nav-pill active" data-track="closing" onclick="switchRecTrack('closing', this, true)">🎯 종가베팅</button>
+        <button class="top-nav-pill" data-track="swing" onclick="switchRecTrack('swing', this, true)">🌊 스윙추천</button>
+        <button class="top-nav-pill" data-track="condition" onclick="switchRecTrack('condition', this, true)">📡 조건식</button>
+        <button class="top-nav-pill pill-pnl" data-track="pnl_cal" onclick="switchRecTrack('pnl_cal', this, true)">📅 일별손익</button>
+        <button class="top-nav-pill" data-track="breakout" onclick="switchRecTrack('breakout', this, true)">🔥 돌파주</button>
+        <button class="top-nav-pill" data-track="history" onclick="switchRecTrack('history', this, true)">📜 종가성과</button>
+        <button class="top-nav-pill" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>
+        <button class="top-nav-pill" data-track="flow" onclick="switchRecTrack('flow', this, true)">💸 수급플로우</button>
+        <button class="top-nav-pill" data-track="calendar" onclick="switchRecTrack('calendar', this, true)">🗓️ 일정</button>
+        <button class="top-nav-pill" data-track="playbook" onclick="switchRecTrack('playbook', this, true)">📘 매매공식</button>
+    </nav>
 
     <!-- 실시간 클라우드 재분석 모달 -->
     <div id="cloud-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeCloudModal()">
@@ -3134,7 +3512,13 @@ def generate_html():
         </div>
     </div>
 
-    <!-- 1. 핵심 지표 그리드 -->
+    <!-- 1. 핵심 지표 그리드 (상세 시황·시드 계산기 기본 접기 ➔ 첫 화면에서 종목·탭 즉시 노출) -->
+    <details class="macro-accordion">
+        <summary>
+            <span>📊 글로벌 핵심 지표 · 하프 켈리 시드 계산기 (AI 리스크 {ai_risk_score}점)</span>
+            <span class="acc-hint">▼ 클릭해서 펼치기</span>
+        </summary>
+        <div class="macro-accordion-body">
     <div class="grid-indicators">
         <div class="metric-card">
             <div class="metric-top-row">
@@ -3326,9 +3710,16 @@ def generate_html():
             </div>
         </div>
     </div>
+        </div>
+    </details>
 
+    <div id="rec-main-anchor"></div>
     <!-- 추천 트랙 선택 탭 -->
     <div class="rec-nav">
+        <button class="rec-tab tab-emerald" data-track="pnl_cal" onclick="switchRecTrack('pnl_cal', this)">
+            <span class="rec-tab-title">📅 월간 일별 손익 캘린더</span>
+            <span class="rec-tag-pill pill-emerald">실전 익절·손절 한눈에</span>
+        </button>
         <button class="rec-tab tab-amber active" onclick="switchRecTrack('closing', this)">
             <span class="rec-tab-title">{closing_tab_title}</span>
             <span class="rec-tag-pill">{closing_tab_pill}</span>
@@ -3589,6 +3980,11 @@ def generate_html():
         <div class="rec-grid">
             {condition_cards_html}
         </div>
+    </div>
+
+    <!-- 4-0) 📅 월간 일별 손익 캘린더 컨테이너 -->
+    <div id="rec-pnl-cal-container" class="rec-container" style="display: none;">
+        {daily_pnl_cal_html}
     </div>
 
     <!-- 4) 최근 1개월 종가베팅 성과 히스토리 컨테이너 (1달 경과 시 자동 삭제) -->
@@ -3918,14 +4314,24 @@ def generate_html():
         // 현재 시간대 맞춤 기본 활성 가이드 탭 로드
         showGuide('{def_guide_key}', document.querySelectorAll('.tab-btn')[{def_guide_idx}]);
 
-        function switchRecTrack(track, btn) {{
+        function switchRecTrack(track, btn, scrollToMain) {{
             document.querySelectorAll('.rec-tab').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            document.querySelectorAll('.top-nav-pill').forEach(b => {{
+                b.classList.toggle('active', b.getAttribute('data-track') === track);
+            }});
+            if (btn && btn.classList && btn.classList.contains('rec-tab')) {{
+                btn.classList.add('active');
+            }} else {{
+                const matchRec = document.querySelector(`.rec-nav .rec-tab[onclick*="'${{track}}'"]`);
+                if (matchRec) matchRec.classList.add('active');
+            }}
             document.getElementById('rec-closing-container').style.display = (track === 'closing') ? 'block' : 'none';
             document.getElementById('rec-swing-container').style.display = (track === 'swing') ? 'block' : 'none';
             document.getElementById('rec-breakout-container').style.display = (track === 'breakout') ? 'block' : 'none';
             const condEl = document.getElementById('rec-condition-container');
             if (condEl) condEl.style.display = (track === 'condition') ? 'block' : 'none';
+            const pnlEl = document.getElementById('rec-pnl-cal-container');
+            if (pnlEl) pnlEl.style.display = (track === 'pnl_cal') ? 'block' : 'none';
             document.getElementById('rec-history-container').style.display = (track === 'history') ? 'block' : 'none';
             document.getElementById('rec-swing-history-container').style.display = (track === 'swing_history') ? 'block' : 'none';
             const pbEl = document.getElementById('rec-playbook-container');
@@ -3934,6 +4340,23 @@ def generate_html():
             if (flowEl) flowEl.style.display = (track === 'flow') ? 'block' : 'none';
             const calEl = document.getElementById('rec-calendar-container');
             if (calEl) calEl.style.display = (track === 'calendar') ? 'block' : 'none';
+            if (scrollToMain) {{
+                const anc = document.getElementById('rec-main-anchor');
+                if (anc) anc.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+            }}
+        }}
+
+        function switchPnlMonth(ym, btn) {{
+            document.querySelectorAll('.dpnl-mbtn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.querySelectorAll('.dpnl-month-panel').forEach(p => {{
+                p.style.display = (p.id === 'dpnl-m-' + ym) ? 'block' : 'none';
+            }});
+        }}
+
+        function showPnlDayDetail(dateStr, detailText) {{
+            const el = document.getElementById('dpnl-day-detail');
+            if (el) el.innerHTML = '<b>📅 ' + dateStr + ' 실전 체결 상세:</b> ' + detailText;
         }}
 
         function filterFlowSectors(type, btn) {{

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-25 09:00:58",
+  "updated_at": "2026-12-04 09:54:18",
   "trades": [
     {
       "timestamp": "2026-11-10 09:04:17",
@@ -108,8 +108,158 @@
       "track": "SWING_TREND",
       "action": "STOP_LOSS",
       "action_label": "비상 폭락 손절(-4.59% ≤ -4.5%)",
-      "pnl_won": -9020,
-      "ret_pct": -4.59
+      "pnl_won": -9434,
+      "ret_pct": -4.8
+    },
+    {
+      "timestamp": "2026-12-01 09:00:00",
+      "date": "2026-12-01",
+      "name": "SFA반도체",
+      "track": "SWING_TREND",
+      "action": "TAKE_PROFIT_SYNC",
+      "action_label": "실계좌 익절 동기화",
+      "pnl_won": 1146,
+      "ret_pct": 2.04
+    },
+    {
+      "timestamp": "2026-12-01 09:00:00",
+      "date": "2026-12-01",
+      "name": "SFA반도체",
+      "track": "SWING_TREND",
+      "action": "TAKE_PROFIT_SYNC",
+      "action_label": "실계좌 익절 동기화",
+      "pnl_won": 1257,
+      "ret_pct": 1.92
+    },
+    {
+      "timestamp": "2026-12-01 09:39:39",
+      "date": "2026-12-01",
+      "name": "SFA반도체",
+      "track": "CLOSING_BETTING",
+      "action": "TAKE_PROFIT_1",
+      "action_label": "1차 40% 분할익절",
+      "pnl_won": 2990,
+      "ret_pct": 2.46
+    },
+    {
+      "timestamp": "2026-12-01 10:02:02",
+      "date": "2026-12-01",
+      "name": "SFA반도체",
+      "track": "CLOSING_BETTING",
+      "action": "BREAKEVEN",
+      "action_label": "트레일링/본절 수익보존 청산",
+      "pnl_won": 1501,
+      "ret_pct": 0.84
+    },
+    {
+      "timestamp": "2026-12-02 09:00:00",
+      "date": "2026-12-02",
+      "name": "로보티즈",
+      "track": "SWING_TREND",
+      "action": "BREAKEVEN",
+      "action_label": "조기 본절 수익보존 청산",
+      "pnl_won": 4311,
+      "ret_pct": 1.44
+    },
+    {
+      "timestamp": "2026-12-03 09:00:00",
+      "date": "2026-12-03",
+      "name": "한온시스템",
+      "track": "CLOSING_BETTING",
+      "action": "TAKE_PROFIT_SYNC",
+      "action_label": "실계좌 익절 동기화",
+      "pnl_won": 1996,
+      "ret_pct": 2.09
+    },
+    {
+      "timestamp": "2026-12-03 09:00:00",
+      "date": "2026-12-03",
+      "name": "한온시스템",
+      "track": "CLOSING_BETTING",
+      "action": "TAKE_PROFIT_SYNC",
+      "action_label": "실계좌 익절 동기화",
+      "pnl_won": 1576,
+      "ret_pct": 1.95
+    },
+    {
+      "timestamp": "2026-12-03 09:01:08",
+      "date": "2026-12-03",
+      "name": "한화시스템",
+      "track": "CLOSING_BETTING",
+      "action": "TAKE_PROFIT_1",
+      "action_label": "1차 40% 분할익절",
+      "pnl_won": 2924,
+      "ret_pct": 2.33
+    },
+    {
+      "timestamp": "2026-12-03 09:01:39",
+      "date": "2026-12-03",
+      "name": "한온시스템",
+      "track": "CLOSING_BETTING",
+      "action": "TAKE_PROFIT_1",
+      "action_label": "1차 40% 분할익절",
+      "pnl_won": 4320,
+      "ret_pct": 2.45
+    },
+    {
+      "timestamp": "2026-12-03 09:04:35",
+      "date": "2026-12-03",
+      "name": "한온시스템",
+      "track": "CLOSING_BETTING",
+      "action": "BREAKEVEN",
+      "action_label": "트레일링/본절 수익보존 청산",
+      "pnl_won": 2609,
+      "ret_pct": 1.0
+    },
+    {
+      "timestamp": "2026-12-03 09:07:15",
+      "date": "2026-12-03",
+      "name": "한화시스템",
+      "track": "CLOSING_BETTING",
+      "action": "TRAILING_TP",
+      "action_label": "2차돌파 트레일링 수익 확정",
+      "pnl_won": 11550,
+      "ret_pct": 6.14
+    },
+    {
+      "timestamp": "2026-12-04 09:00:00",
+      "date": "2026-12-04",
+      "name": "원익홀딩스",
+      "track": "SWING_TREND",
+      "action": "STOP_LOSS",
+      "action_label": "실계좌 손절 청산",
+      "pnl_won": -13182,
+      "ret_pct": -4.2
+    },
+    {
+      "timestamp": "2026-12-04 09:00:00",
+      "date": "2026-12-04",
+      "name": "원익홀딩스",
+      "track": "SWING_TREND",
+      "action": "STOP_LOSS",
+      "action_label": "실계좌 손절 청산",
+      "pnl_won": -9580,
+      "ret_pct": -4.37
+    },
+    {
+      "timestamp": "2026-12-04 09:05:15",
+      "date": "2026-12-04",
+      "name": "원익홀딩스",
+      "track": "SWING_TREND",
+      "action": "STOP_LOSS",
+      "action_label": "손절선 15초 연속 하회 확정",
+      "pnl_won": -22100,
+      "ret_pct": -4.15
+    },
+    {
+      "timestamp": "2026-12-04 09:17:39",
+      "date": "2026-12-04",
+      "name": "LG전자",
+      "track": "CLOSING_BETTING",
+      "action": "STOP_LOSS",
+      "action_label": "손절선 15초 연속 하회 확정",
+      "pnl_won": -7721,
+      "ret_pct": -2.35
     }
   ]
 }
