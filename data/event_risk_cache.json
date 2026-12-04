@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 13:50:09",
+  "updated_at": "2026-12-04 14:02:35",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -112,26 +112,6 @@
   ],
   "burn_catalysts": [
     {
-      "corp_name": "삼성중공업",
-      "ratio_pct": 7.31,
-      "burn_date": "2026-12-14",
-      "d_day": 10,
-      "boost_score": 10,
-      "tag": "🔥 시총 7.31% 소각 예정 (D-10)",
-      "code": "010140",
-      "ai_score": 95,
-      "ai_verdict": "🟢 진입유효",
-      "price": 15640,
-      "day_chg_pct": -5.61,
-      "val_eok": 543.1,
-      "disp20_pct": 0.3,
-      "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -1.39,
-      "max_ret_pct": 0.0,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1
-    },
-    {
       "corp_name": "세경하이테크",
       "ratio_pct": 8.87,
       "burn_date": "2026-12-18",
@@ -141,12 +121,32 @@
       "code": "148150",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 3070,
-      "day_chg_pct": -2.07,
+      "price": 3060,
+      "day_chg_pct": -2.39,
       "val_eok": 1.1,
-      "disp20_pct": 4.3,
+      "disp20_pct": 4.0,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -0.97,
+      "cum_ret_pct": -1.29,
+      "max_ret_pct": 0.0,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1
+    },
+    {
+      "corp_name": "삼성중공업",
+      "ratio_pct": 7.31,
+      "burn_date": "2026-12-14",
+      "d_day": 10,
+      "boost_score": 10,
+      "tag": "🔥 시총 7.31% 소각 예정 (D-10)",
+      "code": "010140",
+      "ai_score": 79,
+      "ai_verdict": "🟡 관망",
+      "price": 15570,
+      "day_chg_pct": -6.04,
+      "val_eok": 558.9,
+      "disp20_pct": -0.1,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": -1.83,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1
@@ -183,7 +183,7 @@
       "ai_verdict": "🟡 관망",
       "price": 17650,
       "day_chg_pct": -2.27,
-      "val_eok": 124.8,
+      "val_eok": 127.8,
       "disp20_pct": 22.5,
       "first_seen_date": "2026-12-04",
       "cum_ret_pct": -0.95,
@@ -196,19 +196,19 @@
     "total": 4,
     "wins": 0,
     "win_rate": 0.0,
-    "avg_ret": -0.87,
+    "avg_ret": -1.06,
     "avg_mfe": 0.1
   },
   "stock_boost_map": {
-    "삼성중공업": {
-      "boost_score": 10,
-      "tag": "🔥 시총 7.31% 소각 예정 (D-10)",
-      "reason": "자사주 시총 7.31% 영구소각 호재"
-    },
     "세경하이테크": {
       "boost_score": 10,
       "tag": "🔥 시총 8.87% 소각 예정 (D-14)",
       "reason": "자사주 시총 8.87% 영구소각 호재"
+    },
+    "삼성중공업": {
+      "boost_score": 10,
+      "tag": "🔥 시총 7.31% 소각 예정 (D-10)",
+      "reason": "자사주 시총 7.31% 영구소각 호재"
     },
     "에스트래픽": {
       "boost_score": 7,
