@@ -253,9 +253,9 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
     <div style="background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; margin-bottom:28px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
             <div>
-                <span style="font-size:1.05rem; font-weight:800; color:#fbbf24;">🔥 확정된 주주환원: 자사주 영구 소각 레이더</span>
+                <span style="font-size:1.05rem; font-weight:800; color:#fbbf24;">🔥 확정된 주주환원: 자사주 영구 소각 레이더 (시총 5%+ 선별)</span>
                 <div style="font-size:0.78rem; color:#9ca3af; margin-top:3px;">
-                    💡 시총 대비 5~7% 이상 대규모 소각 + <b>차트·거래대금·이격도 AI 점수화 및 D-day 모의 수익률 자동 검증</b> (자동매매 미연동)
+                    💡 <b>등급 기준</b>: 🔥 초특급(시총 7%↑, +10점) · 🚀 대형호재(5~7%, +7점) · 5% 미만 노이즈 제외 | <b>1년 백테스트</b>: 익일 추격 금지 · 눌림목(-3%↑) 5일선 반등/박스돌파 유효
                 </div>
             </div>
             <span style="font-size:0.75rem; color:#9ca3af;">DART 실시간 공시 연동</span>

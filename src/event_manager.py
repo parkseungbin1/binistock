@@ -278,7 +278,11 @@ def extract_burn_catalysts(ref_date: date = None) -> list:
         if cname not in dedup or bc["ratio_pct"] > dedup[cname]["ratio_pct"]:
             dedup[cname] = bc
 
-    sorted_burns = sorted(dedup.values(), key=lambda x: (x["boost_score"], x["ratio_pct"]), reverse=True)
+    sorted_burns = sorted(
+        [b for b in dedup.values() if float(b.get("ratio_pct", 0.0) or 0.0) >= 5.0],
+        key=lambda x: (x["boost_score"], x["ratio_pct"]),
+        reverse=True,
+    )
     return sorted_burns
 
 
@@ -352,7 +356,10 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
         except Exception:
             return []
 
-    changed = False
+    # 기존 트랙레코드에서도 시총 5% 미만 노이즈 항목 정리
+    old_cnt = len(rec_db)
+    rec_db = {k: v for k, v in rec_db.items() if float((v or {}).get("ratio_pct", 0.0) or 0.0) >= 5.0}
+    changed = (len(rec_db) != old_cnt)
     for bc in burn_catalysts[:6]:
         cname = bc.get("corp_name", "")
         b_date = bc.get("burn_date", "") or "TBD"
