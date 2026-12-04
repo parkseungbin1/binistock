@@ -466,9 +466,24 @@ def get_closing_betting_guide():
 
     try:
         from src.recommender import format_marcap
-        closing_picks = rec.get('closing', []) if isinstance(rec, dict) else []
+        raw_closing = rec.get('closing', []) if isinstance(rec, dict) else []
+        raw_cond = rec.get('condition', []) if isinstance(rec, dict) else []
+        merged_map = {}
+        for _item in raw_closing:
+            _cd = str(_item.get('code', '')).strip()
+            if _cd:
+                merged_map[_cd] = dict(_item)
+        for _item in raw_cond:
+            _cd = str(_item.get('code', '')).strip()
+            if not _cd:
+                continue
+            _cp = dict(_item)
+            _cp['_from_condition'] = True
+            if _cd not in merged_map or float(_cp.get('score', 0) or 0) > float(merged_map[_cd].get('score', 0) or 0):
+                merged_map[_cd] = _cp
+        closing_picks = sorted(merged_map.values(), key=lambda x: float(x.get('score', 0) or 0), reverse=True)
         if closing_picks:
-            msg += "\n🔥 <b>오늘의 AI 종가베팅 후보 TOP 3 (참고용 · 실매수 아님)</b>\n"
+            msg += "\n🔥 <b>오늘의 AI 종가베팅+조건식 통합 후보 TOP 3 (실전 봇 동일 기준)</b>\n"
             for idx, s in enumerate(closing_picks[:3], 1):
                 chart_url = s.get('chart_url', f"https://m.stock.naver.com/domestic/stock/{s['code']}/total")
                 sec = s.get('sector', '주도주')
@@ -485,8 +500,9 @@ def get_closing_betting_guide():
                     to_val = round((float(s['amount_eok']) / (float(s['marcap']) / 1e8)) * 100.0, 2)
                 to_part = f" | 🔄 회전율: <b>{to_val:.2f}%</b>" if to_val > 0 else ""
                 ai_tag = _format_ai_score_tag(s, min_score=90, ai_risk_val=ai_risk_val)
+                cond_badge = " <code>[🎯조건식]</code>" if s.get('_from_condition') else ""
 
-                msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{ai_tag}\n"
+                msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{cond_badge}{ai_tag}\n"
                 msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part}{to_part} (종가: {s['price']:,}원)\n"
                 if sr_status:
                     msg += f"   ├ 📈 <b>차트분석</b>: {sr_status}\n"
