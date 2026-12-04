@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 14:10:08",
+  "updated_at": "2026-12-04 14:14:10",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -129,7 +129,8 @@
       "cum_ret_pct": -1.61,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1
+      "signal_prio": 1,
+      "is_golden_burn": false
     },
     {
       "corp_name": "삼성중공업",
@@ -141,15 +142,16 @@
       "code": "010140",
       "ai_score": 79,
       "ai_verdict": "🟡 관망",
-      "price": 15530,
-      "day_chg_pct": -6.28,
-      "val_eok": 569.2,
-      "disp20_pct": -0.4,
+      "price": 15510,
+      "day_chg_pct": -6.4,
+      "val_eok": 575.2,
+      "disp20_pct": -0.5,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -2.08,
+      "cum_ret_pct": -2.21,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1
+      "signal_prio": 1,
+      "is_golden_burn": false
     },
     {
       "corp_name": "에스트래픽",
@@ -169,7 +171,8 @@
       "cum_ret_pct": -0.17,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1
+      "signal_prio": 1,
+      "is_golden_burn": false
     },
     {
       "corp_name": "한독크린텍",
@@ -189,7 +192,8 @@
       "cum_ret_pct": 0.0,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1
+      "signal_prio": 1,
+      "is_golden_burn": false
     },
     {
       "corp_name": "한컴",
@@ -201,22 +205,23 @@
       "code": "030520",
       "ai_score": 70,
       "ai_verdict": "🟡 관망",
-      "price": 17600,
-      "day_chg_pct": -2.55,
-      "val_eok": 128.2,
-      "disp20_pct": 22.2,
+      "price": 17580,
+      "day_chg_pct": -2.66,
+      "val_eok": 129.0,
+      "disp20_pct": 22.0,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -1.23,
+      "cum_ret_pct": -1.35,
       "max_ret_pct": 0.39,
       "entry_signal": "⚠️ 과열 주의",
-      "signal_prio": 0
+      "signal_prio": 0,
+      "is_golden_burn": false
     }
   ],
   "burn_track_summary": {
     "total": 5,
     "wins": 0,
     "win_rate": 0.0,
-    "avg_ret": -1.02,
+    "avg_ret": -1.07,
     "avg_mfe": 0.08
   },
   "stock_boost_map": {
