@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 12:15:08",
+  "updated_at": "2026-12-04 12:43:13",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -112,28 +112,40 @@
   ],
   "burn_catalysts": [
     {
-      "corp_name": "세경하이테크",
-      "ratio_pct": 8.87,
-      "burn_date": "2026-12-18",
-      "d_day": 14,
-      "boost_score": 10,
-      "tag": "🔥 시총 8.87% 소각 예정 (D-14)"
-    },
-    {
       "corp_name": "삼성중공업",
       "ratio_pct": 7.31,
       "burn_date": "2026-12-14",
       "d_day": 10,
       "boost_score": 10,
-      "tag": "🔥 시총 7.31% 소각 예정 (D-10)"
+      "tag": "🔥 시총 7.31% 소각 예정 (D-10)",
+      "code": "010140",
+      "ai_score": 91,
+      "ai_verdict": "🟢 진입유효",
+      "price": 15830,
+      "day_chg_pct": -4.47,
+      "val_eok": 448.1,
+      "disp20_pct": 1.5,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": -0.19,
+      "max_ret_pct": 0.0
     },
     {
-      "corp_name": "에스트래픽",
-      "ratio_pct": 5.6,
-      "burn_date": "2026-12-15",
-      "d_day": 11,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.60% 소각 예정 (D-11)"
+      "corp_name": "세경하이테크",
+      "ratio_pct": 8.87,
+      "burn_date": "2026-12-18",
+      "d_day": 14,
+      "boost_score": 10,
+      "tag": "🔥 시총 8.87% 소각 예정 (D-14)",
+      "code": "148150",
+      "ai_score": 81,
+      "ai_verdict": "🟢 진입유효",
+      "price": 3095,
+      "day_chg_pct": -1.28,
+      "val_eok": 0.9,
+      "disp20_pct": 5.1,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": -0.16,
+      "max_ret_pct": 0.0
     },
     {
       "corp_name": "한컴",
@@ -141,7 +153,17 @@
       "burn_date": "",
       "d_day": null,
       "boost_score": 7,
-      "tag": "🔥 시총 5.55% 소각 예정 (D-?)"
+      "tag": "🔥 시총 5.55% 소각 예정 (D-?)",
+      "code": "030520",
+      "ai_score": 70,
+      "ai_verdict": "🟡 관망",
+      "price": 17870,
+      "day_chg_pct": -1.05,
+      "val_eok": 115.7,
+      "disp20_pct": 23.9,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": 0.28,
+      "max_ret_pct": 0.28
     },
     {
       "corp_name": "신일전자",
@@ -149,7 +171,35 @@
       "burn_date": "2026-12-08",
       "d_day": 4,
       "boost_score": 4,
-      "tag": "🔥 시총 4.84% 소각 예정 (D-4)"
+      "tag": "🔥 시총 4.84% 소각 예정 (D-4)",
+      "code": "002700",
+      "ai_score": 69,
+      "ai_verdict": "🟡 관망",
+      "price": 991,
+      "day_chg_pct": -1.78,
+      "val_eok": 1.8,
+      "disp20_pct": 5.0,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0
+    },
+    {
+      "corp_name": "에스트래픽",
+      "ratio_pct": 5.6,
+      "burn_date": "2026-12-15",
+      "d_day": 11,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.60% 소각 예정 (D-11)",
+      "code": "234300",
+      "ai_score": 65,
+      "ai_verdict": "🟡 관망",
+      "price": 2900,
+      "day_chg_pct": 0.0,
+      "val_eok": 1.0,
+      "disp20_pct": 6.2,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0
     },
     {
       "corp_name": "월덱스",
@@ -157,7 +207,17 @@
       "burn_date": "2026-12-28",
       "d_day": 24,
       "boost_score": 4,
-      "tag": "🔥 시총 4.64% 소각 예정 (D-24)"
+      "tag": "🔥 시총 4.64% 소각 예정 (D-24)",
+      "code": "101160",
+      "ai_score": 64,
+      "ai_verdict": "🔴 선반영·유동성주의",
+      "price": 25750,
+      "day_chg_pct": -1.9,
+      "val_eok": 2.6,
+      "disp20_pct": 2.3,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0
     },
     {
       "corp_name": "메타바이오메드",
@@ -240,21 +300,23 @@
       "tag": "🔥 시총 0.01% 소각 예정 (D-Day)"
     }
   ],
+  "burn_track_summary": {
+    "total": 6,
+    "wins": 1,
+    "win_rate": 16.7,
+    "avg_ret": -0.01,
+    "avg_mfe": 0.05
+  },
   "stock_boost_map": {
-    "세경하이테크": {
-      "boost_score": 10,
-      "tag": "🔥 시총 8.87% 소각 예정 (D-14)",
-      "reason": "자사주 시총 8.87% 영구소각 호재"
-    },
     "삼성중공업": {
       "boost_score": 10,
       "tag": "🔥 시총 7.31% 소각 예정 (D-10)",
       "reason": "자사주 시총 7.31% 영구소각 호재"
     },
-    "에스트래픽": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.60% 소각 예정 (D-11)",
-      "reason": "자사주 시총 5.60% 영구소각 호재"
+    "세경하이테크": {
+      "boost_score": 10,
+      "tag": "🔥 시총 8.87% 소각 예정 (D-14)",
+      "reason": "자사주 시총 8.87% 영구소각 호재"
     },
     "한컴": {
       "boost_score": 7,
@@ -265,6 +327,11 @@
       "boost_score": 4,
       "tag": "🔥 시총 4.84% 소각 예정 (D-4)",
       "reason": "자사주 시총 4.84% 영구소각 호재"
+    },
+    "에스트래픽": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.60% 소각 예정 (D-11)",
+      "reason": "자사주 시총 5.60% 영구소각 호재"
     },
     "월덱스": {
       "boost_score": 4,
