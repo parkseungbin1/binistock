@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 15:42:56",
+  "updated_at": "2026-12-04 15:57:17",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -112,6 +112,27 @@
   ],
   "burn_catalysts": [
     {
+      "corp_name": "와이엠씨",
+      "ratio_pct": 5.77,
+      "burn_date": "2026-12-11",
+      "d_day": 7,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.77% 소각 예정 (D-7)",
+      "code": "155650",
+      "ai_score": 75,
+      "ai_verdict": "🟡 관망",
+      "price": 3475,
+      "day_chg_pct": 1.61,
+      "val_eok": 1.8,
+      "disp20_pct": 5.4,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "한독크린텍",
       "ratio_pct": 5.17,
       "burn_date": "2026-12-10",
@@ -207,7 +228,7 @@
       "ai_verdict": "🟡 관망",
       "price": 17660,
       "day_chg_pct": -2.21,
-      "val_eok": 187.1,
+      "val_eok": 187.2,
       "disp20_pct": 22.6,
       "first_seen_date": "2026-12-04",
       "cum_ret_pct": -0.9,
@@ -218,13 +239,18 @@
     }
   ],
   "burn_track_summary": {
-    "total": 5,
+    "total": 6,
     "wins": 1,
-    "win_rate": 20.0,
-    "avg_ret": -1.21,
-    "avg_mfe": 0.47
+    "win_rate": 16.7,
+    "avg_ret": -1.01,
+    "avg_mfe": 0.39
   },
   "stock_boost_map": {
+    "와이엠씨": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.77% 소각 예정 (D-7)",
+      "reason": "자사주 시총 5.77% 영구소각 호재"
+    },
     "한독크린텍": {
       "boost_score": 7,
       "tag": "🔥 시총 5.17% 소각 예정 (D-6)",

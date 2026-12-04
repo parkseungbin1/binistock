@@ -73,5 +73,20 @@
     "cum_ret_pct": 0.62,
     "max_ret_pct": 0.62,
     "status": "TRACKING"
+  },
+  "와이엠씨_2026-12-11": {
+    "corp_name": "와이엠씨",
+    "code": "155650",
+    "burn_date": "2026-12-11",
+    "ratio_pct": 5.77,
+    "first_seen_date": "2026-12-04",
+    "first_seen_price": 3475,
+    "initial_ai_score": 75,
+    "latest_date": "2026-12-04",
+    "latest_price": 3475,
+    "latest_ai_score": 75,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
+    "status": "TRACKING"
   }
 }

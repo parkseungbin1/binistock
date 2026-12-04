@@ -642,7 +642,7 @@
           "sector": "IT/SW",
           "close_price": 8420,
           "change_pct": 29.94,
-          "amount_eok": 768,
+          "amount_eok": 788,
           "marcap_str": "3,331억",
           "score": 84,
           "is_double_confirmed": false
@@ -654,7 +654,7 @@
           "sector": "IT/SW",
           "close_price": 5900,
           "change_pct": 22.03,
-          "amount_eok": 1134,
+          "amount_eok": 1135,
           "marcap_str": "1,665억",
           "score": 82,
           "is_double_confirmed": false
@@ -678,7 +678,7 @@
           "sector": "AI/로봇",
           "close_price": 10090,
           "change_pct": 18.43,
-          "amount_eok": 516,
+          "amount_eok": 517,
           "marcap_str": "1,181억",
           "score": 62,
           "is_double_confirmed": false
@@ -690,7 +690,7 @@
           "sector": "육상 여객 운송",
           "close_price": 40800,
           "change_pct": 9.53,
-          "amount_eok": 1029,
+          "amount_eok": 1030,
           "marcap_str": "1,181억",
           "score": 46,
           "is_double_confirmed": false
