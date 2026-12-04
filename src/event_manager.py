@@ -474,7 +474,7 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
             sig_tag, sig_prio = "⏳ 눌림 대기", 1
         bc["entry_signal"] = sig_tag
         bc["signal_prio"] = sig_prio
-        bc["is_golden_burn"] = bool(ratio >= 5.0 and disp20 <= 10.0 and sig_prio >= 2)
+        bc["is_golden_burn"] = bool(ratio >= 5.0 and -5.0 <= disp20 <= 10.0 and val_eok >= 30.0 and sig_prio >= 2)
 
     if changed:
         try:

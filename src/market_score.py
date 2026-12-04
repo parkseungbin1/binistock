@@ -528,6 +528,27 @@ def get_closing_betting_guide():
     except Exception as e:
         logger.warning(f"종가베팅 추천 종목 포맷 실패: {e}")
 
+    try:
+        import json as _json
+        from pathlib import Path as _Path
+        ev_cache_p = _Path(__file__).resolve().parent.parent / 'data' / 'event_risk_cache.json'
+        if ev_cache_p.exists():
+            ev_j = _json.loads(ev_cache_p.read_text(encoding='utf-8')) or {}
+            golden_burns = [b for b in (ev_j.get('burn_catalysts') or []) if b.get('is_golden_burn')]
+            if golden_burns:
+                msg += "\n💎 <b>[일정매매 진(眞) 황금타점 포착 — 수동 참고용]</b>\n"
+                for gb in golden_burns[:3]:
+                    g_code = gb.get('code', '')
+                    g_url = f"https://m.stock.naver.com/domestic/stock/{g_code}/total" if g_code else DASHBOARD_URL
+                    msg += (
+                        f"• <a href=\"{g_url}\"><b>{gb.get('corp_name')}</b></a> "
+                        f"({gb.get('entry_signal', '반등/돌파')} · 소각 <b>{float(gb.get('ratio_pct', 0)):.2f}%</b> · "
+                        f"대금 <b>{float(gb.get('val_eok', 0)):.0f}억</b> · AI {gb.get('ai_score', 0)}점)\n"
+                        f"   └ 💡 일정매매 참고: 1~2주 스윙 · 권장 손절 <b>-5%</b> / 목표 <b>+7~15%</b>\n"
+                    )
+    except Exception as e:
+        logger.debug(f"일정매매 황금타점 텔레그램 첨부 생략: {e}")
+
     msg += f"\n🔗 <b>실시간 대시보드</b>: {DASHBOARD_URL}"
     return msg
 

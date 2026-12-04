@@ -283,7 +283,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
             <div>
                 <span style="font-size:1.05rem; font-weight:800; color:#fbbf24;">🔥 확정된 주주환원: 자사주 영구 소각 레이더 (시총 5%+ 선별)</span>
                 <div style="font-size:0.78rem; color:#9ca3af; margin-top:3px;">
-                    💡 <b>💎 황금타점 3대조건</b>: ① 20일 이격 ≤+10%(비과열) · ② 시총 5%↑(대형/초특급) · ③ 눌림목 반등 또는 박스돌파 | 🔥 초특급(7%↑) · 🚀 대형호재(5~7%)
+                    💡 <b>💎 진(眞) 황금타점 4대조건</b>: ① 시총 5%↑ · ② 20일 이격 -5~+10%(지지) · ③ 거래대금 30억↑ · ④ 눌림반등/박스돌파 (권장 손절 -5% · 목표 +7~15%)
                 </div>
             </div>
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
