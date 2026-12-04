@@ -1,51 +1,6 @@
 {
   "history": [
     {
-      "date": "2026-10-30",
-      "evaluated": true,
-      "picks": [
-        {
-          "code": "033780",
-          "name": "KT&G",
-          "market": "KOSPI",
-          "sector": "음식료/담배",
-          "catalyst": "[특징주] KT&G, 주주환원 기대에 연일 강세 마감(종합)",
-          "catalyst_url": "https://m.stock.naver.com/domestic/stock/033780/news",
-          "catalyst_source": "연합뉴스",
-          "entry_price": 196100,
-          "price": 196100,
-          "change_pct": 1.5,
-          "amount_eok": 541,
-          "marcap": 14500000000000,
-          "marcap_str": "14조 5,000억",
-          "target_1": 205905,
-          "target_1_pct": "+5.0%",
-          "target_2": 213749,
-          "target_2_pct": "+9.0%",
-          "stop_loss": 190217,
-          "stop_loss_pct": "-3.0%",
-          "score": 91,
-          "reason": "20일선 눌림목 지지 · 안정적 이격도 · 메이저 수급 유입",
-          "holding_period": "2~5영업일 분할 매도",
-          "tags": [
-            "20일선눌림목",
-            "추세우상향",
-            "안정적손익비"
-          ],
-          "chart_url": "https://m.stock.naver.com/domestic/stock/033780/total",
-          "highest_price": 201000,
-          "lowest_price": 187100,
-          "max_return_pct": 2.5,
-          "status": "본절 방어 (+0.3%)",
-          "completed": true,
-          "holding_days": 5,
-          "rule_v": 2,
-          "final_return_pct": 0.3,
-          "is_success": true
-        }
-      ]
-    },
-    {
       "date": "2026-11-02",
       "picks": [
         {
@@ -1376,17 +1331,17 @@
           "catalyst": "삼양식품, 식품업계 최초 ‘10억불 수출의 탑’ 수상",
           "catalyst_url": "https://n.news.naver.com/mnews/article/016/0002732755",
           "catalyst_source": "헤럴드경제",
-          "entry_price": 1263000,
-          "price": 1263000,
+          "entry_price": 1254000,
+          "price": 1254000,
           "change_pct": 0.16,
           "amount_eok": 457,
           "marcap": 9514195419000,
           "marcap_str": "9조 5,142억",
-          "target_1": 1326150,
+          "target_1": 1316700,
           "target_1_pct": "+5.0%",
-          "target_2": 1376670,
+          "target_2": 1366860,
           "target_2_pct": "+9.0%",
-          "stop_loss": 1225110,
+          "stop_loss": 1216380,
           "stop_loss_pct": "-3.0%",
           "rule_v": 2,
           "score": 93,
