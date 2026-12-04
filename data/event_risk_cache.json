@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04 12:44:49",
+  "updated_at": "2026-12-04 13:00:27",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -121,12 +121,12 @@
       "code": "010140",
       "ai_score": 91,
       "ai_verdict": "🟢 진입유효",
-      "price": 15860,
-      "day_chg_pct": -4.28,
-      "val_eok": 451.4,
-      "disp20_pct": 1.7,
+      "price": 15750,
+      "day_chg_pct": -4.95,
+      "val_eok": 471.4,
+      "disp20_pct": 1.0,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 0.0,
+      "cum_ret_pct": -0.69,
       "max_ret_pct": 0.0
     },
     {
@@ -139,12 +139,12 @@
       "code": "148150",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 3095,
-      "day_chg_pct": -1.28,
-      "val_eok": 0.9,
-      "disp20_pct": 5.1,
+      "price": 3070,
+      "day_chg_pct": -2.07,
+      "val_eok": 1.0,
+      "disp20_pct": 4.3,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -0.16,
+      "cum_ret_pct": -0.97,
       "max_ret_pct": 0.0
     },
     {
@@ -157,12 +157,12 @@
       "code": "030520",
       "ai_score": 70,
       "ai_verdict": "🟡 관망",
-      "price": 17890,
-      "day_chg_pct": -0.94,
-      "val_eok": 116.0,
-      "disp20_pct": 24.1,
+      "price": 17790,
+      "day_chg_pct": -1.5,
+      "val_eok": 117.2,
+      "disp20_pct": 23.4,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 0.39,
+      "cum_ret_pct": -0.17,
       "max_ret_pct": 0.39
     },
     {
@@ -193,12 +193,12 @@
       "code": "234300",
       "ai_score": 65,
       "ai_verdict": "🟡 관망",
-      "price": 2900,
-      "day_chg_pct": 0.0,
+      "price": 2895,
+      "day_chg_pct": -0.17,
       "val_eok": 1.0,
-      "disp20_pct": 6.2,
+      "disp20_pct": 6.0,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 0.0,
+      "cum_ret_pct": -0.17,
       "max_ret_pct": 0.0
     },
     {
@@ -211,12 +211,12 @@
       "code": "101160",
       "ai_score": 64,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 25700,
-      "day_chg_pct": -2.1,
-      "val_eok": 2.6,
-      "disp20_pct": 2.1,
+      "price": 25600,
+      "day_chg_pct": -2.48,
+      "val_eok": 3.0,
+      "disp20_pct": 1.7,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -0.19,
+      "cum_ret_pct": -0.58,
       "max_ret_pct": 0.0
     },
     {
@@ -302,9 +302,9 @@
   ],
   "burn_track_summary": {
     "total": 6,
-    "wins": 1,
-    "win_rate": 16.7,
-    "avg_ret": 0.01,
+    "wins": 0,
+    "win_rate": 0.0,
+    "avg_ret": -0.43,
     "avg_mfe": 0.07
   },
   "stock_boost_map": {
