@@ -544,7 +544,7 @@ def get_closing_betting_guide():
                         f"• <a href=\"{g_url}\"><b>{gb.get('corp_name')}</b></a> "
                         f"({gb.get('entry_signal', '반등/돌파')} · 소각 <b>{float(gb.get('ratio_pct', 0)):.2f}%</b> · "
                         f"대금 <b>{float(gb.get('val_eok', 0)):.0f}억</b> · AI {gb.get('ai_score', 0)}점)\n"
-                        f"   └ 💡 일정매매 참고: 1~2주 스윙 · 권장 손절 <b>-5%</b> / 목표 <b>+7~15%</b>\n"
+                        f"   └ 💡 권장 전략B: 손절 <b>-5%</b> · <b>+5%</b> 40% 익절 · 잔량 60% 본절+<b>-2.5%</b> 트레일링 (최대 15일)\n"
                     )
     except Exception as e:
         logger.debug(f"일정매매 황금타점 텔레그램 첨부 생략: {e}")
