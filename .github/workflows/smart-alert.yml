@@ -55,6 +55,7 @@ jobs:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          PNL_CAL_PASSWORD: ${{ secrets.PNL_CAL_PASSWORD }}
         run: |
           python scripts/smart_dispatcher.py --action "${{ github.event.inputs.action || 'auto' }}"
 
