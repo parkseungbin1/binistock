@@ -4225,7 +4225,7 @@ def generate_html():
                     <div class="ci-num num-cyan">03</div>
                     <div class="ci-content">
                         <div class="ci-title">더블 컨펌(Double Confirm) 교차 검증</div>
-                        <div class="ci-desc">AI 종가베팅이나 스윙 추천에도 동시 선정된 종목은 👑 더블컨펌 배지와 +5점 가산점으로 최우선 타점을 표시합니다.</div>
+                        <div class="ci-desc">AI 종가베팅이나 스윙 추천에도 동시 선정된 종목은 👑 더블컨펌 배지와 독립 +4점 가산점으로 최우선 타점을 표시합니다.</div>
                     </div>
                 </div>
                 <div class="criteria-item">

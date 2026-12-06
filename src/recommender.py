@@ -2083,17 +2083,18 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _reasons.append("🧠고승률 섹터")
 
             _tags = ['HTS조건식', '60일1000억'] + _sr_tags
-            if _code in _closing_code_set:
-                _leader_or_confirm = True
-                _reasons.append("👑AI 종가베팅 동시 포착(더블컨펌)")
-                _tags.insert(0, "👑종가더블컨펌")
-            elif _code in _swing_code_set:
-                _leader_or_confirm = True
-                _reasons.append("🌊AI 스윙 동시 포착(더블컨펌)")
-                _tags.insert(0, "🌊스윙더블컨펌")
             if _leader_or_confirm:
                 _sec_bonus += 4.0
             _score += min(_sec_bonus, 8.0)
+
+            if _code in _closing_code_set:
+                _score += 4.0
+                _reasons.append("👑AI 종가베팅 동시 포착(더블컨펌 +4점)")
+                _tags.insert(0, "👑종가더블컨펌")
+            elif _code in _swing_code_set:
+                _score += 4.0
+                _reasons.append("🌊AI 스윙 동시 포착(더블컨펌 +4점)")
+                _tags.insert(0, "🌊스윙더블컨펌")
 
             if _head_ratio > 0.38:
                 _score -= 6.0
@@ -2415,9 +2416,11 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
                 _score -= 6.0
 
         _sec_bonus = 0.0
-        if _code in _closing_set or _code in _swing_set or _stock_sec in winning_sectors:
+        if _stock_sec in winning_sectors:
             _sec_bonus += 4.0
         _score += min(_sec_bonus, 8.0)
+        if _code in _closing_set or _code in _swing_set:
+            _score += 4.0
 
         if _head_ratio > 0.38:
             _score -= 6.0
