@@ -763,42 +763,18 @@
     {
       "date": "2026-12-07",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 66,
+      "risk_score": 74,
       "picks": [
         {
           "code": "025770",
           "name": "한국정보통신",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 9730,
-          "change_pct": 20.72,
-          "amount_eok": 507,
-          "marcap_str": "3,643억",
-          "score": 93,
-          "is_double_confirmed": false
-        },
-        {
-          "code": "053300",
-          "name": "한국정보인증",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "close_price": 10940,
-          "change_pct": 29.93,
-          "amount_eok": 2857,
-          "marcap_str": "4,328억",
-          "score": 84,
-          "is_double_confirmed": false
-        },
-        {
-          "code": "054920",
-          "name": "한컴위드",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "close_price": 7550,
-          "change_pct": 27.97,
-          "amount_eok": 2616,
-          "marcap_str": "2,130억",
-          "score": 84,
+          "close_price": 9590,
+          "change_pct": 18.98,
+          "amount_eok": 514,
+          "marcap_str": "3,591억",
+          "score": 91,
           "is_double_confirmed": false
         },
         {
@@ -808,9 +784,45 @@
           "sector": "IT/SW",
           "close_price": 17380,
           "change_pct": 29.99,
-          "amount_eok": 525,
+          "amount_eok": 527,
           "marcap_str": "2,134억",
-          "score": 84,
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "053300",
+          "name": "한국정보인증",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 10940,
+          "change_pct": 29.93,
+          "amount_eok": 2858,
+          "marcap_str": "4,328억",
+          "score": 70,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "054920",
+          "name": "한컴위드",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 7630,
+          "change_pct": 29.32,
+          "amount_eok": 2685,
+          "marcap_str": "2,153억",
+          "score": 68,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "158430",
+          "name": "아톤",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 9170,
+          "change_pct": 29.89,
+          "amount_eok": 2415,
+          "marcap_str": "2,245억",
+          "score": 68,
           "is_double_confirmed": false
         },
         {
@@ -822,20 +834,8 @@
           "change_pct": 8.01,
           "amount_eok": 939,
           "marcap_str": "2조 3,696억",
-          "score": 76,
+          "score": 61,
           "is_double_confirmed": true
-        },
-        {
-          "code": "158430",
-          "name": "아톤",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "close_price": 9170,
-          "change_pct": 29.89,
-          "amount_eok": 2414,
-          "marcap_str": "2,245억",
-          "score": 74,
-          "is_double_confirmed": false
         },
         {
           "code": "027970",
@@ -846,7 +846,7 @@
           "change_pct": 0.46,
           "amount_eok": 0,
           "marcap_str": "658억",
-          "score": 53,
+          "score": 44,
           "is_double_confirmed": false
         }
       ],
