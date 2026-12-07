@@ -763,7 +763,7 @@
     {
       "date": "2026-12-07",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 70,
+      "risk_score": 77,
       "picks": [
         {
           "code": "025770",
@@ -774,7 +774,7 @@
           "change_pct": 18.98,
           "amount_eok": 514,
           "marcap_str": "3,591억",
-          "score": 92,
+          "score": 94,
           "is_double_confirmed": false
         },
         {
@@ -798,7 +798,7 @@
           "change_pct": 29.93,
           "amount_eok": 2858,
           "marcap_str": "4,328억",
-          "score": 72,
+          "score": 74,
           "is_double_confirmed": false
         },
         {
@@ -810,7 +810,7 @@
           "change_pct": 29.32,
           "amount_eok": 2685,
           "marcap_str": "2,153억",
-          "score": 69,
+          "score": 70,
           "is_double_confirmed": false
         },
         {
@@ -822,7 +822,7 @@
           "change_pct": 29.89,
           "amount_eok": 2415,
           "marcap_str": "2,245억",
-          "score": 69,
+          "score": 70,
           "is_double_confirmed": false
         },
         {
