@@ -638,16 +638,16 @@ def resolve_swing_targets(close_p: int, regime: dict = None, risk_score: int = N
     return {
         'mode': 'TREND',
         'mode_label': '🚀 2~5일 스윙 (추세 파동)',
-        'mode_desc': '20일선 눌림목 반등 타겟: +2.5% 터치 시 조기 본절(+0.3%) 잠금 → 1차 +5% 50% 분할 익절 → 2차 +9% 전량 익절',
-        'target_1': int(round(close_p * 1.05)),
-        'target_1_pct': '+5.0%',
+        'mode_desc': '20일선 눌림목 반등 타겟: +3.0% 터치 시 조기 본절(+0.3%) 잠금 → 1차 +6% 분할 익절 → 2차 +9% 트레일링 추격',
+        'target_1': int(round(close_p * 1.06)),
+        'target_1_pct': '+6.0%',
         'target_2': int(round(close_p * 1.09)),
         'target_2_pct': '+9.0%',
         'target_3': None,
         'target_3_pct': None,
         'stop_loss': int(round(close_p * 0.97)),
         'stop_loss_pct': '-3.0%',
-        'holding_period': '2~5영업일 분할 매도 (+2.5% 조기 본절 잠금 → 1차 +5.0% 50% 익절 → 2차 +9.0% 잔량 전량 익절)',
+        'holding_period': '2~5영업일 분할 매도 (+3.0% 조기 본절 잠금 → 1차 +6.0% 분할 익절 → 2차 +9.0% 트레일링 추격)',
     }
 
 
@@ -1122,7 +1122,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     # 3) 당일 주가 상승률: 기본 +3.5% ~ +10.0%, 단 AI 리스크 45점 이하일 때만 +15.0%까지 S급 첫출발 기준봉 조건부 허용
     closing_pool = common[
         (common['Marcap'] >= 3000 * 1e8) &      # 시총 3,000억 이상
-        (common['Marcap'] <= 300000 * 1e8) &    # 시총 30조 원 이하 (10~25조 S급 대형 주도주 포용, 30조 초과 초거대 지수주 배제)
+        (common['Marcap'] <= 50000 * 1e8) &     # 시총 5조 원 이하 (1년 백테스트 검증: 5조↑ 대형주 제외, 중형 주도주 집중)
         (common['Amount'] >= 300 * 1e8) &       # 당일 거래대금 최소 300억 이상 (주도주 수급 보장)
         (common['ChagesRatio'] >= 3.5) &        # 최소 +3.5% 이상
         (common['ChagesRatio'] <= max_chg_cap)  # +10% (AI 리스크 <= 45일 때 최대 +15% 조건부 허용)
@@ -1213,8 +1213,8 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 )
                 filter_fail_reasons.append(f"⚠️5일선이격과열(+{disp5_pct:.1f}%/5일+{chg_5d_pct:.1f}%)")
 
-        min_req_turnover = 0.4 if marcap >= 50000 * 1e8 else 1.0
-        if turnover_pct < min_req_turnover and amount_eok < 700:
+        min_req_turnover = 3.0  # 1년 백테스트 검증: 시총 5조↓ + 회전율 3.0%↑ (700억+ 면제 제거)
+        if turnover_pct < min_req_turnover:
             logger.info(
                 f"[종가베팅 필터 탈락] {name}({code}): 시총({marcap_str}) 대비 거래대금({int(amount_eok):,}억) "
                 f"회전율 부족 ({turnover_pct:.2f}% < 기준 {min_req_turnover:.1f}%)"
