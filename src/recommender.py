@@ -1087,30 +1087,42 @@ def evaluate_supply_grade(
             reason = f"👀외인 {days}일차 단독(스윙 관망 0점)"
             tag = f"👀수급C 외인{days}일(관망)"
     else:
-        if is_major_dump_only := bool(mf.get('is_major_dump', False)):
-            grade, score_delta = 'DANGER', -5.0
+        # 종가베팅·조건식: 1년 풀스펙 백테스트 최적값 — 점수는 v3.6 원형(+7.0/+5.5/+3.5/-5.0/+2.0) 100% 보존, 배지/등급은 시각화 전용
+        if is_dual:
+            score_delta = 7.0
+        elif is_f_accum:
+            score_delta = 5.5
+        elif is_o_accum:
+            score_delta = 3.5
+        elif bool(mf.get('is_major_dump', False)):
+            score_delta = -5.0
+        else:
+            score_delta = 2.0
+
+        if bool(mf.get('is_major_dump', False)):
+            grade = 'DANGER'
             reason = "🚨최근 3일 외인·기관 동반 순매도(-5점)"
             tag = "🚨메이저이탈"
         elif (f_latest > 0 and o_latest > 0) or is_dual:
-            grade, score_delta = 'S+', 7.0
+            grade = 'S+'
             reason = f"👑외인·기관 쌍끌이 수급 유입(+{score_delta:.1f}점)"
             tag = "👑수급S+ 쌍끌이"
         elif f_streak >= 4 and (float(change_pct or 0.0) >= 7.0 or float(chg_5d_pct or 0.0) >= 15.0):
-            grade, score_delta = 'WARN', 4.0
-            reason = f"⚠️외인 {f_streak}일+ 연속 후 급등(익일 차익실현 경계 +{score_delta:.1f}점)"
+            grade = 'WARN'
+            reason = f"⚠️외인 {f_streak}일+ 연속 후 급등(차익실현 경계 · +{score_delta:.1f}점)"
             tag = f"⚠️외인{f_streak}일+차익주의"
         elif f_streak >= 2 or is_f_accum:
             days = max(2, f_streak)
-            grade, score_delta = 'A', 6.0
+            grade = 'A'
             reason = f"🌍외국인 {days}일 연속 순매수(+{score_delta:.1f}점)"
             tag = f"🌍수급A 외인{days}일연속"
         elif is_f_first:
-            grade, score_delta = 'S', 5.5
+            grade = 'S'
             reason = f"🔥외인 1일차 최초 유입(+{score_delta:.1f}점)"
             tag = "🔥수급S 외인첫유입"
         elif o_streak >= 2 or is_o_accum:
             days = max(2, o_streak)
-            grade, score_delta = 'B', 3.5
+            grade = 'B'
             reason = f"🏛️기관 {days}일 연속 매집(보조 +{score_delta:.1f}점)"
             tag = f"🏛️수급B 기관{days}일보조"
         if is_small_mid and f_latest > 0 and o_latest < 0:
@@ -1123,11 +1135,12 @@ def evaluate_supply_grade(
         else:
             tag = f"{tag} {intensity_pct:.0f}%"
 
-    # [필터 ③] 위치(이격도) 결합: 과열권 수급은 가점 완만 축소 + 경고 배지
+    # [필터 ③] 위치(이격도) 결합: 스윙만 과열권 가점 절반 축소, 종가는 시각 경고 배지만 표시
     if is_overheat and score_delta > 0 and grade in ('S+', 'S', 'A', 'B'):
-        score_delta = max(2.0, round(score_delta - 1.5, 1)) if track == 'closing' else round(score_delta * 0.5, 1)
+        if track == 'swing':
+            score_delta = round(score_delta * 0.5, 1)
+            reason = f"{reason} · ⚠️고점이격과열(가점축소)"
         extra_tags.append("⚠️고점수급주의")
-        reason = f"{reason} · ⚠️고점이격과열(가점축소)"
 
     return {
         'grade': grade,
