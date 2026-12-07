@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07 14:25:38",
+  "updated_at": "2026-12-07 14:35:44",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -95,6 +95,27 @@
   ],
   "burn_catalysts": [
     {
+      "corp_name": "아가방컴퍼니",
+      "ratio_pct": 24.51,
+      "burn_date": "2026-12-14",
+      "d_day": 7,
+      "boost_score": 10,
+      "tag": "🔥 시총 24.51% 소각 예정 (D-7)",
+      "code": "013990",
+      "ai_score": 81,
+      "ai_verdict": "🟢 진입유효",
+      "price": 5130,
+      "day_chg_pct": 1.79,
+      "val_eok": 3.7,
+      "disp20_pct": 5.6,
+      "first_seen_date": "2026-12-07",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "세경하이테크",
       "ratio_pct": 8.87,
       "burn_date": "2026-12-18",
@@ -104,12 +125,12 @@
       "code": "148150",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 3120,
-      "day_chg_pct": 1.46,
-      "val_eok": 3.2,
-      "disp20_pct": 5.7,
+      "price": 3115,
+      "day_chg_pct": 1.3,
+      "val_eok": 3.4,
+      "disp20_pct": 5.6,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 0.65,
+      "cum_ret_pct": 0.48,
       "max_ret_pct": 0.97,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
@@ -137,27 +158,6 @@
       "is_golden_burn": false
     },
     {
-      "corp_name": "한독크린텍",
-      "ratio_pct": 5.17,
-      "burn_date": "2026-12-10",
-      "d_day": 3,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.17% 소각 예정 (D-3)",
-      "code": "256150",
-      "ai_score": 75,
-      "ai_verdict": "🟡 관망",
-      "price": 4835,
-      "day_chg_pct": 1.58,
-      "val_eok": 0.1,
-      "disp20_pct": 1.4,
-      "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 0.62,
-      "max_ret_pct": 0.62,
-      "entry_signal": "🟢 눌림목 반등",
-      "signal_prio": 2,
-      "is_golden_burn": false
-    },
-    {
       "corp_name": "삼성중공업",
       "ratio_pct": 7.31,
       "burn_date": "2026-12-14",
@@ -167,12 +167,12 @@
       "code": "010140",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
-      "price": 15360,
-      "day_chg_pct": -0.52,
-      "val_eok": 396.5,
-      "disp20_pct": -1.5,
+      "price": 15340,
+      "day_chg_pct": -0.65,
+      "val_eok": 403.6,
+      "disp20_pct": -1.6,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -3.15,
+      "cum_ret_pct": -3.28,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -188,12 +188,12 @@
       "code": "234300",
       "ai_score": 65,
       "ai_verdict": "🟡 관망",
-      "price": 2900,
-      "day_chg_pct": -0.68,
+      "price": 2895,
+      "day_chg_pct": -0.86,
       "val_eok": 0.1,
-      "disp20_pct": 5.5,
+      "disp20_pct": 5.3,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 0.0,
+      "cum_ret_pct": -0.17,
       "max_ret_pct": 0.86,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -209,26 +209,39 @@
       "code": "030520",
       "ai_score": 70,
       "ai_verdict": "🟡 관망",
-      "price": 17990,
-      "day_chg_pct": 3.15,
-      "val_eok": 170.4,
-      "disp20_pct": 23.4,
+      "price": 17850,
+      "day_chg_pct": 2.35,
+      "val_eok": 173.5,
+      "disp20_pct": 22.5,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 0.95,
+      "cum_ret_pct": 0.17,
       "max_ret_pct": 1.74,
       "entry_signal": "⚠️ 과열 주의",
       "signal_prio": 0,
       "is_golden_burn": false
+    },
+    {
+      "corp_name": "한독크린텍",
+      "ratio_pct": 5.17,
+      "burn_date": "2026-12-10",
+      "d_day": 3,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.17% 소각 예정 (D-3)"
     }
   ],
   "burn_track_summary": {
-    "total": 6,
+    "total": 7,
     "wins": 4,
-    "win_rate": 66.7,
-    "avg_ret": 0.23,
-    "avg_mfe": 1.08
+    "win_rate": 57.1,
+    "avg_ret": 0.02,
+    "avg_mfe": 0.93
   },
   "stock_boost_map": {
+    "아가방컴퍼니": {
+      "boost_score": 10,
+      "tag": "🔥 시총 24.51% 소각 예정 (D-7)",
+      "reason": "자사주 시총 24.51% 영구소각 호재"
+    },
     "세경하이테크": {
       "boost_score": 10,
       "tag": "🔥 시총 8.87% 소각 예정 (D-11)",
@@ -238,11 +251,6 @@
       "boost_score": 7,
       "tag": "🔥 시총 5.77% 소각 예정 (D-4)",
       "reason": "자사주 시총 5.77% 영구소각 호재"
-    },
-    "한독크린텍": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.17% 소각 예정 (D-3)",
-      "reason": "자사주 시총 5.17% 영구소각 호재"
     },
     "삼성중공업": {
       "boost_score": 10,
@@ -258,6 +266,11 @@
       "boost_score": 7,
       "tag": "🔥 시총 5.55% 소각 예정 (D-?)",
       "reason": "자사주 시총 5.55% 영구소각 호재"
+    },
+    "한독크린텍": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.17% 소각 예정 (D-3)",
+      "reason": "자사주 시총 5.17% 영구소각 호재"
     }
   }
 }

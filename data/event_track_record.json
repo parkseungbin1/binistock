@@ -8,9 +8,9 @@
     "first_seen_price": 3100,
     "initial_ai_score": 81,
     "latest_date": "2026-12-07",
-    "latest_price": 3120,
+    "latest_price": 3115,
     "latest_ai_score": 81,
-    "cum_ret_pct": 0.65,
+    "cum_ret_pct": 0.48,
     "max_ret_pct": 0.97,
     "status": "TRACKING"
   },
@@ -23,9 +23,9 @@
     "first_seen_price": 15860,
     "initial_ai_score": 91,
     "latest_date": "2026-12-07",
-    "latest_price": 15360,
+    "latest_price": 15340,
     "latest_ai_score": 75,
-    "cum_ret_pct": -3.15,
+    "cum_ret_pct": -3.28,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   },
@@ -38,9 +38,9 @@
     "first_seen_price": 2900,
     "initial_ai_score": 65,
     "latest_date": "2026-12-07",
-    "latest_price": 2900,
+    "latest_price": 2895,
     "latest_ai_score": 65,
-    "cum_ret_pct": 0.0,
+    "cum_ret_pct": -0.17,
     "max_ret_pct": 0.86,
     "status": "TRACKING"
   },
@@ -53,9 +53,9 @@
     "first_seen_price": 17820,
     "initial_ai_score": 70,
     "latest_date": "2026-12-07",
-    "latest_price": 17990,
+    "latest_price": 17850,
     "latest_ai_score": 70,
-    "cum_ret_pct": 0.95,
+    "cum_ret_pct": 0.17,
     "max_ret_pct": 1.74,
     "status": "TRACKING"
   },
@@ -87,6 +87,21 @@
     "latest_ai_score": 75,
     "cum_ret_pct": 2.3,
     "max_ret_pct": 2.3,
+    "status": "TRACKING"
+  },
+  "아가방컴퍼니_2026-12-14": {
+    "corp_name": "아가방컴퍼니",
+    "code": "013990",
+    "burn_date": "2026-12-14",
+    "ratio_pct": 24.51,
+    "first_seen_date": "2026-12-07",
+    "first_seen_price": 5130,
+    "initial_ai_score": 81,
+    "latest_date": "2026-12-07",
+    "latest_price": 5130,
+    "latest_ai_score": 81,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
     "status": "TRACKING"
   }
 }
