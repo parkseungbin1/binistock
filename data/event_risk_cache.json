@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07 12:06:07",
+  "updated_at": "2026-12-07 12:07:46",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -188,12 +188,12 @@
       "code": "010140",
       "ai_score": 91,
       "ai_verdict": "🟢 진입유효",
-      "price": 15620,
-      "day_chg_pct": 1.17,
-      "val_eok": 305.4,
-      "disp20_pct": 0.1,
+      "price": 15640,
+      "day_chg_pct": 1.3,
+      "val_eok": 307.3,
+      "disp20_pct": 0.2,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": -1.51,
+      "cum_ret_pct": -1.39,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -225,7 +225,7 @@
     "total": 6,
     "wins": 2,
     "win_rate": 33.3,
-    "avg_ret": -0.31,
+    "avg_ret": -0.29,
     "avg_mfe": 0.77
   },
   "stock_boost_map": {
