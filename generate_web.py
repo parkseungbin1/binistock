@@ -419,24 +419,24 @@ def generate_html():
                         </tbody>
                     </table>
                 </div>
-                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">2) 2026년 1월 ~ 12월 월별 통합 성적표 (v2.0 순수차트 기준 · 1~9월 복리 1,190만~1,349만 원)</div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">2) 2026년 1월 ~ 12월 월별 성적표 (실전 필터 적용: DART 공시·수급·F급 뉴스 차단 + 거래세 0.21% 차감)</div>
                 <div style="overflow-x: auto;">
-                    <table style="width:100%; border-collapse:collapse; font-size:0.75rem; text-align:center;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.74rem; text-align:center;">
                         <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
-                            <th style="padding:4px;">월</th><th style="padding:4px;">건수(종가/스윙)</th><th style="padding:4px;">승률</th><th style="padding:4px;">월 누적</th><th style="padding:4px;">PF</th>
-                            <th style="padding:4px; border-left:1px solid #334155;">월</th><th style="padding:4px;">건수(종가/스윙)</th><th style="padding:4px;">승률</th><th style="padding:4px;">월 누적</th><th style="padding:4px;">PF</th>
+                            <th style="padding:4px;">월</th><th style="padding:4px;">실전(건/승률)</th><th style="padding:4px;">실전 누적</th><th style="padding:4px;">🏆 S+/S/A만</th>
+                            <th style="padding:4px; border-left:1px solid #334155;">월</th><th style="padding:4px;">실전(건/승률)</th><th style="padding:4px;">실전 누적</th><th style="padding:4px;">🏆 S+/S/A만</th>
                         </tr></thead>
                         <tbody>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>1월</b></td><td>41 (23/18)</td><td>48.8%</td><td style="color:#34d399;">+7.9%</td><td>1.13</td><td style="border-left:1px solid #334155;"><b>7월</b></td><td>6 (0/6)</td><td>33.3%</td><td style="color:#f87171;">-12.7%</td><td>0.01</td></tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>2월</b></td><td>21 (11/10)</td><td>57.1%</td><td style="color:#34d399;">+13.0%</td><td>1.42</td><td style="border-left:1px solid #334155;"><b>8월</b></td><td>13 (1/12)</td><td>61.5%</td><td style="color:#34d399;">+7.7%</td><td>1.47</td></tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>3월</b></td><td>8 (2/6)</td><td>12.5%</td><td style="color:#f87171;">-12.3%</td><td>0.53</td><td style="border-left:1px solid #334155;"><b>9월</b></td><td>22 (8/14)</td><td>63.6%</td><td style="color:#34d399;"><b>+33.4%</b></td><td><b>2.25</b></td></tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>4월</b></td><td>40 (21/19)</td><td>57.5%</td><td style="color:#34d399;"><b>+48.5%</b></td><td><b>2.01</b></td><td style="border-left:1px solid #334155;"><b>10월</b></td><td>16 (8/8)</td><td>43.8%</td><td style="color:#f87171;">-30.8%</td><td>0.42</td></tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>5월</b></td><td>17 (7/10)</td><td>52.9%</td><td style="color:#f87171;">-3.0%</td><td>0.88</td><td style="border-left:1px solid #334155;"><b>11월</b></td><td>15 (6/9)</td><td>20.0%</td><td style="color:#f87171;">-50.4%</td><td>0.21</td></tr>
-                            <tr><td><b>6월</b></td><td>5 (0/5)</td><td>20.0%</td><td style="color:#f87171;">-14.7%</td><td>0.01</td><td style="border-left:1px solid #334155;"><b>12월</b></td><td>4 (1/3)</td><td>50.0%</td><td style="color:#f87171;">-6.5%</td><td>0.18</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>1월</b></td><td>36건 (47%)</td><td style="color:#f87171;">-4.4%</td><td style="color:#34d399;"><b>5건 +14.7%</b></td><td style="border-left:1px solid #334155;"><b>7월</b></td><td>5건 (20%)</td><td style="color:#f87171;">-12.8%</td><td style="color:#f87171;">1건 -3.2%</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>2월</b></td><td>19건 (58%)</td><td style="color:#34d399;"><b>+10.6%</b></td><td style="color:#34d399;">4건 +0.5%</td><td style="border-left:1px solid #334155;"><b>8월</b></td><td>10건 (70%)</td><td style="color:#34d399;"><b>+6.1%</b></td><td style="color:#34d399;">5건 +4.2%</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>3월</b></td><td>4건 (25%)</td><td style="color:#34d399;"><b>+2.0%</b></td><td style="color:#94a3b8;">0건(관망)</td><td style="border-left:1px solid #334155;"><b>9월</b></td><td>13건 (62%)</td><td style="color:#34d399;"><b>+7.7%</b></td><td style="color:#34d399;"><b>4건 +6.8%</b></td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>4월</b></td><td>28건 (54%)</td><td style="color:#34d399;"><b>+26.8%</b></td><td style="color:#34d399;"><b>5건 +9.4%</b></td><td style="border-left:1px solid #334155;"><b>10월</b></td><td>10건 (50%)</td><td style="color:#f87171;">-11.3%</td><td style="color:#34d399;"><b>2건 +11.0%</b></td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>5월</b></td><td>9건 (33%)</td><td style="color:#f87171;">-8.7%</td><td style="color:#34d399;">3건 +2.8%</td><td style="border-left:1px solid #334155;"><b>11월</b></td><td>8건 (38%)</td><td style="color:#f87171;">-6.7%</td><td style="color:#34d399;"><b>2건 +5.0%</b></td></tr>
+                            <tr><td><b>6월</b></td><td>4건 (25%)</td><td style="color:#f87171;">-11.0%</td><td style="color:#94a3b8;">0건(관망)</td><td style="border-left:1px solid #334155;"><b>12월</b></td><td>1건 (0%)</td><td style="color:#f87171;">-3.2%</td><td style="color:#f87171;">1건 -3.2%</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.73rem; color:#94a3b8;">※ 10~11월 대형 지뢰(루닛 -17.95%, SK이노베이션 -10.57%, 파인엠텍 -9.25%)는 실전 봇의 DART 독소공시·F급 악재 뉴스 필터에서 자동 차단됨 확인.</div>
+                <div style="margin-top:6px; font-size:0.73rem; color:#94a3b8;">※ 실전 필터(DART 독소공시·키움 수급·F급 악재 차단) 적용으로 3월(+2.0% 흑자 방어), 10월(-30.8%→-11.3%), 11월(-50.4%→-6.7%) 손실 대폭 방어.</div>
             </div>
         </details>
     """
