@@ -289,7 +289,7 @@ def generate_html():
         short_ref_date = closing_ref_date[5:] if len(str(closing_ref_date)) >= 10 else closing_ref_date
         closing_tab_title = "⚡ 오늘 15:10 종가베팅"
         closing_tab_pill = f"{short_ref_date} 골든타임 · 익일 +3~5%"
-        closing_banner_html = f"<b>🎯 오늘({closing_ref_date}) 15:10 종가베팅 추천 종목</b>: 오후 15:10~15:30 매수 체결 → 익일 아침 09:00~09:20 시초가 갭상승 시 전량 분할 익절 (+3%~+5%)"
+        closing_banner_html = f"<b>🎯 오늘({closing_ref_date}) 15:10 종가베팅 추천 종목</b>: 오후 15:10~15:30 매수 체결 → 익일 08:00~08:49 NXT 프리마켓 +3.0%↑ 선익절 + 09:00:15 잔량 시초가 시장가 전량 청산"
     else:
         short_ref_date = closing_ref_date[5:] if len(str(closing_ref_date)) >= 10 else closing_ref_date
         if not closing_picks and closing_ref_date < today_str_kst:
@@ -306,7 +306,7 @@ def generate_html():
         else:
             closing_tab_title = "⚡ 15:20 종가베팅"
             closing_tab_pill = f"{short_ref_date} 매수대응 · 익일 +3~5%"
-            closing_banner_html = f"<b>🎯 직전({closing_ref_date}) 종가베팅 공식 추천 종목</b>: 오늘 아침 09:00~09:20 시초가 갭상승 시 전량 분할 익절 (+3%~+5%) 대응 구간 (오늘 15:10에 새 종목 선별)"
+            closing_banner_html = f"<b>🎯 직전({closing_ref_date}) 종가베팅 공식 추천 종목</b>: 오늘 아침 08:00~08:49 NXT +3.0%↑ 선익절 + 09:00:15 잔량 시초가 시장가 전량 청산 대응 구간 (오늘 15:10에 새 종목 선별)"
 
     try:
         history_tab_html = render_monthly_history_html()
@@ -385,7 +385,7 @@ def generate_html():
     backtest_1y_card_html = """
         <details open style="margin: 10px 0 14px 0; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 11px 14px;">
             <summary style="cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #34d399; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-                <span>📊 v3.6 최종 완성형 2026년 1년(1~12월) 백테스트 성적표 (종가1 + 스윙2 · 데드크로스 가드) &amp; PF·MDD 가이드</span>
+                <span>📊 v3.6 최종 완성형 2026년 1년(1~12월) 백테스트 성적표 (종가1 + 스윙2 · 스윙 데드크로스 가드) &amp; PF·MDD 가이드</span>
                 <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">▼ 클릭해서 접기/펼치기</span>
             </summary>
             <div style="margin-top: 10px; font-size: 0.79rem; color: #cbd5e1; line-height: 1.5;">
@@ -408,7 +408,7 @@ def generate_html():
                                 <td style="padding:5px; text-align:left;">v3.5 데드크로스 가드 전 (종가시초가1+스윙2)</td><td>122</td><td>50.8%</td><td style="color:#34d399;">+58.9%</td><td>1.36</td><td>8.9%</td><td>1,204만 (+20.4%)</td>
                             </tr>
                             <tr style="border-bottom:1px solid rgba(51,65,85,0.5); background:rgba(250,204,21,0.12);">
-                                <td style="padding:5px; text-align:left;"><b>🏆 v3.6 최종 완성형 (종가1+스윙2 · 데드크로스 ON)</b></td><td><b>107</b></td><td style="color:#34d399;"><b>51.4%</b></td><td style="color:#34d399;"><b>+60.0%</b></td><td style="color:#34d399;"><b>1.44</b></td><td style="color:#34d399;"><b>5.0%</b></td><td style="color:#34d399;"><b>1,210만 (+21.0%)</b></td>
+                                <td style="padding:5px; text-align:left;"><b>🏆 v3.6 최종 완성형 (종가1+스윙2 · 스윙 데드크로스 ON)</b></td><td><b>107</b></td><td style="color:#34d399;"><b>51.4%</b></td><td style="color:#34d399;"><b>+60.0%</b></td><td style="color:#34d399;"><b>1.44</b></td><td style="color:#34d399;"><b>5.0%</b></td><td style="color:#34d399;"><b>1,210만 (+21.0%)</b></td>
                             </tr>
                             <tr style="border-bottom:1px solid rgba(51,65,85,0.5);">
                                 <td style="padding:5px; text-align:left;">┗ 종가베팅 (1슬롯 · 08시 NXT +3%↑ 선익절 + 09시 시초가 청산)</td><td>48</td><td>47.9%</td><td style="color:#34d399;"><b>+28.2%</b></td><td style="color:#34d399;"><b>1.60</b></td><td style="color:#34d399;"><b>4.9%</b></td><td style="color:#34d399;"><b>1,095만 (+9.5%)</b></td>
@@ -422,7 +422,7 @@ def generate_html():
                         </tbody>
                     </table>
                 </div>
-                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">2) v3.6 완성형 월별 통합 성과 (종가 1슬롯 + 스윙 2슬롯 · 데드크로스 가드 ON · 슬롯당 33.3% 복리)</div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">2) v3.6 완성형 월별 통합 성과 (종가 1슬롯 + 스윙 2슬롯 · 스윙 데드크로스 가드 ON · 슬롯당 33.3% 복리)</div>
                 <div style="overflow-x: auto;">
                     <table style="width:100%; border-collapse:collapse; font-size:0.74rem; text-align:center;">
                         <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
@@ -4511,14 +4511,14 @@ def generate_html():
             <!-- 06 -->
             <div class="rec-card pb-card" data-pb-cat="timing" style="border-top: 3px solid #f59e0b;">
                 <div class="rec-card-top">
-                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #fbbf24;">06. [종가베팅 40/60 청산] +2.5% 1차 40% 익절 + 본절·트레일링</div>
+                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #fbbf24;">06. [종가베팅 v3.6 시초가 청산] 08시 NXT +3.0%↑ 선익절 + 09:00:15 전량 청산</div>
                     <span class="rec-score-badge" style="background:rgba(245,158,11,0.18); color:#fde68a; border-color:rgba(245,158,11,0.4);">⚡ NXT 시차</span>
                 </div>
                 <div class="rec-desc-box" style="margin-bottom: 0;">
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">종목 카드의 <b>[🌙 NXT 프리마켓/야간마켓]</b> 배지 및 하단 <b>[🌅 07:40 / 08:40 매도 가이드]</b></div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 프리마켓(`08:00~08:50`) 또는 정규장에서 <b><code>+2.5%</code> 도달 시 보유량의 <code>40%</code>를 1차 분할익절</b>하고, 잔량 <code>60%</code>는 <b>본절(`+0.3%`) 잠금 + 고점 대비 `-1.5%`</b>(`+5.0%` 돌파 시 `-1.0%`) 무제한 트레일링으로 추세를 끝까지 추종합니다.<br>• 손절선은 <code>-2.0%</code>(개장 5분 휩소 유예 + 15초 연속 이탈 확인)로 기계적 집행합니다.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 익일 프리마켓(<code>08:00~08:49</code>)에서 <b><code>+3.0%</code> 이상 급등 시 NXT 지정가로 전량 선익절</b>을 시도하고, 미체결 또는 +3.0% 미만 잔량은 <b>정규장 개장 직후(<code>09:00:15</code>) KRX 시초가 시장가로 전량 청산</b>합니다.<br>• 휩소(장 초반 급락 흔들기)에 노출되지 않고 오버나잇 갭 수익만 깔끔하게 확정하는 v3.6 공식 규칙입니다.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 09:00 정규장 동시호가에 쏟아지는 차익 매물보다 30분 먼저 고가에 수익을 확정할 수 있습니다.</div>
                 </div>
             </div>

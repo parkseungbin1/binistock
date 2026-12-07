@@ -19,7 +19,7 @@ STATE_DIR = Path(__file__).resolve().parent.parent / "data"
 SWING_RECORD_FILE = STATE_DIR / "swing_track_record.json"
 
 # 스윙 청산 규칙 버전 (+2.5% 터치 시 본절(+0.3%) 잠금 / 1차 +5.0% / 2차 +9.0% / 손절 -3.0%)
-SWING_RULE_VERSION = 3
+SWING_RULE_VERSION = 4
 T1_PCT, T2_PCT, SL_PCT = 6.0, 9.0, -3.0
 EARLY_BE_PCT, BE_LOCK_PCT = 3.0, 0.3
 MAX_HOLD_DAYS = 5
