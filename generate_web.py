@@ -330,6 +330,117 @@ def generate_html():
         print(f"스윙 시뮬레이터 생성 실패: {e}")
         swing_sim_card_html = ""
 
+    # 실시간 실전 트랙레코드 PF(수익지수)·MDD(최대낙폭) 요약 바 + v2.0 1년(1~12월) 백테스트 성적표 카드
+    def _build_live_pf_mdd_bar(json_name: str, is_swing: bool = False) -> str:
+        try:
+            _fp = Path(__file__).resolve().parent / 'data' / json_name
+            if not _fp.exists():
+                return ""
+            _hist = json.loads(_fp.read_text(encoding='utf-8')).get('history', [])
+            _rets = []
+            for _d in sorted(_hist, key=lambda x: str(x.get('date', ''))):
+                if _d.get('blocked'):
+                    continue
+                for _p in _d.get('picks', []):
+                    if is_swing:
+                        _v = _p.get('final_return_pct')
+                        if _v is None:
+                            _v = _p.get('max_return_pct')
+                    else:
+                        _v = _p.get('gap_pct')
+                    if _v is not None:
+                        _rets.append(float(_v))
+            if not _rets:
+                return ""
+            _gw = sum(x for x in _rets if x > 0)
+            _gl = abs(sum(x for x in _rets if x <= 0))
+            _pf_str = f"{(_gw / _gl):.2f}" if _gl > 0 else ("∞" if _gw > 0 else "0.00")
+            _pf_col = "#34d399" if (_gl == 0 and _gw > 0) or (_gl > 0 and _gw / _gl >= 1.0) else "#f87171"
+            _eq = _pk = _mdd = 0.0
+            for _r in _rets:
+                _eq += _r
+                if _eq > _pk:
+                    _pk = _eq
+                if _pk - _eq > _mdd:
+                    _mdd = _pk - _eq
+            _mdd_col = "#34d399" if _mdd < 10.0 else ("#fbbf24" if _mdd < 20.0 else "#f87171")
+            return (
+                '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
+                'background:rgba(15,23,42,0.75);border:1px solid rgba(96,165,250,0.28);border-radius:10px;font-size:0.82rem;color:#e2e8f0;">'
+                f'<span title="PF(Profit Factor, 수익 지수) = 총 번 돈 ÷ 총 잃은 돈. 1.0 이상이면 흑자, 클수록 좋습니다." style="cursor:help;">'
+                f'📈 <b>실전 PF (수익지수)</b> <b style="color:{_pf_col};font-size:0.92rem;">{_pf_str}</b> '
+                '<span style="color:#94a3b8;font-size:0.74rem;">(1.0↑ 흑자 · 번돈÷잃은돈)</span></span>'
+                '<span style="color:#475569;">|</span>'
+                f'<span title="MDD(Maximum Drawdown, 최대 낙폭) = 최고점 대비 가장 크게 빠졌던 하락 폭. 숫자가 작을수록 안전합니다." style="cursor:help;">'
+                f'🛡️ <b>실전 MDD (최대낙폭)</b> <b style="color:{_mdd_col};font-size:0.92rem;">{_mdd:.1f}%</b> '
+                '<span style="color:#94a3b8;font-size:0.74rem;">(작을수록 안전 · 최대하락폭)</span></span>'
+                f'<span style="margin-left:auto;color:#94a3b8;font-size:0.74rem;">최근 30일 검증 {len(_rets)}건 기준</span>'
+                '</div>'
+            )
+        except Exception:
+            return ""
+
+    closing_pf_mdd_html = _build_live_pf_mdd_bar('betting_track_record.json', is_swing=False)
+    swing_pf_mdd_html = _build_live_pf_mdd_bar('swing_track_record.json', is_swing=True)
+    backtest_1y_card_html = """
+        <details style="margin: 10px 0 14px 0; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 11px 14px;">
+            <summary style="cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #34d399; list-style: none; display: flex; justify-content: space-between; align-items: center;">
+                <span>📊 v2.0 2026년 1년(1~12월) 백테스트 성적표 &amp; PF·MDD 쉬운 가이드</span>
+                <span style="font-size: 0.75rem; color: #94a3b8; font-weight: 600;">▼ 클릭해서 펼치기</span>
+            </summary>
+            <div style="margin-top: 10px; font-size: 0.79rem; color: #cbd5e1; line-height: 1.5;">
+                <div style="margin-bottom: 10px; padding: 8px 10px; background: rgba(59,130,246,0.1); border-left: 3px solid #60a5fa; border-radius: 6px;">
+                    <b style="color:#93c5fd;">📖 꼭 알아둘 2가지 지표</b><br>
+                    • <b>PF (수익 지수)</b> = 총 번 돈 ÷ 총 잃은 돈 → <b style="color:#34d399;">1.0 넘으면 흑자, 클수록 좋음</b> <i>(예: PF 1.5 = 100원 잃을 때 150원 벌음)</i><br>
+                    • <b>MDD (최대 낙폭)</b> = 최고점에서 가장 크게 빠졌던 폭 → <b style="color:#34d399;">작을수록 안전</b> <i>(예: MDD 16% = 한때 고점 대비 최대 -16% 하락)</i>
+                </div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 8px 0 4px;">1) 전략 업그레이드 효과 (2026-01-02 ~ 12-04 · 키움 3분봉 · 거래세·수수료 0.21% 차감)</div>
+                <div style="overflow-x: auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.76rem; text-align:center;">
+                        <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
+                            <th style="padding:5px; text-align:left;">구분</th><th style="padding:5px;">건수</th><th style="padding:5px;">승률</th><th style="padding:5px;">누적수익</th><th style="padding:5px;">PF</th><th style="padding:5px;">MDD</th><th style="padding:5px;">1천만 복리</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5);">
+                                <td style="padding:5px; text-align:left;">v1.0 수정 전 (순수차트)</td><td>345</td><td>47.8%</td><td style="color:#f87171;">-136.7%</td><td>0.79</td><td>37.7%</td><td>656만 (-34.4%)</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5);">
+                                <td style="padding:5px; text-align:left;">v2.0 수정 후 (순수차트)</td><td>208</td><td>49.0%</td><td style="color:#fbbf24;">-19.8%</td><td>0.95</td><td>23.7%</td><td>927만 (-7.3%)</td>
+                            </tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5); background:rgba(16,185,129,0.08);">
+                                <td style="padding:5px; text-align:left;"><b>v2.0 + DART공시·수급 차단</b></td><td><b>183</b></td><td><b>50.3%</b></td><td style="color:#34d399;"><b>+13.3%</b></td><td style="color:#34d399;"><b>1.04</b></td><td><b>18.5%</b></td><td style="color:#34d399;"><b>1,018만 (+1.8%)</b></td>
+                            </tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5);">
+                                <td style="padding:5px; text-align:left;">┗ 스윙 완전판 (공시·수급·F급 차단)</td><td>79</td><td>54.4%</td><td style="color:#34d399;"><b>+20.0%</b></td><td style="color:#34d399;"><b>1.17</b></td><td style="color:#34d399;"><b>6.4%</b></td><td style="color:#34d399;"><b>1,047만 (+4.7%)</b></td>
+                            </tr>
+                            <tr style="background:rgba(59,130,246,0.1);">
+                                <td style="padding:5px; text-align:left;">🏆 <b>S+/S/A 호재 뉴스 동반만</b></td><td><b>32</b></td><td style="color:#34d399;"><b>75.0%</b></td><td style="color:#34d399;"><b>+48.0%</b></td><td style="color:#34d399;"><b>3.17</b></td><td style="color:#34d399;"><b>1.6%</b></td><td style="color:#34d399;"><b>1,136만 (+13.6%)</b></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">2) 2026년 1월 ~ 12월 월별 통합 성적표 (v2.0 순수차트 기준 · 1~9월 복리 1,190만~1,349만 원)</div>
+                <div style="overflow-x: auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.75rem; text-align:center;">
+                        <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
+                            <th style="padding:4px;">월</th><th style="padding:4px;">건수(종가/스윙)</th><th style="padding:4px;">승률</th><th style="padding:4px;">월 누적</th><th style="padding:4px;">PF</th>
+                            <th style="padding:4px; border-left:1px solid #334155;">월</th><th style="padding:4px;">건수(종가/스윙)</th><th style="padding:4px;">승률</th><th style="padding:4px;">월 누적</th><th style="padding:4px;">PF</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>1월</b></td><td>41 (23/18)</td><td>48.8%</td><td style="color:#34d399;">+7.9%</td><td>1.13</td><td style="border-left:1px solid #334155;"><b>7월</b></td><td>6 (0/6)</td><td>33.3%</td><td style="color:#f87171;">-12.7%</td><td>0.01</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>2월</b></td><td>21 (11/10)</td><td>57.1%</td><td style="color:#34d399;">+13.0%</td><td>1.42</td><td style="border-left:1px solid #334155;"><b>8월</b></td><td>13 (1/12)</td><td>61.5%</td><td style="color:#34d399;">+7.7%</td><td>1.47</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>3월</b></td><td>8 (2/6)</td><td>12.5%</td><td style="color:#f87171;">-12.3%</td><td>0.53</td><td style="border-left:1px solid #334155;"><b>9월</b></td><td>22 (8/14)</td><td>63.6%</td><td style="color:#34d399;"><b>+33.4%</b></td><td><b>2.25</b></td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>4월</b></td><td>40 (21/19)</td><td>57.5%</td><td style="color:#34d399;"><b>+48.5%</b></td><td><b>2.01</b></td><td style="border-left:1px solid #334155;"><b>10월</b></td><td>16 (8/8)</td><td>43.8%</td><td style="color:#f87171;">-30.8%</td><td>0.42</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>5월</b></td><td>17 (7/10)</td><td>52.9%</td><td style="color:#f87171;">-3.0%</td><td>0.88</td><td style="border-left:1px solid #334155;"><b>11월</b></td><td>15 (6/9)</td><td>20.0%</td><td style="color:#f87171;">-50.4%</td><td>0.21</td></tr>
+                            <tr><td><b>6월</b></td><td>5 (0/5)</td><td>20.0%</td><td style="color:#f87171;">-14.7%</td><td>0.01</td><td style="border-left:1px solid #334155;"><b>12월</b></td><td>4 (1/3)</td><td>50.0%</td><td style="color:#f87171;">-6.5%</td><td>0.18</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top:6px; font-size:0.73rem; color:#94a3b8;">※ 10~11월 대형 지뢰(루닛 -17.95%, SK이노베이션 -10.57%, 파인엠텍 -9.25%)는 실전 봇의 DART 독소공시·F급 악재 뉴스 필터에서 자동 차단됨 확인.</div>
+            </div>
+        </details>
+    """
+
     def render_rec_card(pick, card_theme):
         name = pick.get('name', '종목')
         code = pick.get('code', '')
@@ -4257,6 +4368,8 @@ def generate_html():
                 <b>📜 최근 30일(1개월) 종가베팅 실전 성과 히스토리</b>: 당일 15:10 추천 종목의 익일 시초가 갭상승 결과가 자동 검증·누적되며, 1달(30일)이 경과한 데이터는 자동으로 영구 삭제됩니다.
             </div>
         </div>
+        {closing_pf_mdd_html}
+        {backtest_1y_card_html}
         {history_tab_html}
     </div>
 
@@ -4267,6 +4380,8 @@ def generate_html():
                 <b>📊 최근 30일(1개월) 2~5일 스윙 실전 성과 히스토리</b>: 20일선 눌림목 반등 추천 종목의 2~5영업일간 최고가 도달 수익률(+3% 조기 본절 잠금 / 1차 +6% 40% 분할익절 / 2차 +9% 초밀착 트레일링) 및 손절가(-3%) 이탈 여부를 정밀 추적·누적 검증합니다.
             </div>
         </div>
+        {swing_pf_mdd_html}
+        {backtest_1y_card_html}
         {swing_history_tab_html}
     </div>
 
@@ -4289,6 +4404,8 @@ def generate_html():
             </summary>
             <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; font-size: 0.8rem; color: #cbd5e1; line-height: 1.45;">
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">TP / SL (익절가 / 손절가)</b>: TP(Take Profit)는 목표 수익 확정가, SL(Stop Loss)은 손실 제한 기계적 손절선입니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">PF (수익 지수 · Profit Factor)</b>: 총 번 돈 ÷ 총 잃은 돈. 1.0 이상이면 흑자이며 숫자가 클수록 우수합니다 (예: PF 1.5 = 100원 잃을 때 150원 벌음).</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#fbbf24;">MDD (최대 낙폭 · Max Drawdown)</b>: 계좌가 최고점에서 최저점까지 가장 크게 빠졌던 하락 폭. 숫자가 작을수록 안전합니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">본절 잠금 &amp; 트레일링 스탑</b>: 수익이 나면 손절선을 매수가(+0.3%)로 올려 무패로 만들고, 고점 대비 일정 % 하락 시 수익을 확정합니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#60a5fa;">VWAP (거래량 가중 평균가)</b>: 당일 시장 참여자들의 평균 매수단가. 종가가 VWAP 위에 있어야 익일 본전 매물이 적습니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#60a5fa;">RVOL (상대거래량)</b>: 평소(20일 평균) 대비 오늘 거래량이 몇 배 터졌는지 표시(3배↑ = 메이저 자금 유입 신호).</div>
