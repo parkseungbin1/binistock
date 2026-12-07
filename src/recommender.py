@@ -2207,6 +2207,19 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     except Exception as _cond_err:
         logger.warning(f"조건검색식('60일이상추가 1000억') AI 평가 예외: {_cond_err}")
 
+    # 양방향 더블컨펌 배지 동기화: 종가·스윙·돌파·눌림목 카드에도 조건식 동시 포착 표시
+    _cond_code_set = {cp['code'] for cp in condition_picks if cp.get('code')}
+    if _cond_code_set:
+        for _p in (closing_picks + swing_picks + breakout_picks + pullback_picks):
+            if _p.get('code') in _cond_code_set:
+                _p_tags = list(_p.get('tags') or [])
+                if '👑조건식더블컨펌' not in _p_tags:
+                    _p_tags.insert(0, '👑조건식더블컨펌')
+                    _p['tags'] = _p_tags
+                _p_reason = str(_p.get('reason') or '')
+                if '조건식 동시 포착' not in _p_reason:
+                    _p['reason'] = f"👑HTS 조건식 동시 포착(더블컨펌) · {_p_reason}" if _p_reason else "👑HTS 조건식 동시 포착(더블컨펌)"
+
     for p in (closing_picks + swing_picks + breakout_picks + pullback_picks + condition_picks):
         if 'turnover_pct' not in p:
             mc = p.get('marcap', 0)
