@@ -141,6 +141,7 @@ def generate_html():
         market_flow_html = '<div class="empty-card">시장 흐름 데이터를 불러오지 못했습니다.</div>'
 
     # 2-Y. BiniStock 주요일정 & 모멘텀 레이더 데이터 로드 & HTML 렌더링
+    event_intel = {}
     calendar_dashboard_html = ""
     cal_tab_pill = "D-Day 일정 레이더"
     try:
@@ -1225,6 +1226,11 @@ def generate_html():
             m_btns.append(f'<button class="dpnl-mbtn{act_cls}" onclick="switchPnlMonth(\'{ym}\', this)">{yr}년 {mo}월</button>')
 
             cal_weeks = _cal.Calendar(firstweekday=0).monthdayscalendar(yr, mo)
+            try:
+                from src.calendar_view import collect_monthly_schedule_map as _get_sched_map
+                sched_map = _get_sched_map(yr, mo, event_intel)
+            except Exception:
+                sched_map = {}
             day_map = by_month[ym]
             s1_m_pnl = s2_m_pnl = s1_m_cnt = s2_m_cnt = s1_m_stk = s2_m_stk = win_days = loss_days = 0
             cells_html = []
@@ -1238,11 +1244,25 @@ def generate_html():
                         continue
                     d_str = f"{yr:04d}-{mo:02d}-{d_num:02d}"
                     r_pill = _risk_pill_html(d_str)
+                    day_evs = sched_map.get(d_str, [])
+                    ev_chips_html = ""
+                    if day_evs:
+                        ev_chips_html = (
+                            '<div style="display:flex;flex-wrap:wrap;gap:2px;margin:2px 0;">'
+                            + ''.join(
+                                f'<span title="{ev["full"]}" style="font-size:0.62rem;font-weight:700;padding:1px 4px;border-radius:4px;'
+                                f'background:rgba(45,212,191,0.16);color:#5eead4;border:1px solid rgba(45,212,191,0.35);'
+                                f'white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;">{ev["icon"]}{ev["label"]}</span>'
+                                for ev in day_evs[:2]
+                            )
+                            + '</div>'
+                        )
                     c = day_map.get(d_str)
                     if not c or (c['s1_cnt'] == 0 and c['s2_cnt'] == 0):
                         cells_html.append(
                             f'<div class="dpnl-cell dpnl-none">'
                             f'<div class="dpnl-day-hdr"><span class="dpnl-day">{d_num}</span>{r_pill}</div>'
+                            f'{ev_chips_html}'
                             f'<div class="dpnl-notrade">no trade</div>'
                             f'</div>'
                         )
@@ -1274,13 +1294,15 @@ def generate_html():
                     ai_badge = f'<span class="dpnl-ai-pill" title="당일 매매 종목 평균 AI 점수">AI {int(round(sum(ai_vals)/len(ai_vals)))}</span>' if ai_vals else ''
                     m_info = market_meta.get(d_str)
                     m_prefix = f"[시장안전 {max(0, min(100, 100 - int(m_info['ai_risk_score'])))}점] " if isinstance(m_info, dict) and m_info.get('ai_risk_score') is not None else ""
-                    det_lines = (m_prefix + ' · '.join(
+                    ev_prefix = (f"[일정: {', '.join(ev['label'] for ev in day_evs)}] " if day_evs else "")
+                    det_lines = (m_prefix + ev_prefix + ' · '.join(
                         f"[{it['track']}] {it['name']}{(' (AI ' + str(it['ai_score']) + '점)') if it.get('ai_score') is not None else ''} {it['label']} ({it['pnl']:+,}원 / {it['ret']:+.2f}%)"
                         for it in c['items']
                     )).replace("'", "").replace('"', '')
                     cells_html.append(
                         f'<div class="dpnl-cell {box_cls}" onclick="showPnlDayDetail(\'{d_str}\', \'{det_lines}\')" title="클릭하여 당일 상세 보기">'
                         f'<div class="dpnl-day-hdr"><span class="dpnl-day">{d_num}</span><span class="dpnl-hdr-tags">{ai_badge}{r_pill}</span></div>'
+                        f'{ev_chips_html}'
                         f'{stocks_html}'
                         f'<div class="dpnl-row"><span>S1</span>{s1_str}</div>'
                         f'<div class="dpnl-row"><span>S2</span>{s2_str}</div>'

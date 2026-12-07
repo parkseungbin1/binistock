@@ -6,9 +6,202 @@ BiniStock 📅 주요일정 & 모멘텀 레이더 전용 HTML 뷰어 (src/calend
 - 글로벌 주요 산업 박람회 & 학회 D-Day 타임라인
 - 이번 주 글로벌 경제지표 (ForexFactory + 네이버 연동)
 """
+import calendar
+import json
 import logging
+import os
+import re
+from datetime import date, datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
+_KST = timezone(timedelta(hours=9))
+
+
+def _nth_weekday(year: int, month: int, weekday: int, n: int) -> date:
+    first = date(year, month, 1)
+    offset = (weekday - first.weekday()) % 7
+    return first + timedelta(days=offset) + timedelta(weeks=n - 1)
+
+
+def collect_monthly_schedule_map(year: int, month: int, event_intel: dict = None) -> dict:
+    """특정 연/월의 날짜(YYYY-MM-DD)별 주요 증시·거시·소각·박람회 일정 맵 반환"""
+    sched = {}
+
+    def _add(d_str: str, icon: str, label: str, full: str, kind: str):
+        if not d_str or len(d_str) < 10:
+            return
+        if d_str[:7] != f"{year:04d}-{month:02d}":
+            return
+        lst = sched.setdefault(d_str, [])
+        if any(it["label"] == label for it in lst):
+            return
+        lst.append({"icon": icon, "label": label, "full": full, "kind": kind})
+
+    # 1) 국내/미국 파생 만기일 (수학적 자동 산출)
+    kr_opt = _nth_weekday(year, month, 3, 2)
+    is_quad = month in (3, 6, 9, 12)
+    _add(
+        kr_opt.strftime("%Y-%m-%d"),
+        "🔥" if is_quad else "🇰🇷",
+        "국내 네마녀" if is_quad else "국내 옵션만기",
+        "국내 선물·옵션 동시만기일 (네 마녀의 날)" if is_quad else "국내 옵션만기일",
+        "deriv",
+    )
+    us_opt = _nth_weekday(year, month, 4, 3)
+    _add(
+        us_opt.strftime("%Y-%m-%d"),
+        "🇺🇸",
+        "미국 동시만기" if is_quad else "미국 옵션만기",
+        "미국 선물·옵션 동시만기일 (쿼드러플 위칭)" if is_quad else "미국 옵션만기일",
+        "deriv",
+    )
+
+    # 2) 글로벌 마스터 일정 (금통위 · MSCI · 산업 박람회/학회)
+    try:
+        master_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "data",
+            "global_event_master.json",
+        )
+        if os.path.exists(master_path):
+            with open(master_path, "r", encoding="utf-8") as f:
+                master = json.load(f)
+            for bok in master.get("bok_mpc_meetings", []):
+                _add(bok.get("date", ""), "🏛️", "한은 금통위", bok.get("name", "한국은행 금통위"), "bok")
+            for msci in master.get("msci_rebalancing", []):
+                _add(msci.get("announcement", ""), "💰", "MSCI 발표", f"{msci.get('name', 'MSCI')} 편출입 발표", "msci")
+                _add(msci.get("effective", ""), "💰", "MSCI 리밸런싱", f"{msci.get('name', 'MSCI')} 효력발생", "msci")
+            for ex in master.get("global_industry_expos", []):
+                if int(ex.get("month", 0) or 0) != month:
+                    continue
+                approx = str(ex.get("approx_days", ""))
+                days_found = re.findall(r"(\d{2})-(\d{2})", approx)
+                if days_found:
+                    m1, d1 = int(days_found[0][0]), int(days_found[0][1])
+                    short_nm = str(ex.get("name", "")).split("(")[0].strip()[:10]
+                    _add(
+                        f"{year:04d}-{m1:02d}-{d1:02d}",
+                        "🎪",
+                        short_nm or "글로벌 박람회",
+                        f"{ex.get('name', '')} ({approx})",
+                        "expo",
+                    )
+    except Exception as e:
+        logger.debug(f"global_event_master 로드 실패: {e}")
+
+    # 3) 자사주 영구소각 예정일 + 오늘 밤 고위험 경제지표
+    if isinstance(event_intel, dict):
+        for bc in event_intel.get("burn_catalysts", []):
+            b_dt = str(bc.get("burn_date", ""))
+            if re.match(r"^\d{4}-\d{2}-\d{2}$", b_dt):
+                cn = str(bc.get("corp_name", ""))[:8]
+                rt = float(bc.get("ratio_pct", 0.0) or 0.0)
+                _add(b_dt, "🔥", f"{cn} 소각", f"{bc.get('corp_name', '')} 자사주 {rt:.2f}% 영구소각 예정", "burn")
+        today_str = datetime.now(_KST).strftime("%Y-%m-%d")
+        for de in (event_intel.get("overnight_risk") or {}).get("detected_events", []):
+            ev_nm = str(de.get("desc", de.get("event", "")))[:12]
+            if ev_nm:
+                _add(today_str, "🚨", ev_nm, f"{de.get('time', '')} {de.get('country', '')} {de.get('desc', de.get('event', ''))}", "macro")
+
+    return sched
+
+
+def _render_monthly_schedule_grid(event_intel: dict) -> str:
+    """'🗓️ 일정' 탭 전용 월간 달력 그리드 (이번 달 / 다음 달 전환)"""
+    now_kst = datetime.now(_KST)
+    today_str = now_kst.strftime("%Y-%m-%d")
+    y1, m1 = now_kst.year, now_kst.month
+    y2, m2 = (y1 + 1, 1) if m1 == 12 else (y1, m1 + 1)
+
+    kind_styles = {
+        "deriv": "background:rgba(59,130,246,0.20); color:#93c5fd; border:1px solid rgba(59,130,246,0.40);",
+        "bok": "background:rgba(16,185,129,0.20); color:#6ee7b7; border:1px solid rgba(16,185,129,0.40);",
+        "msci": "background:rgba(245,158,11,0.22); color:#fde68a; border:1px solid rgba(245,158,11,0.45);",
+        "expo": "background:rgba(20,184,166,0.20); color:#5eead4; border:1px solid rgba(20,184,166,0.40);",
+        "burn": "background:rgba(249,115,22,0.22); color:#fdba74; border:1px solid rgba(249,115,22,0.45);",
+        "macro": "background:rgba(239,68,68,0.24); color:#fca5a5; border:1px solid rgba(239,68,68,0.50);",
+    }
+
+    panels = []
+    btns = []
+    for idx, (yr, mo) in enumerate([(y1, m1), (y2, m2)]):
+        ym = f"{yr:04d}-{mo:02d}"
+        s_map = collect_monthly_schedule_map(yr, mo, event_intel)
+        act_bg = "rgba(20,184,166,0.30)" if idx == 0 else "rgba(148,163,184,0.12)"
+        act_bd = "rgba(45,212,191,0.65)" if idx == 0 else "rgba(148,163,184,0.25)"
+        btns.append(
+            f'<button type="button" class="evcal-mbtn" data-ym="{ym}" onclick="switchEvCalMonth(\'{ym}\', this)" '
+            f'style="cursor:pointer; background:{act_bg}; color:#f8fafc; border:1px solid {act_bd}; '
+            f'border-radius:8px; padding:4px 12px; font-size:0.78rem; font-weight:800;">{yr}년 {mo}월</button>'
+        )
+
+        weeks = calendar.Calendar(firstweekday=0).monthdayscalendar(yr, mo)
+        cells = []
+        for wk in weeks:
+            for wd_i, d_num in enumerate(wk):
+                if d_num == 0:
+                    cells.append('<div style="min-height:74px; background:rgba(15,23,42,0.25); border-radius:8px;"></div>')
+                    continue
+                d_str = f"{yr:04d}-{mo:02d}-{d_num:02d}"
+                evs = s_map.get(d_str, [])
+                is_today = (d_str == today_str)
+                is_wknd = wd_i >= 5
+                day_col = "#fbbf24" if is_today else ("#f87171" if wd_i == 6 else ("#60a5fa" if wd_i == 5 else "#e2e8f0"))
+                cell_bd = "1.5px solid #fbbf24" if is_today else ("1px solid rgba(45,212,191,0.35)" if evs else "1px solid rgba(148,163,184,0.14)")
+                cell_bg = "rgba(251,191,36,0.08)" if is_today else ("rgba(15,23,42,0.55)" if not is_wknd else "rgba(15,23,42,0.32)")
+                today_tag = '<span style="font-size:0.65rem; background:#fbbf24; color:#0f172a; padding:0 4px; border-radius:4px; font-weight:800;">오늘</span>' if is_today else ''
+                chips = []
+                for ev in evs[:3]:
+                    st = kind_styles.get(ev["kind"], kind_styles["deriv"])
+                    chips.append(
+                        f'<div title="{ev["full"]}" style="{st} font-size:0.68rem; font-weight:700; padding:2px 5px; '
+                        f'border-radius:5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; line-height:1.25;">'
+                        f'{ev["icon"]} {ev["label"]}</div>'
+                    )
+                if len(evs) > 3:
+                    chips.append(f'<div style="font-size:0.66rem; color:#94a3b8; text-align:right;">+{len(evs)-3}건</div>')
+                cells.append(
+                    f'<div style="min-height:74px; background:{cell_bg}; border:{cell_bd}; border-radius:8px; padding:6px; display:flex; flex-direction:column; gap:3px; min-width:0;">'
+                    f'<div style="display:flex; justify-content:space-between; align-items:center;"><span style="font-size:0.78rem; font-weight:800; color:{day_col};">{d_num}</span>{today_tag}</div>'
+                    f'{"".join(chips)}'
+                    f'</div>'
+                )
+        disp = "block" if idx == 0 else "none"
+        panels.append(
+            f'<div class="evcal-panel" data-ym="{ym}" style="display:{disp};">'
+            f'<div style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; margin-bottom:6px; text-align:center; font-size:0.74rem; font-weight:800; color:#94a3b8;">'
+            f'<div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#60a5fa;">토</div><div style="color:#f87171;">일</div>'
+            f'</div>'
+            f'<div style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px;">{"".join(cells)}</div>'
+            f'</div>'
+        )
+
+    return f"""
+    <div style="background:var(--surface); border:1px solid rgba(45,212,191,0.35); border-radius:14px; padding:18px 20px; margin-bottom:24px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+            <div>
+                <span style="font-size:1.05rem; font-weight:800; color:#2dd4bf;">🗓️ 월간 주요 증시 일정 캘린더</span>
+                <div style="font-size:0.76rem; color:#94a3b8; margin-top:2px;">
+                    🔥 파생만기 · 🏛️ 금통위 · 💰 MSCI · 🎪 박람회/학회 · 🔥 자사주소각 · 🚨 야간지표 (일정에 마우스를 올리면 상세 내용 표시)
+                </div>
+            </div>
+            <div style="display:flex; gap:6px;">{''.join(btns)}</div>
+        </div>
+        {''.join(panels)}
+    </div>
+    <script>
+    function switchEvCalMonth(ym, btn) {{
+        document.querySelectorAll('.evcal-panel').forEach(function(p) {{
+            p.style.display = (p.getAttribute('data-ym') === ym) ? 'block' : 'none';
+        }});
+        document.querySelectorAll('.evcal-mbtn').forEach(function(b) {{
+            var on = (b.getAttribute('data-ym') === ym);
+            b.style.background = on ? 'rgba(20,184,166,0.30)' : 'rgba(148,163,184,0.12)';
+            b.style.borderColor = on ? 'rgba(45,212,191,0.65)' : 'rgba(148,163,184,0.25)';
+        }});
+    }}
+    </script>
+    """
 
 
 def render_calendar_dashboard_html(event_intel: dict) -> str:
@@ -359,6 +552,8 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
     </div>
     """
 
+    monthly_grid_html = _render_monthly_schedule_grid(event_intel)
+
     return f"""
     <div style="display:flex; flex-direction:column; gap:6px;">
         <!-- 상단 헤더 안내문 -->
@@ -368,6 +563,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
         </div>
 
         {banner_html}
+        {monthly_grid_html}
         {cards_html}
         {burn_section_html}
         {expo_section_html}
