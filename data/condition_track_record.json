@@ -763,8 +763,20 @@
     {
       "date": "2026-12-07",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 67,
+      "risk_score": 66,
       "picks": [
+        {
+          "code": "025770",
+          "name": "한국정보통신",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 9830,
+          "change_pct": 21.96,
+          "amount_eok": 482,
+          "marcap_str": "3,681억",
+          "score": 93,
+          "is_double_confirmed": false
+        },
         {
           "code": "053300",
           "name": "한국정보인증",
@@ -782,10 +794,10 @@
           "name": "한컴위드",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 7450,
-          "change_pct": 26.27,
-          "amount_eok": 2460,
-          "marcap_str": "2,102억",
+          "close_price": 7440,
+          "change_pct": 26.1,
+          "amount_eok": 2476,
+          "marcap_str": "2,099억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -794,23 +806,11 @@
           "name": "윈스테크넷",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 17060,
-          "change_pct": 27.6,
-          "amount_eok": 496,
-          "marcap_str": "2,095억",
+          "close_price": 17190,
+          "change_pct": 28.57,
+          "amount_eok": 500,
+          "marcap_str": "2,110억",
           "score": 84,
-          "is_double_confirmed": false
-        },
-        {
-          "code": "025770",
-          "name": "한국정보통신",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "close_price": 9970,
-          "change_pct": 23.7,
-          "amount_eok": 455,
-          "marcap_str": "3,733억",
-          "score": 83,
           "is_double_confirmed": false
         },
         {
@@ -832,7 +832,7 @@
           "sector": "IT/SW",
           "close_price": 9170,
           "change_pct": 29.89,
-          "amount_eok": 2371,
+          "amount_eok": 2372,
           "marcap_str": "2,245억",
           "score": 74,
           "is_double_confirmed": false
