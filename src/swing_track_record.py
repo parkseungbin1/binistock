@@ -19,9 +19,9 @@ STATE_DIR = Path(__file__).resolve().parent.parent / "data"
 SWING_RECORD_FILE = STATE_DIR / "swing_track_record.json"
 
 # 스윙 청산 규칙 버전 (+2.5% 터치 시 본절(+0.3%) 잠금 / 1차 +5.0% / 2차 +9.0% / 손절 -3.0%)
-SWING_RULE_VERSION = 2
-T1_PCT, T2_PCT, SL_PCT = 5.0, 9.0, -3.0
-EARLY_BE_PCT, BE_LOCK_PCT = 2.5, 0.3
+SWING_RULE_VERSION = 3
+T1_PCT, T2_PCT, SL_PCT = 6.0, 9.0, -3.0
+EARLY_BE_PCT, BE_LOCK_PCT = 3.0, 0.3
 MAX_HOLD_DAYS = 5
 
 
@@ -56,8 +56,11 @@ def save_swing_history(data):
     _ensure_dir()
     data = cleanup_old_swing_records(data)
     try:
-        with open(SWING_RECORD_FILE, 'w', encoding='utf-8') as f:
+        # 원자적 쓰기(.tmp 후 교체)로 동시 접근/중단 시 JSON 손상 방지
+        tmp_file = SWING_RECORD_FILE.with_suffix('.json.tmp')
+        with open(tmp_file, 'w', encoding='utf-8') as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
+        tmp_file.replace(SWING_RECORD_FILE)
     except Exception as e:
         logger.warning(f"스윙 트랙 레코드 저장 실패: {e}")
 
@@ -137,7 +140,7 @@ def record_swing_picks(picks, risk_score=None, is_blocked=False):
             'marcap': p.get('marcap', 0),
             'marcap_str': p.get('marcap_str', ''),
             'target_1': t1,
-            'target_1_pct': '+5.0%',
+            'target_1_pct': '+6.0%',
             'target_2': t2,
             'target_2_pct': '+9.0%',
             'stop_loss': sl,
@@ -145,7 +148,7 @@ def record_swing_picks(picks, risk_score=None, is_blocked=False):
             'rule_v': SWING_RULE_VERSION,
             'score': p.get('score', 92),
             'reason': p.get('reason', '20일선 눌림목 반등 및 수급 메이저 집중 우상향 스윙주'),
-            'holding_period': '2~5영업일 분할 매도 (1차 +5% / 2차 +9%)',
+            'holding_period': '2~5영업일 분할 매도 (1차 +6% / 2차 +9%)',
             'tags': p.get('tags', ['스윙추천', '20일선눌림목']),
             'chart_url': p.get('chart_url', f"https://m.stock.naver.com/domestic/stock/{p['code']}/total"),
             'highest_price': entry_p,
@@ -261,7 +264,7 @@ def evaluate_swing_performance():
                 sl = int(round(entry_p * (1 + SL_PCT / 100)))
                 early_be_p = int(round(entry_p * (1 + EARLY_BE_PCT / 100)))
                 p['target_1'], p['target_2'], p['stop_loss'] = t1, t2, sl
-                p['target_1_pct'], p['target_2_pct'], p['stop_loss_pct'] = '+5.0%', '+9.0%', '-3.0%'
+                p['target_1_pct'], p['target_2_pct'], p['stop_loss_pct'] = '+6.0%', '+9.0%', '-3.0%'
 
                 sub = df[df.index.strftime('%Y-%m-%d') > h_date].head(MAX_HOLD_DAYS)
                 # 정규장 마감(15:35) 전에는 오늘 미완성 일봉을 제외하여 장중 조기 확정 방지
@@ -419,7 +422,7 @@ def render_monthly_swing_history_html():
         <div class="track-stat-card stat-swing-winrate">
             <div class="stat-label">🎯 30일 스윙 실매매 승률 (목표 달성률)</div>
             <div class="stat-value">{win_rate:.1f}%</div>
-            <div class="stat-sub">{win_picks}승 {loss_picks}패 ({total_picks}회 청산) · 1차(+5%) 도달률 {t1_rate:.0f}%</div>
+            <div class="stat-sub">{win_picks}승 {loss_picks}패 ({total_picks}회 청산) · 1차(+6%) 도달률 {t1_rate:.0f}%</div>
         </div>
         <div class="track-stat-card stat-swing-rr">
             <div class="stat-label">⚖️ 스윙 평균 손익비 (P/L Ratio)</div>
@@ -506,9 +509,9 @@ def render_monthly_swing_history_html():
 
             if not p_blocked and not is_sub_score:
                 if '손절' in status:
-                    res_str = f"{h_date} 종가 {entry_p:,}원 → 최저 <b>{low_p:,}원</b> (<span class='down'>{min_ret:+.2f}%</span> · 1차목표 +5% 미달, 반등최고 {max_ret:+.2f}%) {badge}"
+                    res_str = f"{h_date} 종가 {entry_p:,}원 → 최저 <b>{low_p:,}원</b> (<span class='down'>{min_ret:+.2f}%</span> · 1차목표 +6% 미달, 반등최고 {max_ret:+.2f}%) {badge}"
                 elif '본절' in status:
-                    res_str = f"{h_date} 종가 {entry_p:,}원 → 최고 <b>{high_p:,}원</b> (<span class='up'>+{max_ret:.2f}%</span> 돌파 후 +2.5% 조기 본절선 작동) {badge}"
+                    res_str = f"{h_date} 종가 {entry_p:,}원 → 최고 <b>{high_p:,}원</b> (<span class='up'>+{max_ret:.2f}%</span> 돌파 후 +3.0% 조기 본절선 작동) {badge}"
                 else:
                     res_str = f"{h_date} 종가 {entry_p:,}원 → 최고 <b>{high_p:,}원</b> (<span class='{'up' if max_ret>0 else 'down'}'>{max_ret:+.2f}%</span>) {badge}"
 

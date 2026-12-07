@@ -3987,7 +3987,7 @@ def generate_html():
         </button>
         <button class="rec-tab tab-purple" onclick="switchRecTrack('swing', this)">
             <span class="rec-tab-title">🌊 2~5일 스윙 추천</span>
-            <span class="rec-tag-pill pill-purple">+2.5% 본절 · +5% 1차 · -3% 손절</span>
+            <span class="rec-tag-pill pill-purple">+3.0% 본절 · +6% 1차 · -3% 손절</span>
         </button>
         <button class="rec-tab tab-red" onclick="switchRecTrack('breakout', this)">
             <span class="rec-tab-title">🔥 당일 +15% 돌파 대장주</span>
@@ -4450,14 +4450,14 @@ def generate_html():
             <!-- 10 -->
             <div class="rec-card pb-card" data-pb-cat="risk" style="border-top: 3px solid #3b82f6;">
                 <div class="rec-card-top">
-                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #60a5fa;">10. [스윙 40/60 무제한 트레일링] +2.5% 조기본절 · +5% 1차익절 공식</div>
+                    <div class="rec-stock-title" style="font-size: 1.02rem; font-weight: 800; color: #60a5fa;">10. [스윙 40/60 무제한 트레일링] +3.0% 조기본절 · +6% 1차익절 공식</div>
                     <span class="rec-score-badge" style="background:rgba(59,130,246,0.18); color:#93c5fd; border-color:rgba(59,130,246,0.4);">💰 청산공식</span>
                 </div>
                 <div class="rec-desc-box" style="margin-bottom: 0;">
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;"><code>[🌊 2~5일 스윙 추천]</code> 탭 하단의 <b>[🎯 스윙 What-If 목표 수익 시뮬레이터]</b> 표</div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 기본 손절선은 <code>-3.0%</code>(최대 5영업일 보유)이며, 장중 <b><code>+2.5%</code> 터치 시 손절선을 즉시 본절(<code>+0.3%</code>)로 자동 잠금</b>합니다.<br>• <b>1차 목표(<code>+5.0%</code>) 도달 시 <code>40%</code> 수익 확정</b> 후 잔량 <code>60%</code>는 <b>고점 대비 <code>-2.0%</code> 트레일링</b>(2차 <code>+9.0%</code> 돌파 시 <code>-1.2%</code> 초밀착)으로 대시세 파동을 끝까지 추종합니다.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• 기본 손절선은 <code>-3.0%</code>(최대 5영업일 보유)이며, 장중 <b><code>+3.0%</code> 터치 시 손절선을 즉시 본절(<code>+0.3%</code>)로 자동 잠금</b>합니다.<br>• <b>1차 목표(<code>+6.0%</code>) 도달 시 <code>40%</code> 수익 확정</b> 후 잔량 <code>60%</code>는 <b>고점 대비 <code>-2.0%</code> 트레일링</b>(2차 <code>+9.0%</code> 돌파 시 <code>-1.2%</code> 초밀착)으로 대시세 파동을 끝까지 추종합니다.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 1차 수익 확정 + 본절 스탑 잠금은 트레이더의 심리적 불안을 제거하여 큰 추세 수익을 끝까지 지키게 해줍니다.</div>
                 </div>
             </div>

@@ -28,8 +28,11 @@ def load_condition_history() -> dict:
 
 def save_condition_history(data: dict) -> None:
     DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(DATA_FILE, 'w', encoding='utf-8') as f:
+    # 원자적 쓰기(.tmp 후 교체)로 동시 접근/중단 시 JSON 손상 방지
+    tmp_file = DATA_FILE.with_suffix('.json.tmp')
+    with open(tmp_file, 'w', encoding='utf-8') as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+    tmp_file.replace(DATA_FILE)
 
 
 def record_condition_picks(
