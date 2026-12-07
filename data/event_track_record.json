@@ -8,9 +8,9 @@
     "first_seen_price": 3100,
     "initial_ai_score": 81,
     "latest_date": "2026-12-07",
-    "latest_price": 3115,
+    "latest_price": 3090,
     "latest_ai_score": 81,
-    "cum_ret_pct": 0.48,
+    "cum_ret_pct": -0.32,
     "max_ret_pct": 0.97,
     "status": "TRACKING"
   },
@@ -23,9 +23,9 @@
     "first_seen_price": 15860,
     "initial_ai_score": 91,
     "latest_date": "2026-12-07",
-    "latest_price": 15320,
+    "latest_price": 15390,
     "latest_ai_score": 75,
-    "cum_ret_pct": -3.4,
+    "cum_ret_pct": -2.96,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   },
@@ -53,10 +53,10 @@
     "first_seen_price": 17820,
     "initial_ai_score": 70,
     "latest_date": "2026-12-07",
-    "latest_price": 17700,
+    "latest_price": 18180,
     "latest_ai_score": 70,
-    "cum_ret_pct": -0.67,
-    "max_ret_pct": 1.74,
+    "cum_ret_pct": 2.02,
+    "max_ret_pct": 2.02,
     "status": "TRACKING"
   },
   "한독크린텍_2026-12-10": {
@@ -98,9 +98,9 @@
     "first_seen_price": 5130,
     "initial_ai_score": 81,
     "latest_date": "2026-12-07",
-    "latest_price": 5660,
+    "latest_price": 5700,
     "latest_ai_score": 93,
-    "cum_ret_pct": 10.33,
+    "cum_ret_pct": 11.11,
     "max_ret_pct": 11.7,
     "status": "TRACKING"
   }

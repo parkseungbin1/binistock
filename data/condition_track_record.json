@@ -763,20 +763,8 @@
     {
       "date": "2026-12-07",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 70,
+      "risk_score": 67,
       "picks": [
-        {
-          "code": "025770",
-          "name": "한국정보통신",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "close_price": 9590,
-          "change_pct": 18.98,
-          "amount_eok": 441,
-          "marcap_str": "3,591억",
-          "score": 91,
-          "is_double_confirmed": false
-        },
         {
           "code": "053300",
           "name": "한국정보인증",
@@ -784,7 +772,7 @@
           "sector": "IT/SW",
           "close_price": 10940,
           "change_pct": 29.93,
-          "amount_eok": 2855,
+          "amount_eok": 2856,
           "marcap_str": "4,328억",
           "score": 84,
           "is_double_confirmed": false
@@ -794,10 +782,10 @@
           "name": "한컴위드",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 7330,
-          "change_pct": 24.24,
-          "amount_eok": 2415,
-          "marcap_str": "2,068억",
+          "close_price": 7450,
+          "change_pct": 26.27,
+          "amount_eok": 2460,
+          "marcap_str": "2,102억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -806,11 +794,23 @@
           "name": "윈스테크넷",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 17110,
-          "change_pct": 27.97,
-          "amount_eok": 493,
-          "marcap_str": "2,101억",
+          "close_price": 17060,
+          "change_pct": 27.6,
+          "amount_eok": 496,
+          "marcap_str": "2,095억",
           "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "025770",
+          "name": "한국정보통신",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 9970,
+          "change_pct": 23.7,
+          "amount_eok": 455,
+          "marcap_str": "3,733억",
+          "score": 83,
           "is_double_confirmed": false
         },
         {
@@ -820,7 +820,7 @@
           "sector": "IT/SW",
           "close_price": 15240,
           "change_pct": 8.01,
-          "amount_eok": 934,
+          "amount_eok": 939,
           "marcap_str": "2조 3,696억",
           "score": 76,
           "is_double_confirmed": true
@@ -832,7 +832,7 @@
           "sector": "IT/SW",
           "close_price": 9170,
           "change_pct": 29.89,
-          "amount_eok": 2368,
+          "amount_eok": 2371,
           "marcap_str": "2,245억",
           "score": 74,
           "is_double_confirmed": false
@@ -842,11 +842,11 @@
           "name": "한국제지",
           "market": "KOSPI",
           "sector": "펄프, 종이/판",
-          "close_price": 1729,
-          "change_pct": 0.41,
+          "close_price": 1731,
+          "change_pct": 0.52,
           "amount_eok": 0,
           "marcap_str": "658억",
-          "score": 54,
+          "score": 55,
           "is_double_confirmed": false
         }
       ],
