@@ -394,7 +394,7 @@ def generate_html():
                     • <b>PF (수익 지수)</b> = 총 번 돈 ÷ 총 잃은 돈 → <b style="color:#34d399;">1.0 넘으면 흑자, 클수록 좋음</b> <i>(예: PF 1.5 = 100원 잃을 때 150원 벌음)</i><br>
                     • <b>MDD (최대 낙폭)</b> = 최고점에서 가장 크게 빠졌던 폭 → <b style="color:#34d399;">작을수록 안전</b> <i>(예: MDD 16% = 한때 고점 대비 최대 -16% 하락)</i>
                 </div>
-                <div style="font-weight: 700; color: #f8fafc; margin: 8px 0 4px;">1) 전략 업그레이드 효과 (2026-01-02 ~ 12-04 · 키움 3분봉 · 거래세·수수료 0.21% 차감)</div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 8px 0 4px;">1) 전략 업그레이드 효과 (2026-01-02 ~ 12-04 · 키움 3분봉 · 슬롯2+2·10일쿨다운·거래세 0.21% 차감)</div>
                 <div style="overflow-x: auto;">
                     <table style="width:100%; border-collapse:collapse; font-size:0.76rem; text-align:center;">
                         <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
@@ -407,19 +407,22 @@ def generate_html():
                             <tr style="border-bottom:1px solid rgba(51,65,85,0.5);">
                                 <td style="padding:5px; text-align:left;">v2.0 수정 후 (순수차트)</td><td>208</td><td>49.0%</td><td style="color:#fbbf24;">-19.8%</td><td>0.95</td><td>23.7%</td><td>927만 (-7.3%)</td>
                             </tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5); background:rgba(16,185,129,0.08);">
-                                <td style="padding:5px; text-align:left;"><b>v2.0 + DART공시·수급 차단</b></td><td><b>183</b></td><td><b>50.3%</b></td><td style="color:#34d399;"><b>+13.3%</b></td><td style="color:#34d399;"><b>1.04</b></td><td><b>18.5%</b></td><td style="color:#34d399;"><b>1,018만 (+1.8%)</b></td>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5); background:rgba(16,185,129,0.10);">
+                                <td style="padding:5px; text-align:left;"><b>v2.0 실전 완전판 (공시·수급·F급·슬롯락)</b></td><td><b>135</b></td><td><b>48.9%</b></td><td style="color:#34d399;"><b>+24.0%</b></td><td style="color:#34d399;"><b>1.11</b></td><td style="color:#34d399;"><b>9.4%</b></td><td style="color:#34d399;"><b>1,044만 (+4.4%)</b></td>
                             </tr>
                             <tr style="border-bottom:1px solid rgba(51,65,85,0.5);">
-                                <td style="padding:5px; text-align:left;">┗ 스윙 완전판 (공시·수급·F급 차단)</td><td>79</td><td>54.4%</td><td style="color:#34d399;"><b>+20.0%</b></td><td style="color:#34d399;"><b>1.17</b></td><td style="color:#34d399;"><b>6.4%</b></td><td style="color:#34d399;"><b>1,047만 (+4.7%)</b></td>
+                                <td style="padding:5px; text-align:left;">┗ 스윙 완전판 (슬롯2·10일쿨다운)</td><td>72</td><td>54.2%</td><td style="color:#34d399;"><b>+40.4%</b></td><td style="color:#34d399;"><b>1.37</b></td><td style="color:#34d399;"><b>6.1%</b></td><td style="color:#34d399;"><b>1,102만 (+10.2%)</b></td>
+                            </tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5);">
+                                <td style="padding:5px; text-align:left;">┗ 종가베팅 완전판 (슬롯2·10일쿨다운)</td><td>63</td><td>42.9%</td><td style="color:#f87171;">-16.4%</td><td>0.85</td><td>8.8%</td><td>948만 (-5.2%)</td>
                             </tr>
                             <tr style="background:rgba(59,130,246,0.1);">
-                                <td style="padding:5px; text-align:left;">🏆 <b>S+/S/A 호재 뉴스 동반만</b></td><td><b>32</b></td><td style="color:#34d399;"><b>75.0%</b></td><td style="color:#34d399;"><b>+48.0%</b></td><td style="color:#34d399;"><b>3.17</b></td><td style="color:#34d399;"><b>1.6%</b></td><td style="color:#34d399;"><b>1,136만 (+13.6%)</b></td>
+                                <td style="padding:5px; text-align:left;">🏆 <b>S+/S/A 정확매칭 호재 전용</b></td><td><b>20</b></td><td style="color:#34d399;"><b>65.0%</b></td><td style="color:#34d399;"><b>+18.7%</b></td><td style="color:#34d399;"><b>1.99</b></td><td style="color:#34d399;"><b>1.6%</b></td><td style="color:#34d399;"><b>1,049만 (+4.9%)</b></td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">2) 2026년 1월 ~ 12월 월별 성적표 (실전 필터 적용: DART 공시·수급·F급 뉴스 차단 + 거래세 0.21% 차감)</div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">2) 2026년 1월 ~ 12월 월별 성적표 (보수 재검증: 정확종목명·슬롯2+2·10일쿨다운·거래세 0.21% 차감)</div>
                 <div style="overflow-x: auto;">
                     <table style="width:100%; border-collapse:collapse; font-size:0.74rem; text-align:center;">
                         <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
@@ -427,16 +430,16 @@ def generate_html():
                             <th style="padding:4px; border-left:1px solid #334155;">월</th><th style="padding:4px;">실전(건/승률)</th><th style="padding:4px;">실전 누적</th><th style="padding:4px;">🏆 S+/S/A만</th>
                         </tr></thead>
                         <tbody>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>1월</b></td><td>36건 (47%)</td><td style="color:#f87171;">-4.4%</td><td style="color:#34d399;"><b>5건 +14.7%</b></td><td style="border-left:1px solid #334155;"><b>7월</b></td><td>5건 (20%)</td><td style="color:#f87171;">-12.8%</td><td style="color:#f87171;">1건 -3.2%</td></tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>2월</b></td><td>19건 (58%)</td><td style="color:#34d399;"><b>+10.6%</b></td><td style="color:#34d399;">4건 +0.5%</td><td style="border-left:1px solid #334155;"><b>8월</b></td><td>10건 (70%)</td><td style="color:#34d399;"><b>+6.1%</b></td><td style="color:#34d399;">5건 +4.2%</td></tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>3월</b></td><td>4건 (25%)</td><td style="color:#34d399;"><b>+2.0%</b></td><td style="color:#94a3b8;">0건(관망)</td><td style="border-left:1px solid #334155;"><b>9월</b></td><td>13건 (62%)</td><td style="color:#34d399;"><b>+7.7%</b></td><td style="color:#34d399;"><b>4건 +6.8%</b></td></tr>
-                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>4월</b></td><td>28건 (54%)</td><td style="color:#34d399;"><b>+26.8%</b></td><td style="color:#34d399;"><b>5건 +9.4%</b></td><td style="border-left:1px solid #334155;"><b>10월</b></td><td>10건 (50%)</td><td style="color:#f87171;">-11.3%</td><td style="color:#34d399;"><b>2건 +11.0%</b></td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>1월</b></td><td>31건 (45%)</td><td style="color:#f87171;">-7.2%</td><td style="color:#34d399;">1건 +1.6%</td><td style="border-left:1px solid #334155;"><b>7월</b></td><td>5건 (20%)</td><td style="color:#f87171;">-12.8%</td><td style="color:#f87171;">1건 -3.2%</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>2월</b></td><td>18건 (56%)</td><td style="color:#34d399;"><b>+10.5%</b></td><td style="color:#f87171;">3건 -0.6%</td><td style="border-left:1px solid #334155;"><b>8월</b></td><td>9건 (67%)</td><td style="color:#34d399;"><b>+7.7%</b></td><td style="color:#f87171;">4건 -0.3%</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>3월</b></td><td>5건 (20%)</td><td style="color:#f87171;">-1.2%</td><td style="color:#94a3b8;">0건(관망)</td><td style="border-left:1px solid #334155;"><b>9월</b></td><td>12건 (67%)</td><td style="color:#34d399;"><b>+17.1%</b></td><td style="color:#f87171;">1건 -1.3%</td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>4월</b></td><td>26건 (54%)</td><td style="color:#34d399;"><b>+31.2%</b></td><td style="color:#34d399;"><b>3건 +3.7%</b></td><td style="border-left:1px solid #334155;"><b>10월</b></td><td>7건 (71%)</td><td style="color:#34d399;"><b>+8.3%</b></td><td style="color:#34d399;"><b>2건 +11.0%</b></td></tr>
                             <tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>5월</b></td><td>9건 (33%)</td><td style="color:#f87171;">-8.7%</td><td style="color:#34d399;">3건 +2.8%</td><td style="border-left:1px solid #334155;"><b>11월</b></td><td>8건 (38%)</td><td style="color:#f87171;">-6.7%</td><td style="color:#34d399;"><b>2건 +5.0%</b></td></tr>
-                            <tr><td><b>6월</b></td><td>4건 (25%)</td><td style="color:#f87171;">-11.0%</td><td style="color:#94a3b8;">0건(관망)</td><td style="border-left:1px solid #334155;"><b>12월</b></td><td>1건 (0%)</td><td style="color:#f87171;">-3.2%</td><td style="color:#f87171;">1건 -3.2%</td></tr>
+                            <tr><td><b>6월</b></td><td>4건 (25%)</td><td style="color:#f87171;">-11.0%</td><td style="color:#94a3b8;">0건(관망)</td><td style="border-left:1px solid #334155;"><b>12월</b></td><td>1건 (0%)</td><td style="color:#f87171;">-3.2%</td><td style="color:#94a3b8;">0건(관망)</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.73rem; color:#94a3b8;">※ 실전 필터(DART 독소공시·키움 수급·F급 악재 차단) 적용으로 3월(+2.0% 흑자 방어), 10월(-30.8%→-11.3%), 11월(-50.4%→-6.7%) 손실 대폭 방어.</div>
+                <div style="margin-top:6px; font-size:0.73rem; color:#94a3b8;">※ 종목명 정확 경계 매칭 + 동시보유 슬롯 제한(종가2+스윙2) + 손절종목 10일 쿨다운(21건 방어) + 최신 F급 오탐 구제까지 모두 반영한 보수 검증 수치입니다.</div>
             </div>
         </details>
     """
