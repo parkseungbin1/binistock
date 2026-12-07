@@ -528,7 +528,29 @@ def generate_html():
         reason = pick.get('reason', '오후 15:10 메이저 수급 집중 및 익일 갭상승 확률 극대화 종목')
         holding_period = pick.get('holding_period', '당일 15:10~15:30 매수 → 익일 09:00~09:20 전량 분할 매도')
 
-        tags_html = "".join([f'<span class="rec-tag">{t}</span>' for t in pick.get('tags', ['종가베팅', '주도주'])])
+        def _tag_cls(t_str):
+            ts = str(t_str or '')
+            if '수급S+' in ts:
+                return 'rec-tag rec-tag-splus'
+            if '수급S ' in ts:
+                return 'rec-tag rec-tag-s-organ' if '기관' in ts else 'rec-tag rec-tag-s-foreign'
+            if '수급A' in ts:
+                return 'rec-tag rec-tag-a'
+            if '수급B' in ts:
+                return 'rec-tag rec-tag-b'
+            if '수급C' in ts:
+                return 'rec-tag rec-tag-c'
+            if '🚨' in ts:
+                return 'rec-tag rec-tag-danger'
+            if '⚠️' in ts:
+                return 'rec-tag rec-tag-warn'
+            return 'rec-tag'
+
+        sup_grade_attr = f' data-supply-grade="{pick.get("supply_grade", "")}"' if pick.get('supply_grade') else ''
+        tags_html = "".join([
+            f'<span class="{_tag_cls(t)}"{sup_grade_attr if ("수급" in str(t) or "메이저이탈" in str(t) or "차익주의" in str(t) or "외인단독" in str(t) or "단타외인" in str(t)) else ""}>{t}</span>'
+            for t in pick.get('tags', ['종가베팅', '주도주'])
+        ])
         change_class = 'up' if change_val > 0 else ('down' if change_val < 0 else '')
         sign = '+' if change_val > 0 else ''
         sec = pick.get('sector')
@@ -3308,6 +3330,53 @@ def generate_html():
             border-radius: 4px;
             background: rgba(255, 255, 255, 0.06);
             color: #9ca3af;
+        }}
+        .rec-tag-splus {{
+            background: rgba(251, 191, 36, 0.18);
+            color: #fcd34d;
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            font-weight: 700;
+        }}
+        .rec-tag-s-foreign {{
+            background: rgba(249, 115, 22, 0.18);
+            color: #fdba74;
+            border: 1px solid rgba(249, 115, 22, 0.45);
+            font-weight: 700;
+        }}
+        .rec-tag-s-organ {{
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            font-weight: 700;
+        }}
+        .rec-tag-a {{
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            font-weight: 600;
+        }}
+        .rec-tag-b {{
+            background: rgba(148, 163, 184, 0.16);
+            color: #cbd5e1;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            font-weight: 600;
+        }}
+        .rec-tag-c {{
+            background: rgba(100, 116, 139, 0.12);
+            color: #94a3b8;
+            border: 1px solid rgba(100, 116, 139, 0.25);
+        }}
+        .rec-tag-warn {{
+            background: rgba(234, 179, 8, 0.16);
+            color: #fde047;
+            border: 1px solid rgba(234, 179, 8, 0.4);
+            font-weight: 600;
+        }}
+        .rec-tag-danger {{
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.45);
+            font-weight: 700;
         }}
 
         /* 가이드 탭 & 박스 */

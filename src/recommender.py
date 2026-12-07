@@ -898,7 +898,7 @@ def _parse_signed_int(val) -> int:
 
 def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
     """
-    종목별 최근 3영업일 외국인·기관 순매수 수급 및 희석/리스크 악재 공시 여부를 조회합니다.
+    종목별 최근 6영업일 외국인·기관 순매수 수급(연속 일수·최초 유입·변곡 쌍끌이) 및 희석/리스크 악재 공시 여부를 조회합니다.
     GitHub Actions 등 키움 API 키가 없는 환경에서도 동작하도록 네이버 모바일 API를 사용합니다.
     """
     import requests
@@ -908,6 +908,13 @@ def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
         'organ_3d': 0,
         'foreign_latest': 0,
         'organ_latest': 0,
+        'foreign_streak': 0,
+        'organ_streak': 0,
+        'dual_streak': 0,
+        'is_foreign_first': False,
+        'is_organ_first': False,
+        'is_organ_pre_accum': False,
+        'organ_net_sell_today': False,
         'is_dual_buy': False,
         'is_foreign_accum': False,
         'is_organ_accum': False,
@@ -917,12 +924,42 @@ def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
     try:
         r = requests.get(f'https://m.stock.naver.com/api/stock/{code}/integration', headers=headers, timeout=2.5)
         if r.status_code == 200:
-            infos = (r.json() or {}).get('dealTrendInfos', [])[:3]
+            infos = (r.json() or {}).get('dealTrendInfos', [])[:6]
             if infos:
-                out['foreign_latest'] = _parse_signed_int(infos[0].get('foreignerPureBuyQuant'))
-                out['organ_latest'] = _parse_signed_int(infos[0].get('organPureBuyQuant'))
-                out['foreign_3d'] = sum(_parse_signed_int(x.get('foreignerPureBuyQuant')) for x in infos)
-                out['organ_3d'] = sum(_parse_signed_int(x.get('organPureBuyQuant')) for x in infos)
+                f_vals = [_parse_signed_int(x.get('foreignerPureBuyQuant')) for x in infos]
+                o_vals = [_parse_signed_int(x.get('organPureBuyQuant')) for x in infos]
+                out['foreign_latest'] = f_vals[0]
+                out['organ_latest'] = o_vals[0]
+                out['foreign_3d'] = sum(f_vals[:3])
+                out['organ_3d'] = sum(o_vals[:3])
+
+                f_streak = 0
+                for v in f_vals:
+                    if v > 0:
+                        f_streak += 1
+                    else:
+                        break
+                o_streak = 0
+                for v in o_vals:
+                    if v > 0:
+                        o_streak += 1
+                    else:
+                        break
+                d_streak = 0
+                for fv, ov in zip(f_vals, o_vals):
+                    if fv > 0 and ov > 0:
+                        d_streak += 1
+                    else:
+                        break
+
+                out['foreign_streak'] = f_streak
+                out['organ_streak'] = o_streak
+                out['dual_streak'] = d_streak
+                out['is_foreign_first'] = (f_vals[0] > 0) and (len(f_vals) < 2 or f_vals[1] <= 0)
+                out['is_organ_first'] = (o_vals[0] > 0) and (len(o_vals) < 2 or o_vals[1] <= 0)
+                prev_o_pos = sum(1 for v in o_vals[1:4] if v > 0)
+                out['is_organ_pre_accum'] = out['is_foreign_first'] and (o_streak >= 2 or (prev_o_pos >= 2 and o_vals[0] >= 0))
+                out['organ_net_sell_today'] = (o_vals[0] < 0)
                 out['is_dual_buy'] = (
                     (out['foreign_3d'] > 0 and out['organ_3d'] > 0)
                     or (out['foreign_latest'] > 0 and out['organ_latest'] > 0)
@@ -959,6 +996,155 @@ def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
         logger.debug(f"{code} 악재 공시 점검 예외: {e}")
 
     return out
+
+
+def evaluate_supply_grade(
+    major_flow: dict,
+    track: str = 'closing',
+    price: float = 0.0,
+    amount_eok: float = 0.0,
+    marcap: float = 0.0,
+    disp20_pct: float = 0.0,
+    chg_5d_pct: float = 0.0,
+    change_pct: float = 0.0,
+) -> dict:
+    """
+    트랙별(closing vs swing) 수급 등급(S+/S/A/B/C/WARN/DANGER) · 점수 · 태그 통합 판별.
+    3대 필터(매집 강도 ≥3%, 이격도 과열 감점, 중소형주 외인단독+기관이탈 경고)를 결합합니다.
+    """
+    mf = major_flow or {}
+    f_latest = int(mf.get('foreign_latest', 0) or 0)
+    o_latest = int(mf.get('organ_latest', 0) or 0)
+    f_3d = int(mf.get('foreign_3d', 0) or 0)
+    o_3d = int(mf.get('organ_3d', 0) or 0)
+    f_streak = int(mf.get('foreign_streak', 0) or 0)
+    o_streak = int(mf.get('organ_streak', 0) or 0)
+    d_streak = int(mf.get('dual_streak', 0) or 0)
+    is_f_first = bool(mf.get('is_foreign_first', False))
+    is_o_first = bool(mf.get('is_organ_first', False))
+    is_o_pre = bool(mf.get('is_organ_pre_accum', False))
+    is_dual = bool(mf.get('is_dual_buy', False))
+    is_f_accum = bool(mf.get('is_foreign_accum', False))
+    is_o_accum = bool(mf.get('is_organ_accum', False))
+    is_dump = bool(mf.get('is_major_dump', False)) or (f_latest < 0 and o_latest < 0)
+
+    is_small_mid = (0 < float(marcap or 0) < 5000 * 1e8)
+    is_overheat = (float(disp20_pct or 0.0) >= 18.0) or (float(chg_5d_pct or 0.0) >= 20.0)
+
+    amount_won = float(amount_eok or 0.0) * 1e8
+    p_val = float(price or 0.0)
+    intensity_pct = None
+    if amount_won > 0 and p_val > 0:
+        if f_latest > 0 and o_latest > 0:
+            net_won = (f_latest + o_latest) * p_val
+        elif f_latest > 0:
+            net_won = f_latest * p_val
+        elif o_latest > 0:
+            net_won = o_latest * p_val
+        else:
+            net_won = max(0, max(f_3d, o_3d)) * p_val / 3.0
+        intensity_pct = round((net_won / amount_won) * 100.0, 1)
+
+    grade = 'N'
+    score_delta = 2.0 if track == 'closing' else 0.0
+    reason = ''
+    tag = ''
+    extra_tags = []
+
+    if track == 'swing':
+        if is_dump:
+            grade, score_delta = 'DANGER', -5.0
+            reason = "🚨외인·기관 동반 순매도(-5점)"
+            tag = "🚨메이저이탈"
+        elif is_o_pre or d_streak >= 2:
+            grade, score_delta = 'S+', 7.5
+            reason = f"👑스윙 변곡 쌍끌이(기관선매집+외인합류 +{score_delta:.1f}점)"
+            tag = "👑수급S+ 변곡쌍끌이"
+        elif o_streak >= 2 or is_o_accum:
+            days = max(2, o_streak)
+            grade, score_delta = 'S', 6.0
+            reason = f"🏛️스윙 핵심 기관 {days}일 연속 매집(+{score_delta:.1f}점)"
+            tag = f"🏛️수급S 기관{days}일매집"
+        elif is_small_mid and f_latest > 0 and o_latest < 0:
+            grade, score_delta = 'WARN', -2.0
+            reason = "⚠️중소형주 외인단독·기관이탈(스윙 급락주의 -2점)"
+            tag = "⚠️단타외인주의(기관이탈)"
+        elif f_streak >= 3:
+            grade, score_delta = 'A', 4.5
+            reason = f"🌍외국인 {f_streak}일 연속 매집(+{score_delta:.1f}점)"
+            tag = f"🌍수급A 외인{f_streak}일연속"
+        elif is_o_first or (f_latest > 0 and o_latest > 0) or is_dual:
+            grade, score_delta = 'B', 2.5
+            if f_latest > 0 and o_latest > 0:
+                reason = f"📌단발 쌍끌이 유입(+{score_delta:.1f}점)"
+                tag = "📌수급B 단발쌍끌이"
+            else:
+                reason = f"📌기관 1일차 최초 유입(+{score_delta:.1f}점)"
+                tag = "📌수급B 기관첫유입"
+        elif f_latest > 0:
+            days = max(1, f_streak)
+            grade, score_delta = 'C', 0.0
+            reason = f"👀외인 {days}일차 단독(스윙 관망 0점)"
+            tag = f"👀수급C 외인{days}일(관망)"
+    else:
+        if is_dump:
+            grade, score_delta = 'DANGER', -5.0
+            reason = "🚨외인·기관 동반 순매도(-5점)"
+            tag = "🚨메이저이탈"
+        elif (f_latest > 0 and o_latest > 0) or is_dual:
+            grade, score_delta = 'S+', 7.0
+            reason = f"👑외인·기관 쌍끌이 수급 유입(+{score_delta:.1f}점)"
+            tag = "👑수급S+ 쌍끌이"
+        elif f_streak >= 4 and (float(change_pct or 0.0) >= 7.0 or float(chg_5d_pct or 0.0) >= 15.0):
+            grade, score_delta = 'WARN', 1.5
+            reason = f"⚠️외인 {f_streak}일+ 연속 후 급등(익일 차익실현 경계 +{score_delta:.1f}점)"
+            tag = f"⚠️외인{f_streak}일+차익주의"
+        elif is_small_mid and f_latest > 0 and o_latest < 0:
+            grade, score_delta = 'WARN', 1.5
+            reason = f"⚠️중소형주 외인단독·기관이탈(단타성 경계 +{score_delta:.1f}점)"
+            tag = "⚠️중소형외인단독(기관이탈)"
+        elif is_f_first:
+            grade, score_delta = 'S', 6.0
+            reason = f"🔥외인 1일차 최초 대량 유입(+{score_delta:.1f}점)"
+            tag = "🔥수급S 외인첫유입"
+        elif f_streak >= 2 or is_f_accum:
+            days = max(2, f_streak)
+            grade, score_delta = 'A', 5.5
+            reason = f"🌍외국인 {days}일 연속 순매수(+{score_delta:.1f}점)"
+            tag = f"🌍수급A 외인{days}일연속"
+        elif o_streak >= 2 or is_o_accum:
+            days = max(2, o_streak)
+            grade, score_delta = 'B', 2.5
+            reason = f"🏛️기관 {days}일 연속 매집(보조 +{score_delta:.1f}점)"
+            tag = f"🏛️수급B 기관{days}일보조"
+
+    # [필터 ②] 매집 강도 검증: 거래대금 대비 3.0% 미만 소량 매집 시 등급 1단계 하향
+    if grade in ('S+', 'S', 'A') and intensity_pct is not None:
+        if intensity_pct < 3.0:
+            downgrade_map = {'S+': 'A', 'S': 'B', 'A': 'B'}
+            old_grade = grade
+            grade = downgrade_map.get(grade, grade)
+            score_delta = max(1.0, round(score_delta - 1.5, 1))
+            tag = tag.replace(f"수급{old_grade}", f"수급{grade}")
+            tag = f"{tag}(소량{intensity_pct:.1f}%)"
+            reason = f"{reason} · 소량매집({intensity_pct:.1f}%<3% 하향)"
+        else:
+            tag = f"{tag} {intensity_pct:.0f}%"
+
+    # [필터 ③] 위치(이격도) 결합: 과열권 수급은 가점 절반 축소 + 경고 배지
+    if is_overheat and score_delta > 0 and grade in ('S+', 'S', 'A', 'B'):
+        score_delta = round(score_delta * 0.5, 1)
+        extra_tags.append("⚠️고점수급주의")
+        reason = f"{reason} · ⚠️고점이격과열(가점축소)"
+
+    return {
+        'grade': grade,
+        'score_delta': score_delta,
+        'reason': reason,
+        'tag': tag,
+        'intensity_pct': intensity_pct if intensity_pct is not None else 0.0,
+        'extra_tags': extra_tags,
+    }
 
 
 def _resolve_ai_risk_score(market_context=None) -> int:
@@ -1297,23 +1483,23 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 reasons.append(f"🔥S급 첫출발 기준봉(5일선이격 +{disp5_pct:.1f}%)")
                 tags.append("S급기준봉")
 
-            if major_flow.get('is_dual_buy'):
-                score += 7.0
-                reasons.append("🏦외인·기관 쌍끌이 수급 유입(+7점)")
-                tags.append("쌍끌이수급")
-            elif major_flow.get('is_foreign_accum'):
-                score += 5.5
-                reasons.append("🌍외국인 연속 순매수 매집(+5.5점)")
-                tags.append("외인매집")
-            elif major_flow.get('is_organ_accum'):
-                score += 3.5
-                reasons.append("🏛️기관 연속 순매수 매집(+3.5점)")
-                tags.append("기관매집")
-            elif major_flow.get('is_major_dump'):
-                score -= 5.0
-                reasons.append("⚠️최근 3일 외인·기관 동시 순매도(-5점)")
-            else:
-                score += 2.0                                                     # 수급 중립 기본 2점 (최대 7점 체계)
+            sup_eval = evaluate_supply_grade(
+                major_flow,
+                track='closing',
+                price=close_p,
+                amount_eok=amount_eok,
+                marcap=marcap,
+                disp20_pct=disp20_pct,
+                chg_5d_pct=chg_5d_pct,
+                change_pct=change_pct,
+            )
+            score += sup_eval['score_delta']
+            if sup_eval['reason']:
+                reasons.append(sup_eval['reason'])
+            if sup_eval['tag']:
+                tags.insert(0, sup_eval['tag'])
+            for _et in sup_eval['extra_tags']:
+                tags.append(_et)
 
             # [5단계 뉴스·공시 정밀 등급(S+ / S / A / B / C / F) 알파 보너스 최대 +10점 / 감점 최대 -20점]
             cat_info = fetch_stock_catalyst(code, name, stock_sec)
@@ -1385,6 +1571,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'closing_auction_diff': micro.get('closing_auction_diff', 0.0) if micro else 0.0,
                 'is_breakout': sr.get('is_20_breakout', False) or sr.get('is_60_breakout', False) if sr else False,
                 'is_sub_threshold': is_sub_cl,
+                'supply_grade': sup_eval['grade'],
+                'supply_tag': sup_eval['tag'],
+                'supply_intensity_pct': sup_eval['intensity_pct'],
             }
             all_closing_evaluated.append(cand_item)
             if is_sub_cl:
@@ -1549,20 +1738,23 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 score += 3.0
                 reasons.append(f"당일 VWAP 상회(+{micro['vwap_diff_pct']:.1f}%)")
 
-            if major_flow.get('is_dual_buy'):
-                score += 7.0
-                reasons.append("🏦외인·기관 쌍끌이 매수(+7점)")
-                tags.append("쌍끌이수급")
-            elif major_flow.get('is_foreign_accum'):
-                score += 5.5
-                reasons.append("🌍외국인 연속 순매수(+5.5점)")
-                tags.append("외인매집")
-            elif major_flow.get('is_organ_accum'):
-                score += 3.5
-                reasons.append("🏛️기관 연속 순매수(+3.5점)")
-            elif major_flow.get('is_major_dump'):
-                score -= 5.0
-                reasons.append("⚠️외인·기관 동시 순매도(-5점)")
+            sup_eval_sw = evaluate_supply_grade(
+                major_flow,
+                track='swing',
+                price=close_p,
+                amount_eok=amount_eok,
+                marcap=marcap,
+                disp20_pct=dist_ma20,
+                chg_5d_pct=sr.get('chg_5d_pct', 0.0) if sr else 0.0,
+                change_pct=change_pct,
+            )
+            score += sup_eval_sw['score_delta']
+            if sup_eval_sw['reason']:
+                reasons.append(sup_eval_sw['reason'])
+            if sup_eval_sw['tag']:
+                tags.insert(0, sup_eval_sw['tag'])
+            for _et in sup_eval_sw['extra_tags']:
+                tags.append(_et)
 
             stock_sec_sw = get_stock_sector(code)
             cat_info_sw = fetch_stock_catalyst(code, name, stock_sec_sw)
@@ -1620,6 +1812,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'score': final_sw_score,
                 'reason': " · ".join(reasons),
                 'tags': list(dict.fromkeys(tags)),
+                'supply_grade': sup_eval_sw['grade'],
+                'supply_tag': sup_eval_sw['tag'],
+                'supply_intensity_pct': sup_eval_sw['intensity_pct'],
                 'sr_status': sr.get('status', '') if sr else '',
                 'support_price': sr.get('support_price', int(ma20)) if sr else int(ma20),
                 'next_resistance': sr.get('next_res', '') if sr else '',
@@ -2117,23 +2312,23 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score -= 15.0
                 _reasons.append(f"🚨 악재 공시 감지({_major_flow['toxic_disclosure']})")
                 _tags.append("🚨악재공시주의")
-            if _major_flow.get('is_dual_buy'):
-                _score += 7.0
-                _reasons.append("🏦외인·기관 쌍끌이 수급(+7점)")
-                _tags.append("쌍끌이수급")
-            elif _major_flow.get('is_foreign_accum'):
-                _score += 5.5
-                _reasons.append("🌍외국인 연속 순매수(+5.5점)")
-                _tags.append("외인매집")
-            elif _major_flow.get('is_organ_accum'):
-                _score += 3.5
-                _reasons.append("🏛️기관 연속 순매수(+3.5점)")
-                _tags.append("기관매집")
-            elif _major_flow.get('is_major_dump'):
-                _score -= 5.0
-                _reasons.append("⚠️최근 3일 외인·기관 순매도(-5점)")
-            else:
-                _score += 2.0
+            _sup_eval = evaluate_supply_grade(
+                _major_flow,
+                track='closing',
+                price=_close_p,
+                amount_eok=_amount_eok,
+                marcap=_marcap,
+                disp20_pct=_sr.get('disp20_pct', 0.0) if _sr else 0.0,
+                chg_5d_pct=_sr.get('chg_5d_pct', 0.0) if _sr else 0.0,
+                change_pct=_chg_pct,
+            )
+            _score += _sup_eval['score_delta']
+            if _sup_eval['reason']:
+                _reasons.append(_sup_eval['reason'])
+            if _sup_eval['tag']:
+                _tags.insert(0, _sup_eval['tag'])
+            for _et in _sup_eval['extra_tags']:
+                _tags.append(_et)
 
             _cat_info = fetch_stock_catalyst(_code, _name, _stock_sec)
             _cat_tier = _cat_info.get('tier', 'B')
@@ -2202,6 +2397,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'score': int(round(_score)),
                 'reason': " · ".join(_reasons),
                 'tags': _tags,
+                'supply_grade': _sup_eval['grade'],
+                'supply_tag': _sup_eval['tag'],
+                'supply_intensity_pct': _sup_eval['intensity_pct'],
                 'sr_status': _sr_status,
                 'support_price': _support_price,
                 'next_resistance': _next_res,
@@ -2459,16 +2657,19 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         if _major_flow.get('toxic_disclosure'):
             _score -= 15.0
             _reasons.append(f"🚨악재공시({_major_flow['toxic_disclosure'][:18]})")
-        if _major_flow.get('is_dual_buy'):
-            _score += 7.0
-        elif _major_flow.get('is_foreign_accum'):
-            _score += 5.5
-        elif _major_flow.get('is_organ_accum'):
-            _score += 3.5
-        elif _major_flow.get('is_major_dump'):
-            _score -= 5.0
-        else:
-            _score += 2.0
+        _sup_eval_fast = evaluate_supply_grade(
+            _major_flow,
+            track='closing',
+            price=_close_p,
+            amount_eok=_amount_eok,
+            marcap=_marcap,
+            disp20_pct=_sr.get('disp20_pct', 0.0) if _sr else 0.0,
+            chg_5d_pct=_sr.get('chg_5d_pct', 0.0) if _sr else 0.0,
+            change_pct=_chg_pct,
+        )
+        _score += _sup_eval_fast['score_delta']
+        if _sup_eval_fast['reason']:
+            _reasons.append(_sup_eval_fast['reason'])
 
         _cat_info = fetch_stock_catalyst(_code, _name, _stock_sec)
         _cat_tier = _cat_info.get('tier', 'B')
@@ -2512,6 +2713,9 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
             'marcap': int(_marcap),
             'marcap_str': _marcap_str,
             'turnover_pct': _turnover_pct,
+            'supply_grade': _sup_eval_fast['grade'],
+            'supply_tag': _sup_eval_fast['tag'],
+            'supply_intensity_pct': _sup_eval_fast['intensity_pct'],
         }
 
     scored = []
