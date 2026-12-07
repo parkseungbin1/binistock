@@ -710,8 +710,10 @@ def generate_html():
             disc_cache['ir_cards'] = ir_cards[:30]
             try:
                 disc_cache_file.parent.mkdir(exist_ok=True)
-                with open(disc_cache_file, 'w', encoding='utf-8') as f:
+                _tmp_disc = disc_cache_file.with_suffix('.json.tmp')
+                with open(_tmp_disc, 'w', encoding='utf-8') as f:
                     json.dump(disc_cache, f, ensure_ascii=False, indent=2)
+                os.replace(_tmp_disc, disc_cache_file)
             except Exception as e:
                 print(f"공시 캐시 저장 실패: {e}")
     except Exception as e:

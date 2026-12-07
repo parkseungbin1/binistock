@@ -2160,9 +2160,11 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 84.0)
 
             _score = max(0.0, min(_score, 99.0))
-            if _marcap >= 100000 * 1e8 and _turnover_pct < 2.0:
-                _score = max(0.0, _score - 6.0)
-                _reasons.append("⚖️시총10조+저회전대형주(-6점)")
+            if (_marcap > 50000 * 1e8) or (_marcap > 0 and _turnover_pct < 3.0):
+                # 1년 백테스트 검증: Track 1과 동일하게 시총 5조 초과 또는 회전율 3.0% 미만 시 84점 캡(자동매수 관망)
+                _score = min(_score, 84.0)
+                _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
+                _reasons.append(f"⚖️{_cap_why}(84점상한)")
             _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가/스윙 분할 매수, 90점 미만 시 관망"
 
             condition_picks.append({
@@ -2455,9 +2457,11 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         elif _cond_overheat or _sr_invalid:
             _score = min(_score, 84.0)
         _score = max(0.0, min(_score, 99.0))
-        if _marcap >= 100000 * 1e8 and _turnover_pct < 2.0:
-            _score = max(0.0, _score - 6.0)
-            _reasons.append("⚖️시총10조+저회전대형주(-6점)")
+        if (_marcap > 50000 * 1e8) or (_marcap > 0 and _turnover_pct < 3.0):
+            # 1년 백테스트 검증: Track 1과 동일하게 시총 5조 초과 또는 회전율 3.0% 미만 시 84점 캡(자동매수 관망)
+            _score = min(_score, 84.0)
+            _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
+            _reasons.append(f"⚖️{_cap_why}(84점상한)")
 
         return {
             'code': _code,

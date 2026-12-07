@@ -175,8 +175,10 @@ def get_market_flow_data(force_refresh: bool = False):
             "sectors": sectors
         }
         try:
-            with open(CACHE_FILE, "w", encoding="utf-8") as f:
+            _tmp_mf = f"{CACHE_FILE}.tmp"
+            with open(_tmp_mf, "w", encoding="utf-8") as f:
                 json.dump(cache_data, f, ensure_ascii=False, indent=2)
+            os.replace(_tmp_mf, CACHE_FILE)
         except Exception as e:
             logger.error(f"Failed to save market flow cache: {e}")
         return cache_data
