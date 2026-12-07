@@ -909,6 +909,7 @@ def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
         'foreign_latest': 0,
         'organ_latest': 0,
         'is_dual_buy': False,
+        'is_foreign_accum': False,
         'is_organ_accum': False,
         'is_major_dump': False,
         'toxic_disclosure': None,
@@ -926,7 +927,8 @@ def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
                     (out['foreign_3d'] > 0 and out['organ_3d'] > 0)
                     or (out['foreign_latest'] > 0 and out['organ_latest'] > 0)
                 )
-                out['is_organ_accum'] = (not out['is_dual_buy']) and (out['organ_3d'] > 0 and out['organ_latest'] > 0)
+                out['is_foreign_accum'] = (not out['is_dual_buy']) and (out['foreign_3d'] > 0 and out['foreign_latest'] > 0)
+                out['is_organ_accum'] = (not out['is_dual_buy']) and (not out['is_foreign_accum']) and (out['organ_3d'] > 0 and out['organ_latest'] > 0)
                 out['is_major_dump'] = (out['foreign_3d'] < 0 and out['organ_3d'] < 0 and out['organ_latest'] < 0)
     except Exception as e:
         logger.debug(f"{code} 외인/기관 수급 조회 예외: {e}")
@@ -1299,9 +1301,13 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 score += 7.0
                 reasons.append("🏦외인·기관 쌍끌이 수급 유입(+7점)")
                 tags.append("쌍끌이수급")
-            elif major_flow.get('is_organ_accum'):
+            elif major_flow.get('is_foreign_accum'):
                 score += 5.5
-                reasons.append("🏦기관 연속 순매수 매집(+5.5점)")
+                reasons.append("🌍외국인 연속 순매수 매집(+5.5점)")
+                tags.append("외인매집")
+            elif major_flow.get('is_organ_accum'):
+                score += 3.5
+                reasons.append("🏛️기관 연속 순매수 매집(+3.5점)")
                 tags.append("기관매집")
             elif major_flow.get('is_major_dump'):
                 score -= 5.0
@@ -1547,9 +1553,13 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 score += 7.0
                 reasons.append("🏦외인·기관 쌍끌이 매수(+7점)")
                 tags.append("쌍끌이수급")
+            elif major_flow.get('is_foreign_accum'):
+                score += 5.5
+                reasons.append("🌍외국인 연속 순매수(+5.5점)")
+                tags.append("외인매집")
             elif major_flow.get('is_organ_accum'):
-                score += 4.0
-                reasons.append("🏦기관 연속 순매수(+4점)")
+                score += 3.5
+                reasons.append("🏛️기관 연속 순매수(+3.5점)")
             elif major_flow.get('is_major_dump'):
                 score -= 5.0
                 reasons.append("⚠️외인·기관 동시 순매도(-5점)")
@@ -2111,9 +2121,13 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score += 7.0
                 _reasons.append("🏦외인·기관 쌍끌이 수급(+7점)")
                 _tags.append("쌍끌이수급")
-            elif _major_flow.get('is_organ_accum'):
+            elif _major_flow.get('is_foreign_accum'):
                 _score += 5.5
-                _reasons.append("🏦기관 연속 순매수(+5.5점)")
+                _reasons.append("🌍외국인 연속 순매수(+5.5점)")
+                _tags.append("외인매집")
+            elif _major_flow.get('is_organ_accum'):
+                _score += 3.5
+                _reasons.append("🏛️기관 연속 순매수(+3.5점)")
                 _tags.append("기관매집")
             elif _major_flow.get('is_major_dump'):
                 _score -= 5.0
@@ -2447,8 +2461,10 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
             _reasons.append(f"🚨악재공시({_major_flow['toxic_disclosure'][:18]})")
         if _major_flow.get('is_dual_buy'):
             _score += 7.0
-        elif _major_flow.get('is_organ_accum'):
+        elif _major_flow.get('is_foreign_accum'):
             _score += 5.5
+        elif _major_flow.get('is_organ_accum'):
+            _score += 3.5
         elif _major_flow.get('is_major_dump'):
             _score -= 5.0
         else:
