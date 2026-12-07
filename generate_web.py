@@ -382,6 +382,53 @@ def generate_html():
 
     closing_pf_mdd_html = _build_live_pf_mdd_bar('betting_track_record.json', is_swing=False)
     swing_pf_mdd_html = _build_live_pf_mdd_bar('swing_track_record.json', is_swing=True)
+
+    def _build_index_dead_cross_badge() -> str:
+        """KOSPI·KOSDAQ 5/20일선 데드크로스 상태 배지 (매매봇 _is_both_indices_dead_cross()와 동일 공식)"""
+        try:
+            import re as _re
+            import requests as _req
+            states = {}
+            for _sym in ('KOSPI', 'KOSDAQ'):
+                _url = f"https://fchart.stock.naver.com/sise.nhn?symbol={_sym}&timeframe=day&count=25&requestType=0"
+                _r = _req.get(_url, timeout=4, headers={'User-Agent': 'Mozilla/5.0'})
+                if _r.status_code != 200:
+                    return ""
+                _rows = _re.findall(r'data="([^"]+)"', _r.text)
+                _closes = []
+                for _row in _rows:
+                    _parts = _row.split('|')
+                    if len(_parts) >= 5 and _parts[4].replace('.', '', 1).isdigit():
+                        _closes.append(float(_parts[4]))
+                if len(_closes) < 20:
+                    return ""
+                _ma5 = sum(_closes[-5:]) / 5.0
+                _ma20 = sum(_closes[-20:]) / 20.0
+                states[_sym] = (_ma5 < _ma20, _ma5, _ma20)
+            _both_dc = states['KOSPI'][0] and states['KOSDAQ'][0]
+            _ks_lbl = "데드(5&lt;20)" if states['KOSPI'][0] else "골든(5≥20)"
+            _kq_lbl = "데드(5&lt;20)" if states['KOSDAQ'][0] else "골든(5≥20)"
+            if _both_dc:
+                return (
+                    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
+                    'background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.45);border-radius:10px;font-size:0.82rem;color:#fecaca;">'
+                    '<b>🔴 양대 지수 5/20 데드크로스 발동</b>'
+                    '<span>➔ 매매봇 <b>자동 스윙 신규 매수 일시 중단</b> (종가베팅·기존 보유 관리는 정상)</span>'
+                    f'<span style="margin-left:auto;color:#fca5a5;font-size:0.75rem;">KOSPI {_ks_lbl} · KOSDAQ {_kq_lbl}</span>'
+                    '</div>'
+                )
+            return (
+                '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
+                'background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.35);border-radius:10px;font-size:0.82rem;color:#d1fae5;">'
+                '<b>🟢 양대 지수 5/20 추세 정상</b>'
+                '<span>➔ 매매봇 <b>자동 스윙 신규 매수 정상 가동</b> (양대 지수 모두 데드크로스 시 자동 일시 중단)</span>'
+                f'<span style="margin-left:auto;color:#6ee7b7;font-size:0.75rem;">KOSPI {_ks_lbl} · KOSDAQ {_kq_lbl}</span>'
+                '</div>'
+            )
+        except Exception:
+            return ""
+
+    swing_dead_cross_badge_html = _build_index_dead_cross_badge()
     backtest_1y_card_html = """
         <details open style="margin: 10px 0 14px 0; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 11px 14px;">
             <summary style="cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #34d399; list-style: none; display: flex; justify-content: space-between; align-items: center;">
@@ -4202,6 +4249,7 @@ def generate_html():
                 <b>🌊 2~5일 스윙 전략 핵심 가이드 ({swing_scan_label} 스캔)</b>: 현재 시장 환경(<b>{swing_regime_label}</b>) 연동 → <b>{swing_regime_summary}</b> (최초 손절 -3%, 최대 5영업일 보유)
             </div>
         </div>
+        {swing_dead_cross_badge_html}
 
         <!-- 🔍 2~5일 스윙 4대 선별 기준 설명 박스 -->
         <div class="criteria-card">
