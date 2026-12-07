@@ -120,8 +120,11 @@ def classify_catalyst_impact(title: str, body: str = "", name: str = "", sector:
         )
     )
 
-    # 1순위: 🔴 F급 (악재·실적감소·계약해지·갈등·희석 — 최우선 차단)
-    if any(fk in title_str for fk in _F_TIER_NEGATIVE_KEYWORDS) or _F_TIER_NEG_REGEX.search(title_str):
+    # 1순위: 🔴 F급 (악재·실적감소·계약해지·갈등·희석 — 최우선 차단, 단 승소·무혐의·우려해소 명백한 오탐만 구제)
+    _F_HARD_LOCK = ('유상증자', '전환사채', '신주인수권부사채', '추가상장', '어닝쇼크', '적자전환', '영업적자', '횡령', '배임', '거래정지', '상장폐지', '관리종목', '계약해지', '계약 해지', '블록딜', '급락', '패소', '항소')
+    _F_EXEMPT_KW = ('승소', '무혐의', '불송치', '혐의없음', '우려 해소', '리스크 해소', '논란 진화', '오보')
+    _is_f_exempt = any(ek in title_str for ek in _F_EXEMPT_KW) and not any(hk in title_str for hk in _F_HARD_LOCK)
+    if (not _is_f_exempt) and (any(fk in title_str for fk in _F_TIER_NEGATIVE_KEYWORDS) or _F_TIER_NEG_REGEX.search(title_str)):
         return {
             'tier': 'F',
             'score_delta': -20.0,
