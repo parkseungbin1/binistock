@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07 23:54:08",
+  "updated_at": "2026-12-08 07:01:29",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -13,7 +13,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2026-12-10",
-      "d_day": 3,
+      "d_day": 2,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -21,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2026-12-10",
-      "d_day": 3,
+      "d_day": 2,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +30,7 @@
         "type": "KR_QUADRUPLE",
         "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
         "date": "2026-12-10",
-        "d_day": 3,
+        "d_day": 2,
         "is_quadruple": true,
         "country": "한국"
       },
@@ -38,7 +38,7 @@
         "type": "US_QUADRUPLE",
         "name": "미국 선물·옵션 동시만기일",
         "date": "2026-12-18",
-        "d_day": 11,
+        "d_day": 10,
         "is_quadruple": true,
         "country": "미국"
       },
@@ -46,7 +46,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 38,
+        "d_day": 37,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -54,7 +54,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 39,
+        "d_day": 38,
         "is_quadruple": false,
         "country": "미국"
       }
@@ -65,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 30,
+      "d_day": 29,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 38,
+      "d_day": 37,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -98,9 +98,9 @@
       "corp_name": "아가방컴퍼니",
       "ratio_pct": 24.51,
       "burn_date": "2026-12-14",
-      "d_day": 7,
+      "d_day": 6,
       "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-7)",
+      "tag": "🔥 시총 24.51% 소각 예정 (D-6)",
       "code": "013990",
       "ai_score": 93,
       "ai_verdict": "🟢 진입유효",
@@ -119,9 +119,9 @@
       "corp_name": "세경하이테크",
       "ratio_pct": 8.87,
       "burn_date": "2026-12-18",
-      "d_day": 11,
+      "d_day": 10,
       "boost_score": 10,
-      "tag": "🔥 시총 8.87% 소각 예정 (D-11)",
+      "tag": "🔥 시총 8.87% 소각 예정 (D-10)",
       "code": "148150",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
@@ -140,9 +140,9 @@
       "corp_name": "와이엠씨",
       "ratio_pct": 5.77,
       "burn_date": "2026-12-11",
-      "d_day": 4,
+      "d_day": 3,
       "boost_score": 7,
-      "tag": "🔥 시총 5.77% 소각 예정 (D-4)",
+      "tag": "🔥 시총 5.77% 소각 예정 (D-3)",
       "code": "155650",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
@@ -161,9 +161,9 @@
       "corp_name": "삼성중공업",
       "ratio_pct": 7.31,
       "burn_date": "2026-12-14",
-      "d_day": 7,
+      "d_day": 6,
       "boost_score": 10,
-      "tag": "🔥 시총 7.31% 소각 예정 (D-7)",
+      "tag": "🔥 시총 7.31% 소각 예정 (D-6)",
       "code": "010140",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
@@ -182,9 +182,9 @@
       "corp_name": "에스트래픽",
       "ratio_pct": 5.6,
       "burn_date": "2026-12-15",
-      "d_day": 8,
+      "d_day": 7,
       "boost_score": 7,
-      "tag": "🔥 시총 5.60% 소각 예정 (D-8)",
+      "tag": "🔥 시총 5.60% 소각 예정 (D-7)",
       "code": "234300",
       "ai_score": 65,
       "ai_verdict": "🟡 관망",
@@ -224,9 +224,9 @@
       "corp_name": "한독크린텍",
       "ratio_pct": 5.17,
       "burn_date": "2026-12-10",
-      "d_day": 3,
+      "d_day": 2,
       "boost_score": 7,
-      "tag": "🔥 시총 5.17% 소각 예정 (D-3)"
+      "tag": "🔥 시총 5.17% 소각 예정 (D-2)"
     }
   ],
   "burn_track_summary": {
@@ -239,27 +239,27 @@
   "stock_boost_map": {
     "아가방컴퍼니": {
       "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-7)",
+      "tag": "🔥 시총 24.51% 소각 예정 (D-6)",
       "reason": "자사주 시총 24.51% 영구소각 호재"
     },
     "세경하이테크": {
       "boost_score": 10,
-      "tag": "🔥 시총 8.87% 소각 예정 (D-11)",
+      "tag": "🔥 시총 8.87% 소각 예정 (D-10)",
       "reason": "자사주 시총 8.87% 영구소각 호재"
     },
     "와이엠씨": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.77% 소각 예정 (D-4)",
+      "tag": "🔥 시총 5.77% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.77% 영구소각 호재"
     },
     "삼성중공업": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.31% 소각 예정 (D-7)",
+      "tag": "🔥 시총 7.31% 소각 예정 (D-6)",
       "reason": "자사주 시총 7.31% 영구소각 호재"
     },
     "에스트래픽": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.60% 소각 예정 (D-8)",
+      "tag": "🔥 시총 5.60% 소각 예정 (D-7)",
       "reason": "자사주 시총 5.60% 영구소각 호재"
     },
     "한컴": {
@@ -269,7 +269,7 @@
     },
     "한독크린텍": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.17% 소각 예정 (D-3)",
+      "tag": "🔥 시총 5.17% 소각 예정 (D-2)",
       "reason": "자사주 시총 5.17% 영구소각 호재"
     }
   }
