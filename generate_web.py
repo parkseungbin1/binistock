@@ -4264,7 +4264,7 @@ def generate_html():
     <div id="rec-swing-history-container" class="rec-container" style="display: none;">
         <div class="rec-strategy-banner banner-purple">
             <div>
-                <b>📊 최근 30일(1개월) 2~5일 스윙 실전 성과 히스토리</b>: 20일선 눌림목 반등 추천 종목의 2~5영업일간 최고가 도달 수익률(3분할: 1차 +3% → 본절 스탑, 2차 +5%, 3차 +9%) 및 손절가 이탈 여부를 정밀 추적·누적 검증합니다.
+                <b>📊 최근 30일(1개월) 2~5일 스윙 실전 성과 히스토리</b>: 20일선 눌림목 반등 추천 종목의 2~5영업일간 최고가 도달 수익률(+3% 조기 본절 잠금 / 1차 +6% 40% 분할익절 / 2차 +9% 초밀착 트레일링) 및 손절가(-3%) 이탈 여부를 정밀 추적·누적 검증합니다.
             </div>
         </div>
         {swing_history_tab_html}
