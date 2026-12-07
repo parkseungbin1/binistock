@@ -4359,6 +4359,7 @@ def generate_html():
     <!-- 4-0) 📅 월간 일별 손익 캘린더 컨테이너 -->
     <div id="rec-pnl-cal-container" class="rec-container" style="display: none;">
         {daily_pnl_cal_html}
+        {backtest_1y_card_html}
     </div>
 
     <!-- 4) 최근 1개월 종가베팅 성과 히스토리 컨테이너 (1달 경과 시 자동 삭제) -->
@@ -4369,7 +4370,6 @@ def generate_html():
             </div>
         </div>
         {closing_pf_mdd_html}
-        {backtest_1y_card_html}
         {history_tab_html}
     </div>
 
@@ -4381,7 +4381,6 @@ def generate_html():
             </div>
         </div>
         {swing_pf_mdd_html}
-        {backtest_1y_card_html}
         {swing_history_tab_html}
     </div>
 
