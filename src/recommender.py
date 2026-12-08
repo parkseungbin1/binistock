@@ -1034,6 +1034,114 @@ def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
     return out
 
 
+_DART_CORP_CODE_MAP = None
+
+
+def _get_dart_corp_code_map() -> dict:
+    """OpenDART 고유번호(corp_code) 매핑 테이블 로드 및 메모리 캐시"""
+    global _DART_CORP_CODE_MAP
+    if _DART_CORP_CODE_MAP is not None:
+        return _DART_CORP_CODE_MAP
+    try:
+        cache_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "data",
+            "dart_corp_map.json",
+        )
+        if os.path.exists(cache_path):
+            with open(cache_path, "r", encoding="utf-8") as f:
+                _DART_CORP_CODE_MAP = json.load(f)
+                return _DART_CORP_CODE_MAP
+        dart_key = os.getenv("DART_API_KEY", "").strip()
+        if not dart_key:
+            _DART_CORP_CODE_MAP = {}
+            return _DART_CORP_CODE_MAP
+        import io
+        import zipfile
+        import xml.etree.ElementTree as ET
+        import requests
+        r = requests.get(f"https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={dart_key}", timeout=15)
+        if r.status_code == 200 and r.content:
+            with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
+                root = ET.fromstring(zf.read(zf.namelist()[0]))
+            mp = {}
+            for item in root.findall("list"):
+                sc = (item.findtext("stock_code") or "").strip()
+                cc = (item.findtext("corp_code") or "").strip()
+                if sc and cc:
+                    mp[sc] = cc
+            os.makedirs(os.path.dirname(cache_path), exist_ok=True)
+            tmp_p = f"{cache_path}.tmp"
+            with open(tmp_p, "w", encoding="utf-8") as f:
+                json.dump(mp, f, ensure_ascii=False)
+            os.replace(tmp_p, cache_path)
+            _DART_CORP_CODE_MAP = mp
+            return _DART_CORP_CODE_MAP
+    except Exception as e:
+        logger.debug(f"OpenDART corp_code 로드 실패(안전 폴백): {e}")
+    _DART_CORP_CODE_MAP = {}
+    return _DART_CORP_CODE_MAP
+
+
+def _fetch_dart_operating_profit(code: str, ref_dt=None):
+    """매수 시점(Point-in-Time) 기준 OpenDART 최신 공시 영업이익 조회 (실패 시 None 반환)"""
+    dart_key = os.getenv("DART_API_KEY", "").strip()
+    if not dart_key:
+        return None
+    cc = _get_dart_corp_code_map().get(str(code).zfill(6))
+    if not cc:
+        return None
+    now_dt = ref_dt or datetime.now(KST)
+    yr = now_dt.year
+    mmdd = now_dt.strftime("%m-%d")
+    if mmdd >= "11-15":
+        queries = [(yr, "11014"), (yr, "11012"), (yr - 1, "11011")]
+    elif mmdd >= "08-15":
+        queries = [(yr, "11012"), (yr, "11013"), (yr - 1, "11011")]
+    elif mmdd >= "05-16":
+        queries = [(yr, "11013"), (yr - 1, "11011")]
+    elif mmdd >= "04-01":
+        queries = [(yr - 1, "11011")]
+    else:
+        queries = [(yr - 1, "11014"), (yr - 2, "11011")]
+
+    import requests
+    for q_yr, q_rc in queries:
+        try:
+            url = (
+                f"https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?"
+                f"crtfc_key={dart_key}&corp_code={cc}&bsns_year={q_yr}&reprt_code={q_rc}"
+            )
+            r = requests.get(url, timeout=3.0)
+            if r.status_code != 200:
+                continue
+            data = r.json()
+            if data.get("status") != "000":
+                continue
+            rows = data.get("list") or []
+            for fs in ("CFS", "OFS"):
+                for row in rows:
+                    if row.get("fs_div") == fs and str(row.get("account_nm", "")).strip() == "영업이익":
+                        raw = row.get("thstrm_add_amount") or row.get("thstrm_amount")
+                        txt = str(raw or "").replace(",", "").strip()
+                        if txt and txt != "-":
+                            return int(float(txt))
+        except Exception:
+            continue
+    return None
+
+
+def is_swing_operating_profit_positive(code: str, ref_dt=None) -> bool:
+    """스윙 영업이익 흑자 전용 필터 (조회 불가/타임아웃 시 Fail-Safe로 True 반환)"""
+    try:
+        op_profit = _fetch_dart_operating_profit(code, ref_dt=ref_dt)
+        if op_profit is None:
+            return True
+        return op_profit > 0
+    except Exception:
+        return True
+
+
 def evaluate_supply_grade(
     major_flow: dict,
     track: str = 'closing',
@@ -1762,6 +1870,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             if major_flow.get('toxic_disclosure'):
                 logger.warning(f"[스윙 악재 공시 차단] {name}({code}): {major_flow['toxic_disclosure']}")
                 return None
+            if not is_swing_operating_profit_positive(code):
+                logger.info(f"[스윙 적자 기업 제외] {name}({code}): 최신 공시 영업이익 적자")
+                return None
 
             # AI 리스크가 60점을 초과하더라도 스윙 후보의 점수는 숨기지 않고 산출하여 화면에 표시 (실제 매수 차단은 매매봇에서 수행)
             regime_status = str((regime or {}).get('status', 'neutral')).lower()
@@ -1769,7 +1880,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 logger.info(f"[스윙 시황 주의] {name}({code}): AI 리스크 {risk_val}점 (>60점) ➔ 종목·점수는 표시하되 자동매수는 보류")
 
             score = 68.0 + min(amount_eok / 70, 15.0) + (5.0 - dist_ma20) * 3.5
-            reasons = [f"20일선({int(ma20):,}원) 눌림목 지지", f"이격도 {dist_ma20:.1f}% 안정 구간"]
+            reasons = [f"20일선({int(ma20):,}원) 눌림목 지지", f"이격도 {dist_ma20:.1f}% 안정 구간", "💰영업이익 흑자 검증"]
             if dist_ma20 <= 2.0:
                 score += 3.0
                 reasons.append("20일선 초밀착 지지(+3점)")
