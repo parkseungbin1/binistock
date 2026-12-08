@@ -8,10 +8,10 @@
     "first_seen_price": 3100,
     "initial_ai_score": 81,
     "latest_date": "2026-12-08",
-    "latest_price": 3270,
+    "latest_price": 3275,
     "latest_ai_score": 73,
-    "cum_ret_pct": 5.48,
-    "max_ret_pct": 5.48,
+    "cum_ret_pct": 5.65,
+    "max_ret_pct": 5.65,
     "status": "TRACKING"
   },
   "삼성중공업_2026-12-14": {
@@ -23,9 +23,9 @@
     "first_seen_price": 15860,
     "initial_ai_score": 91,
     "latest_date": "2026-12-08",
-    "latest_price": 15720,
+    "latest_price": 15770,
     "latest_ai_score": 91,
-    "cum_ret_pct": -0.88,
+    "cum_ret_pct": -0.57,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   },
@@ -38,10 +38,10 @@
     "first_seen_price": 2900,
     "initial_ai_score": 65,
     "latest_date": "2026-12-08",
-    "latest_price": 2980,
+    "latest_price": 3010,
     "latest_ai_score": 75,
-    "cum_ret_pct": 2.76,
-    "max_ret_pct": 2.93,
+    "cum_ret_pct": 3.79,
+    "max_ret_pct": 3.79,
     "status": "TRACKING"
   },
   "한컴_TBD": {
@@ -53,9 +53,9 @@
     "first_seen_price": 17820,
     "initial_ai_score": 70,
     "latest_date": "2026-12-08",
-    "latest_price": 18030,
+    "latest_price": 18370,
     "latest_ai_score": 66,
-    "cum_ret_pct": 1.18,
+    "cum_ret_pct": 3.09,
     "max_ret_pct": 6.85,
     "status": "TRACKING"
   },
@@ -83,9 +83,9 @@
     "first_seen_price": 3475,
     "initial_ai_score": 75,
     "latest_date": "2026-12-08",
-    "latest_price": 3495,
+    "latest_price": 3525,
     "latest_ai_score": 75,
-    "cum_ret_pct": 0.58,
+    "cum_ret_pct": 1.44,
     "max_ret_pct": 2.3,
     "status": "TRACKING"
   },
@@ -98,9 +98,9 @@
     "first_seen_price": 5130,
     "initial_ai_score": 81,
     "latest_date": "2026-12-08",
-    "latest_price": 5570,
-    "latest_ai_score": 85,
-    "cum_ret_pct": 8.58,
+    "latest_price": 5590,
+    "latest_ai_score": 89,
+    "cum_ret_pct": 8.97,
     "max_ret_pct": 11.7,
     "status": "TRACKING"
   }
