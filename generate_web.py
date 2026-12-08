@@ -4227,6 +4227,94 @@ def generate_html():
         .guide-accordion {{
             margin-top: 20px;
             margin-bottom: 18px;
+            border-radius: 14px;
+            overflow: hidden;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }}
+        .guide-accordion:hover {{
+            border-color: rgba(56, 189, 248, 0.45);
+        }}
+        .guide-accordion > summary.cat-header {{
+            list-style: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 14px 18px;
+            cursor: pointer;
+            user-select: none;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.55));
+            transition: background 0.16s ease;
+        }}
+        .guide-accordion > summary.cat-header::-webkit-details-marker {{
+            display: none;
+        }}
+        .guide-accordion > summary.cat-header:hover {{
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.92), rgba(37, 99, 235, 0.18));
+        }}
+        .guide-accordion[open] > summary.cat-header {{
+            border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+        }}
+        .guide-accordion .cat-header-left {{
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }}
+        .guide-accordion .cat-title {{
+            font-size: 1.0rem;
+            font-weight: 800;
+            color: #f8fafc;
+            letter-spacing: -0.01em;
+        }}
+        .guide-accordion .cat-sub {{
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }}
+        .guide-accordion .cat-header-right {{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }}
+        .guide-accordion .cat-toggle-pill {{
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #e2e8f0;
+            background: rgba(51, 65, 85, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            transition: all 0.16s ease;
+        }}
+        .guide-accordion > summary.cat-header:hover .cat-toggle-pill {{
+            background: rgba(37, 99, 235, 0.35);
+            border-color: rgba(96, 165, 250, 0.55);
+            color: #ffffff;
+        }}
+        .guide-accordion .cat-chevron {{
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }}
+        .guide-accordion[open] .cat-chevron {{
+            transform: rotate(180deg);
+        }}
+        .guide-accordion .cat-toggle-close {{ display: none; }}
+        .guide-accordion[open] .cat-toggle-open {{ display: none; }}
+        .guide-accordion[open] .cat-toggle-close {{ display: inline; }}
+        body.light-theme .guide-accordion > summary.cat-header {{
+            background: linear-gradient(135deg, #ffffff, #f1f5f9);
+        }}
+        body.light-theme .guide-accordion .cat-title {{ color: #0f172a; }}
+        body.light-theme .guide-accordion .cat-sub {{ color: #475569; }}
+        body.light-theme .guide-accordion .cat-toggle-pill {{
+            background: #e2e8f0;
+            color: #1e293b;
+            border-color: #cbd5e1;
         }}
         .guide-accordion-body {{
             padding: 14px 16px 16px 16px;
@@ -5100,7 +5188,7 @@ def generate_html():
             </div>
             <div class="cat-header-right">
                 <span style="font-size: 0.78rem; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 3px 10px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.3);">📅 {guide_date_badge}</span>
-                <span class="cat-chevron">▾</span>
+                <span class="cat-toggle-pill"><span class="cat-toggle-open">펼쳐보기</span><span class="cat-toggle-close">접기</span> <span class="cat-chevron">▾</span></span>
             </div>
         </summary>
         <div class="guide-accordion-body">
