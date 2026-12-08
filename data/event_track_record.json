@@ -8,10 +8,10 @@
     "first_seen_price": 3100,
     "initial_ai_score": 81,
     "latest_date": "2026-12-08",
-    "latest_price": 3295,
+    "latest_price": 3315,
     "latest_ai_score": 73,
-    "cum_ret_pct": 6.29,
-    "max_ret_pct": 6.77,
+    "cum_ret_pct": 6.94,
+    "max_ret_pct": 6.94,
     "status": "TRACKING"
   },
   "삼성중공업_2026-12-14": {
@@ -38,9 +38,9 @@
     "first_seen_price": 2900,
     "initial_ai_score": 65,
     "latest_date": "2026-12-08",
-    "latest_price": 3050,
-    "latest_ai_score": 67,
-    "cum_ret_pct": 5.17,
+    "latest_price": 3040,
+    "latest_ai_score": 75,
+    "cum_ret_pct": 4.83,
     "max_ret_pct": 5.17,
     "status": "TRACKING"
   },
@@ -98,9 +98,9 @@
     "first_seen_price": 5130,
     "initial_ai_score": 81,
     "latest_date": "2026-12-08",
-    "latest_price": 5590,
+    "latest_price": 5550,
     "latest_ai_score": 89,
-    "cum_ret_pct": 8.97,
+    "cum_ret_pct": 8.19,
     "max_ret_pct": 11.7,
     "status": "TRACKING"
   }

@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08 16:40:13",
+  "updated_at": "2026-12-08 16:53:11",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -116,6 +116,27 @@
       "is_golden_burn": false
     },
     {
+      "corp_name": "에스트래픽",
+      "ratio_pct": 5.6,
+      "burn_date": "2026-12-15",
+      "d_day": 7,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.60% 소각 예정 (D-7)",
+      "code": "234300",
+      "ai_score": 75,
+      "ai_verdict": "🟡 관망",
+      "price": 3040,
+      "day_chg_pct": 5.01,
+      "val_eok": 1.4,
+      "disp20_pct": 9.8,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": 4.83,
+      "max_ret_pct": 5.17,
+      "entry_signal": "🚀 박스권 돌파",
+      "signal_prio": 3,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "세경하이테크",
       "ratio_pct": 8.87,
       "burn_date": "2026-12-18",
@@ -125,34 +146,13 @@
       "code": "148150",
       "ai_score": 73,
       "ai_verdict": "🟡 관망",
-      "price": 3295,
-      "day_chg_pct": 5.44,
+      "price": 3315,
+      "day_chg_pct": 6.08,
       "val_eok": 3.1,
-      "disp20_pct": 11.2,
+      "disp20_pct": 11.8,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 6.29,
-      "max_ret_pct": 6.77,
-      "entry_signal": "🚀 박스권 돌파",
-      "signal_prio": 3,
-      "is_golden_burn": false
-    },
-    {
-      "corp_name": "에스트래픽",
-      "ratio_pct": 5.6,
-      "burn_date": "2026-12-15",
-      "d_day": 7,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.60% 소각 예정 (D-7)",
-      "code": "234300",
-      "ai_score": 67,
-      "ai_verdict": "🟡 관망",
-      "price": 3050,
-      "day_chg_pct": 5.35,
-      "val_eok": 1.4,
-      "disp20_pct": 10.1,
-      "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 5.17,
-      "max_ret_pct": 5.17,
+      "cum_ret_pct": 6.94,
+      "max_ret_pct": 6.94,
       "entry_signal": "🚀 박스권 돌파",
       "signal_prio": 3,
       "is_golden_burn": false
@@ -167,12 +167,12 @@
       "code": "013990",
       "ai_score": 89,
       "ai_verdict": "🟢 진입유효",
-      "price": 5590,
-      "day_chg_pct": -0.18,
-      "val_eok": 35.1,
-      "disp20_pct": 13.5,
+      "price": 5550,
+      "day_chg_pct": -0.89,
+      "val_eok": 35.0,
+      "disp20_pct": 12.7,
       "first_seen_date": "2026-12-07",
-      "cum_ret_pct": 8.97,
+      "cum_ret_pct": 8.19,
       "max_ret_pct": 11.7,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
@@ -211,7 +211,7 @@
       "ai_verdict": "🟡 관망",
       "price": 18890,
       "day_chg_pct": -0.79,
-      "val_eok": 151.4,
+      "val_eok": 152.4,
       "disp20_pct": 27.2,
       "first_seen_date": "2026-12-04",
       "cum_ret_pct": 6.0,
@@ -225,8 +225,8 @@
     "total": 7,
     "wins": 6,
     "win_rate": 85.7,
-    "avg_ret": 4.32,
-    "avg_mfe": 5.06
+    "avg_ret": 4.25,
+    "avg_mfe": 5.08
   },
   "stock_boost_map": {
     "와이엠씨": {
@@ -234,15 +234,15 @@
       "tag": "🔥 시총 5.77% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.77% 영구소각 호재"
     },
-    "세경하이테크": {
-      "boost_score": 10,
-      "tag": "🔥 시총 8.87% 소각 예정 (D-10)",
-      "reason": "자사주 시총 8.87% 영구소각 호재"
-    },
     "에스트래픽": {
       "boost_score": 7,
       "tag": "🔥 시총 5.60% 소각 예정 (D-7)",
       "reason": "자사주 시총 5.60% 영구소각 호재"
+    },
+    "세경하이테크": {
+      "boost_score": 10,
+      "tag": "🔥 시총 8.87% 소각 예정 (D-10)",
+      "reason": "자사주 시총 8.87% 영구소각 호재"
     },
     "아가방컴퍼니": {
       "boost_score": 10,

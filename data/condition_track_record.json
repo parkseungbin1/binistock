@@ -913,17 +913,17 @@
     {
       "date": "2026-12-08",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 43,
+      "risk_score": 44,
       "picks": [
         {
           "code": "004020",
           "name": "현대제철",
           "market": "KOSPI",
           "sector": "철강/금속",
-          "close_price": 31700,
-          "change_pct": 12.61,
-          "amount_eok": 499,
-          "marcap_str": "4조 2,369억",
+          "close_price": 31650,
+          "change_pct": 12.43,
+          "amount_eok": 500,
+          "marcap_str": "4조 2,302억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -934,7 +934,7 @@
           "sector": "IT/SW",
           "close_price": 12560,
           "change_pct": 29.75,
-          "amount_eok": 1178,
+          "amount_eok": 1180,
           "marcap_str": "1,381억",
           "score": 84,
           "is_double_confirmed": false
