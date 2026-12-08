@@ -3926,7 +3926,7 @@ def generate_html():
             .dpnl-row, .dpnl-total {{ font-size: 0.63rem; }}
             .dpnl-day {{ font-size: 0.8rem; }}
         }}
-        /* === BiniStock Fintech UI v2: 깔끔한 여백 · 숫자 정렬 · 단일 탭바 · 카드 상세 토글 === */
+        /* === BiniStock Fintech UI v2.1: 큼직한 핵심 4대 빅버튼 · 보조 6대 서브탭 · 선명한 카드 타이포 === */
         body {{
             background-color: #090d16;
             letter-spacing: -0.015em;
@@ -3935,96 +3935,247 @@ def generate_html():
             font-variant-numeric: tabular-nums;
         }}
         .top-sticky-nav {{
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            background: rgba(13, 18, 30, 0.86);
-            border: 1px solid rgba(148, 163, 184, 0.14);
-            border-radius: 14px;
-            padding: 8px 10px;
+            position: relative;
+            top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            padding: 0;
+            margin: 12px 0 18px 0;
+            overflow: visible;
+        }}
+        .nav-primary-grid {{
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+        }}
+        @media (max-width: 820px) {{
+            .nav-primary-grid {{
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+            }}
+        }}
+        .nav-big-btn {{
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            justify-content: space-between;
             gap: 6px;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-            margin-bottom: 14px;
-        }}
-        .top-nav-pill {{
-            border-radius: 10px;
-            padding: 7px 12px;
-            font-size: 0.82rem;
-            font-weight: 700;
-            border: 1px solid transparent;
+            padding: 15px 18px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #131c2e 0%, #0f172a 100%);
+            border: 1.5px solid rgba(148, 163, 184, 0.22);
+            color: #e2e8f0;
+            cursor: pointer;
+            text-align: left;
             transition: all 0.16s ease;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
         }}
-        .top-nav-pill:hover {{
-            background: rgba(148, 163, 184, 0.12);
-            border-color: rgba(148, 163, 184, 0.22);
+        .nav-big-btn:hover {{
+            transform: translateY(-2px);
+            border-color: rgba(148, 163, 184, 0.5);
+            background: linear-gradient(180deg, #18243b 0%, #111c32 100%);
         }}
-        .top-nav-pill.active {{
-            background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(139, 92, 246, 0.22));
-            border-color: rgba(96, 165, 250, 0.55);
+        .nav-big-top {{
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }}
+        .nav-big-title {{
+            font-size: 1.08rem;
+            font-weight: 900;
+            color: #f8fafc;
+            letter-spacing: -0.02em;
+        }}
+        .nav-big-sub {{
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #94a3b8;
+        }}
+        .nav-big-cnt {{
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.1);
+            color: #f1f5f9;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }}
+        .nav-big-btn.tone-amber {{ border-top: 3px solid #f59e0b; }}
+        .nav-big-btn.tone-purple {{ border-top: 3px solid #a855f7; }}
+        .nav-big-btn.tone-cyan {{ border-top: 3px solid #06b6d4; }}
+        .nav-big-btn.tone-emerald {{ border-top: 3px solid #10b981; }}
+        .nav-big-btn.active.tone-amber {{
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(15, 23, 42, 0.95));
+            border-color: #f59e0b;
+            box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 8px 22px rgba(245, 158, 11, 0.18);
+        }}
+        .nav-big-btn.active.tone-purple {{
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.24), rgba(15, 23, 42, 0.95));
+            border-color: #a855f7;
+            box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35), 0 8px 22px rgba(168, 85, 247, 0.18);
+        }}
+        .nav-big-btn.active.tone-cyan {{
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.24), rgba(15, 23, 42, 0.95));
+            border-color: #06b6d4;
+            box-shadow: 0 0 0 1px rgba(6, 182, 212, 0.35), 0 8px 22px rgba(6, 182, 212, 0.18);
+        }}
+        .nav-big-btn.active.tone-emerald {{
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.24), rgba(15, 23, 42, 0.95));
+            border-color: #10b981;
+            box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35), 0 8px 22px rgba(16, 185, 129, 0.18);
+        }}
+        .nav-big-btn.active .nav-big-sub {{ color: #e2e8f0; }}
+        .nav-big-btn.active .nav-big-cnt {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
+        .nav-secondary-row {{
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }}
+        .nav-sub-btn {{
+            flex: 1 1 auto;
+            min-width: 112px;
+            padding: 9px 14px;
+            border-radius: 9px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            background: rgba(30, 41, 59, 0.55);
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            cursor: pointer;
+            transition: all 0.15s ease;
+            text-align: center;
+        }}
+        .nav-sub-btn:hover {{
+            background: rgba(51, 65, 85, 0.75);
             color: #ffffff;
-            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.22);
+            border-color: rgba(148, 163, 184, 0.38);
+        }}
+        .nav-sub-btn.active {{
+            background: linear-gradient(135deg, #2563eb, #4f46e5);
+            border-color: #60a5fa;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
         }}
         .nav-cnt {{
             display: inline-block;
-            margin-left: 5px;
-            padding: 1px 6px;
-            font-size: 0.7rem;
+            margin-left: 6px;
+            padding: 1px 7px;
+            font-size: 0.74rem;
             font-weight: 800;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.14);
             color: #e2e8f0;
             font-variant-numeric: tabular-nums;
         }}
-        .top-nav-pill.active .nav-cnt {{
-            background: rgba(56, 189, 248, 0.3);
-            color: #f8fafc;
+        .nav-sub-btn.active .nav-cnt {{
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
         }}
         .risk-banner-card {{
             padding: 14px 18px;
             margin-bottom: 12px;
             border-radius: 14px;
-            border: 1px solid rgba(148, 163, 184, 0.14);
+            border: 1px solid rgba(148, 163, 184, 0.16);
         }}
         .macro-accordion {{
             margin-bottom: 14px;
             border-radius: 14px;
         }}
         .rec-card {{
-            background: linear-gradient(180deg, rgba(17, 24, 39, 0.96), rgba(13, 19, 32, 0.98));
-            border: 1px solid rgba(148, 163, 184, 0.14);
+            background: linear-gradient(180deg, rgba(17, 25, 42, 0.98), rgba(11, 17, 30, 0.99));
+            border: 1px solid rgba(148, 163, 184, 0.18);
             border-radius: 16px;
-            padding: 18px 20px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+            padding: 22px 24px;
+            box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
         }}
+        .rec-card.theme-closing {{ border-top: 4px solid #f59e0b; }}
+        .rec-card.theme-swing, .rec-card.theme-pullback {{ border-top: 4px solid #a855f7; }}
+        .rec-card.theme-breakout {{ border-top: 4px solid #ef4444; }}
+        .rec-card.theme-condition {{ border-top: 4px solid #06b6d4; }}
         .rec-card:hover {{
-            border-color: rgba(96, 165, 250, 0.35);
+            border-color: rgba(96, 165, 250, 0.45);
+        }}
+        .rec-stock-title a {{
+            font-size: 1.32rem !important;
+            font-weight: 900 !important;
+            letter-spacing: -0.02em;
+        }}
+        .rec-score-badge {{
+            font-size: 0.94rem !important;
+            font-weight: 900 !important;
+            padding: 6px 13px !important;
+            border-radius: 10px !important;
+        }}
+        .rec-price {{
+            font-size: 1.58rem !important;
+            font-weight: 900 !important;
+            color: #ffffff !important;
+        }}
+        .rec-change-box {{
+            font-size: 1.02rem !important;
+            font-weight: 800 !important;
+        }}
+        .rec-target-box {{
+            gap: 10px !important;
+            margin: 14px 0 !important;
+        }}
+        .target-col {{
+            padding: 12px 10px !important;
+            border-radius: 10px !important;
+            background: rgba(15, 23, 42, 0.78) !important;
+            border: 1px solid rgba(148, 163, 184, 0.14) !important;
+        }}
+        .target-col .t-label {{
+            font-size: 0.76rem !important;
+            font-weight: 700 !important;
+            margin-bottom: 4px !important;
+        }}
+        .target-col .t-val {{
+            font-size: 1.12rem !important;
+            font-weight: 900 !important;
         }}
         .rec-tags-row {{
             margin-top: 10px;
             margin-bottom: 10px;
-            gap: 6px;
+            gap: 7px;
+        }}
+        .rec-tag {{
+            font-size: 0.8rem !important;
+            padding: 4px 10px !important;
         }}
         .rec-cat-card {{
-            margin-top: 8px;
-            margin-bottom: 10px;
-            padding: 10px 12px;
+            margin-top: 10px;
+            margin-bottom: 12px;
+            padding: 12px 14px;
             border-radius: 10px;
-            background: rgba(15, 23, 42, 0.65);
-            border: 1px solid rgba(148, 163, 184, 0.12);
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.14);
         }}
         .rec-details-toggle {{
-            margin-top: 8px;
-            border: 1px solid rgba(148, 163, 184, 0.14);
+            margin-top: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
             border-radius: 10px;
-            background: rgba(15, 23, 42, 0.45);
+            background: rgba(15, 23, 42, 0.5);
             overflow: hidden;
         }}
         .rec-details-summary {{
             list-style: none;
             cursor: pointer;
-            padding: 9px 13px;
-            font-size: 0.79rem;
+            padding: 10px 14px;
+            font-size: 0.84rem;
             font-weight: 700;
-            color: #94a3b8;
+            color: #cbd5e1;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -4033,26 +4184,26 @@ def generate_html():
         }}
         .rec-details-summary::-webkit-details-marker {{ display: none; }}
         .rec-details-summary:hover {{
-            color: #e2e8f0;
-            background: rgba(148, 163, 184, 0.08);
+            color: #ffffff;
+            background: rgba(148, 163, 184, 0.1);
         }}
         .rec-details-toggle[open] .rec-details-chevron {{
             transform: rotate(180deg);
         }}
         .rec-details-chevron {{
             transition: transform 0.18s ease;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
         }}
         .rec-details-toggle .rec-desc-box {{
             margin: 0;
             border: none;
-            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
             border-radius: 0;
             background: transparent;
-            padding: 12px 13px;
+            padding: 14px;
         }}
         .rec-details-toggle .rec-bottom-action {{
-            padding: 0 13px 12px 13px;
+            padding: 0 14px 14px 14px;
             margin-top: 4px;
         }}
         .guide-accordion {{
@@ -4065,34 +4216,49 @@ def generate_html():
         body.light-theme {{
             background-color: #f1f5f9;
         }}
-        body.light-theme .rec-card {{
+        body.light-theme .nav-big-btn {{
             background: #ffffff;
-            border-color: #e2e8f0;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+            border-color: #cbd5e1;
+            color: #0f172a;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
         }}
-        body.light-theme .rec-details-toggle {{
+        body.light-theme .nav-big-title {{ color: #0f172a; }}
+        body.light-theme .nav-big-sub {{ color: #475569; }}
+        body.light-theme .nav-big-cnt {{ background: #e2e8f0; color: #1e293b; }}
+        body.light-theme .nav-secondary-row {{
+            background: #ffffff;
+            border-color: #cbd5e1;
+        }}
+        body.light-theme .nav-sub-btn {{
             background: #f8fafc;
-            border-color: #e2e8f0;
+            border-color: #cbd5e1;
+            color: #334155;
         }}
-        body.light-theme .rec-details-summary {{
-            color: #475569;
-        }}
-        body.light-theme .rec-cat-card {{
-            background: #f8fafc;
-            border-color: #e2e8f0;
-        }}
-        body.light-theme .top-nav-pill.active {{
+        body.light-theme .nav-sub-btn.active {{
             background: #2563eb;
             color: #ffffff;
             border-color: #2563eb;
         }}
-        body.light-theme .nav-cnt {{
-            background: rgba(15, 23, 42, 0.08);
+        body.light-theme .rec-card {{
+            background: #ffffff;
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.07);
+        }}
+        body.light-theme .rec-price {{ color: #0f172a !important; }}
+        body.light-theme .target-col {{
+            background: #f8fafc !important;
+            border-color: #e2e8f0 !important;
+        }}
+        body.light-theme .rec-details-toggle {{
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }}
+        body.light-theme .rec-details-summary {{
             color: #334155;
         }}
-        body.light-theme .top-nav-pill.active .nav-cnt {{
-            background: rgba(255, 255, 255, 0.25);
-            color: #ffffff;
+        body.light-theme .rec-cat-card {{
+            background: #f8fafc;
+            border-color: #e2e8f0;
         }}
     </style>
 </head>
@@ -4126,18 +4292,46 @@ def generate_html():
         </div>
     </header>
 
-    <!-- 🔝 상단 고정(Sticky) 통합 메인 탭바 (중복 rec-nav 제거, 실시간 카운트 뱃지 통합) -->
+    <!-- 🔝 메인 2계층 내비게이션: 핵심 4대 빅버튼 + 보조 6대 서브탭 -->
     <nav class="top-sticky-nav" aria-label="메인 빠른 탭">
-        <button class="top-nav-pill active" data-track="closing" onclick="switchRecTrack('closing', this, true)">🎯 종가베팅<span class="nav-cnt">{len(closing_picks)}</span></button>
-        <button class="top-nav-pill" data-track="swing" onclick="switchRecTrack('swing', this, true)">🌊 스윙추천<span class="nav-cnt">{len(swing_picks)}</span></button>
-        <button class="top-nav-pill" data-track="condition" onclick="switchRecTrack('condition', this, true)">📡 조건식<span class="nav-cnt">{cond_cnt}</span></button>
-        <button class="top-nav-pill pill-pnl" data-track="pnl_cal" onclick="switchRecTrack('pnl_cal', this, true)">📅 일별손익</button>
-        <button class="top-nav-pill" data-track="breakout" onclick="switchRecTrack('breakout', this, true)">🔥 돌파·눌림<span class="nav-cnt">{len(breakout_picks) + len(pullback_picks)}</span></button>
-        <button class="top-nav-pill" data-track="history" onclick="switchRecTrack('history', this, true)">📜 종가성과</button>
-        <button class="top-nav-pill" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>
-        <button class="top-nav-pill" data-track="flow" onclick="switchRecTrack('flow', this, true)">💸 수급플로우</button>
-        <button class="top-nav-pill" data-track="calendar" onclick="switchRecTrack('calendar', this, true)">🗓️ 일정</button>
-        <button class="top-nav-pill" data-track="playbook" onclick="switchRecTrack('playbook', this, true)">📘 매매공식</button>
+        <div class="nav-primary-grid">
+            <button class="top-nav-pill nav-big-btn tone-amber active" data-track="closing" onclick="switchRecTrack('closing', this, true)">
+                <div class="nav-big-top">
+                    <span class="nav-big-title">🎯 종가베팅</span>
+                    <span class="nav-big-cnt">{len(closing_picks)}종목</span>
+                </div>
+                <span class="nav-big-sub">15:20 오버나잇 · 익일 시초가 청산</span>
+            </button>
+            <button class="top-nav-pill nav-big-btn tone-purple" data-track="swing" onclick="switchRecTrack('swing', this, true)">
+                <div class="nav-big-top">
+                    <span class="nav-big-title">🌊 스윙추천</span>
+                    <span class="nav-big-cnt">{len(swing_picks)}종목</span>
+                </div>
+                <span class="nav-big-sub">2~5일 추세 · +3% 본절 · +6% 1차</span>
+            </button>
+            <button class="top-nav-pill nav-big-btn tone-cyan" data-track="condition" onclick="switchRecTrack('condition', this, true)">
+                <div class="nav-big-top">
+                    <span class="nav-big-title">📡 내 조건식</span>
+                    <span class="nav-big-cnt">{cond_cnt}종목</span>
+                </div>
+                <span class="nav-big-sub">60일 1000억 · 실시간 AI 채점</span>
+            </button>
+            <button class="top-nav-pill nav-big-btn tone-emerald pill-pnl" data-track="pnl_cal" onclick="switchRecTrack('pnl_cal', this, true)">
+                <div class="nav-big-top">
+                    <span class="nav-big-title">📅 일별손익</span>
+                    <span class="nav-big-cnt">캘린더</span>
+                </div>
+                <span class="nav-big-sub">실전 익절·손절 월간 누적 현황</span>
+            </button>
+        </div>
+        <div class="nav-secondary-row">
+            <button class="top-nav-pill nav-sub-btn" data-track="breakout" onclick="switchRecTrack('breakout', this, true)">🔥 돌파·눌림<span class="nav-cnt">{len(breakout_picks) + len(pullback_picks)}</span></button>
+            <button class="top-nav-pill nav-sub-btn" data-track="history" onclick="switchRecTrack('history', this, true)">📜 종가성과</button>
+            <button class="top-nav-pill nav-sub-btn" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>
+            <button class="top-nav-pill nav-sub-btn" data-track="flow" onclick="switchRecTrack('flow', this, true)">💸 수급플로우</button>
+            <button class="top-nav-pill nav-sub-btn" data-track="calendar" onclick="switchRecTrack('calendar', this, true)">🗓️ 주요일정</button>
+            <button class="top-nav-pill nav-sub-btn" data-track="playbook" onclick="switchRecTrack('playbook', this, true)">📘 매매공식</button>
+        </div>
     </nav>
 
     <!-- 실시간 클라우드 재분석 모달 -->
