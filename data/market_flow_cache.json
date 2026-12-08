@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08 15:20:20",
+  "updated_at": "2026-12-08 15:37:59",
   "sector_count": 8,
   "sectors": [
     {
@@ -1142,17 +1142,6 @@
           "leader": false
         },
         {
-          "code": "049070",
-          "name": "인탑스",
-          "stars": "",
-          "change_pct": 3.3,
-          "change_str": "+3.3%",
-          "volume_str": "40억",
-          "volume_eok": 40.0,
-          "note": "",
-          "leader": false
-        },
-        {
           "code": "160190",
           "name": "하이젠알앤엠",
           "stars": "",
@@ -1365,8 +1354,8 @@
           "code": "391710",
           "name": "코닉오토메이션",
           "stars": "",
-          "change_pct": -5.2,
-          "change_str": "-5.2%",
+          "change_pct": -4.4,
+          "change_str": "-4.4%",
           "volume_str": "2억",
           "volume_eok": 2.0,
           "note": "",
@@ -1562,8 +1551,8 @@
           "code": "023590",
           "name": "다우기술",
           "stars": "",
-          "change_pct": 5.9,
-          "change_str": "+5.9%",
+          "change_pct": 6.2,
+          "change_str": "+6.2%",
           "volume_str": "26억",
           "volume_eok": 26.0,
           "note": "",
@@ -1573,8 +1562,8 @@
           "code": "000070",
           "name": "삼양홀딩스",
           "stars": "",
-          "change_pct": 7.2,
-          "change_str": "+7.2%",
+          "change_pct": 7.0,
+          "change_str": "+7.0%",
           "volume_str": "25억",
           "volume_eok": 25.0,
           "note": "",
@@ -1617,8 +1606,8 @@
           "code": "006840",
           "name": "AK홀딩스",
           "stars": "",
-          "change_pct": 9.5,
-          "change_str": "+9.5%",
+          "change_pct": 9.7,
+          "change_str": "+9.7%",
           "volume_str": "9억",
           "volume_eok": 9.0,
           "note": "",

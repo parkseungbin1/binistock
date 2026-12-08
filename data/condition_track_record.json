@@ -775,7 +775,15 @@
           "amount_eok": 514,
           "marcap_str": "3,591억",
           "score": 94,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 9300,
+          "next_high_price": 9300,
+          "next_low_price": 8510,
+          "gap_pct": -3.02,
+          "high_pct": -3.02,
+          "low_pct": -11.26,
+          "is_success": false,
+          "plan_return_pct": -3.25
         },
         {
           "code": "136540",
@@ -787,7 +795,15 @@
           "amount_eok": 527,
           "marcap_str": "2,134억",
           "score": 79,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 16740,
+          "next_high_price": 21500,
+          "next_low_price": 16010,
+          "gap_pct": -3.68,
+          "high_pct": 23.71,
+          "low_pct": -7.88,
+          "is_success": true,
+          "plan_return_pct": -3.91
         },
         {
           "code": "053300",
@@ -799,7 +815,15 @@
           "amount_eok": 2858,
           "marcap_str": "4,328억",
           "score": 74,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 11020,
+          "next_high_price": 11920,
+          "next_low_price": 10310,
+          "gap_pct": 0.73,
+          "high_pct": 8.96,
+          "low_pct": -5.76,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "054920",
@@ -811,7 +835,15 @@
           "amount_eok": 2685,
           "marcap_str": "2,153억",
           "score": 70,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 6810,
+          "next_high_price": 7050,
+          "next_low_price": 6220,
+          "gap_pct": -10.75,
+          "high_pct": -7.6,
+          "low_pct": -18.48,
+          "is_success": false,
+          "plan_return_pct": -10.98
         },
         {
           "code": "158430",
@@ -823,7 +855,15 @@
           "amount_eok": 2415,
           "marcap_str": "2,245억",
           "score": 70,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 8720,
+          "next_high_price": 9590,
+          "next_low_price": 8180,
+          "gap_pct": -4.91,
+          "high_pct": 4.58,
+          "low_pct": -10.8,
+          "is_success": true,
+          "plan_return_pct": -5.14
         },
         {
           "code": "010170",
@@ -835,7 +875,15 @@
           "amount_eok": 939,
           "marcap_str": "2조 3,696억",
           "score": 61,
-          "is_double_confirmed": true
+          "is_double_confirmed": true,
+          "open_price": 14820,
+          "next_high_price": 15410,
+          "next_low_price": 14620,
+          "gap_pct": -2.76,
+          "high_pct": 1.12,
+          "low_pct": -4.07,
+          "is_success": false,
+          "plan_return_pct": -2.99
         },
         {
           "code": "027970",
@@ -847,10 +895,20 @@
           "amount_eok": 0,
           "marcap_str": "658억",
           "score": 44,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 1754,
+          "next_high_price": 1755,
+          "next_low_price": 1720,
+          "gap_pct": 1.39,
+          "high_pct": 1.45,
+          "low_pct": -0.58,
+          "is_success": false,
+          "plan_return_pct": 1.16
         }
       ],
-      "evaluated": false
+      "evaluated": true,
+      "success_count": 3,
+      "total_count": 7
     },
     {
       "date": "2026-12-08",
@@ -862,10 +920,10 @@
           "name": "현대제철",
           "market": "KOSPI",
           "sector": "주도주",
-          "close_price": 31550,
-          "change_pct": 12.08,
-          "amount_eok": 478,
-          "marcap_str": "4조 2,102억",
+          "close_price": 31600,
+          "change_pct": 12.26,
+          "amount_eok": 491,
+          "marcap_str": "4조 2,169억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -874,10 +932,10 @@
           "name": "이글루",
           "market": "KOSDAQ",
           "sector": "주도주",
-          "close_price": 12530,
-          "change_pct": 29.44,
-          "amount_eok": 1123,
-          "marcap_str": "1,378억",
+          "close_price": 12580,
+          "change_pct": 29.96,
+          "amount_eok": 1145,
+          "marcap_str": "1,383억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -886,10 +944,10 @@
           "name": "휴림로봇",
           "market": "KOSDAQ",
           "sector": "AI/로봇",
-          "close_price": 7690,
-          "change_pct": 5.34,
-          "amount_eok": 742,
-          "marcap_str": "9,224억",
+          "close_price": 7700,
+          "change_pct": 5.48,
+          "amount_eok": 751,
+          "marcap_str": "9,236억",
           "score": 79,
           "is_double_confirmed": false
         },
@@ -903,6 +961,18 @@
           "amount_eok": 579,
           "marcap_str": "5,343억",
           "score": 75,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "010170",
+          "name": "대한광통신",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 15400,
+          "change_pct": 1.05,
+          "amount_eok": 568,
+          "marcap_str": "2조 3,945억",
+          "score": 74,
           "is_double_confirmed": false
         }
       ],
