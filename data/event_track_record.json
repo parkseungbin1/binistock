@@ -23,10 +23,10 @@
     "first_seen_price": 15860,
     "initial_ai_score": 91,
     "latest_date": "2026-12-08",
-    "latest_price": 15840,
-    "latest_ai_score": 91,
-    "cum_ret_pct": -0.13,
-    "max_ret_pct": 0.0,
+    "latest_price": 15870,
+    "latest_ai_score": 100,
+    "cum_ret_pct": 0.06,
+    "max_ret_pct": 0.06,
     "status": "TRACKING"
   },
   "에스트래픽_2026-12-15": {
@@ -53,9 +53,9 @@
     "first_seen_price": 17820,
     "initial_ai_score": 70,
     "latest_date": "2026-12-08",
-    "latest_price": 18320,
+    "latest_price": 18280,
     "latest_ai_score": 66,
-    "cum_ret_pct": 2.81,
+    "cum_ret_pct": 2.58,
     "max_ret_pct": 6.85,
     "status": "TRACKING"
   },
