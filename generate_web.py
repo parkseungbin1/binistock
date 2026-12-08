@@ -546,9 +546,10 @@ def generate_html():
                 return 'rec-tag rec-tag-warn'
             return 'rec-tag'
 
-        sup_grade_attr = f' data-supply-grade="{pick.get("supply_grade", "")}"' if pick.get('supply_grade') else ''
+        _primary_sup_tag = str(pick.get('supply_tag') or '')
+        sup_grade_attr = f' data-supply-grade="{pick.get("supply_grade", "")}"' if (pick.get('supply_grade') and _primary_sup_tag) else ''
         tags_html = "".join([
-            f'<span class="{_tag_cls(t)}"{sup_grade_attr if ("수급" in str(t) or "메이저이탈" in str(t) or "차익주의" in str(t) or "외인단독" in str(t) or "단타외인" in str(t)) else ""}>{t}</span>'
+            f'<span class="{_tag_cls(t)}"{sup_grade_attr if (_primary_sup_tag and str(t) == _primary_sup_tag) else ""}>{t}</span>'
             for t in pick.get('tags', ['종가베팅', '주도주'])
         ])
         change_class = 'up' if change_val > 0 else ('down' if change_val < 0 else '')

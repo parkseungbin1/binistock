@@ -1060,7 +1060,7 @@ def evaluate_supply_grade(
             grade, score_delta = 'S+', 7.5
             reason = f"👑스윙 변곡 쌍끌이(기관선매집+외인합류 +{score_delta:.1f}점)"
             tag = "👑수급S+ 변곡쌍끌이"
-        elif o_streak >= 2 or is_o_accum:
+        elif o_streak >= 2 or (is_o_accum and 'organ_streak' not in mf):
             days = max(2, o_streak)
             grade, score_delta = 'S', 6.0
             reason = f"🏛️스윙 핵심 기관 {days}일 연속 매집(+{score_delta:.1f}점)"
@@ -1103,6 +1103,10 @@ def evaluate_supply_grade(
             grade = 'DANGER'
             reason = "🚨최근 3일 외인·기관 동반 순매도(-5점)"
             tag = "🚨메이저이탈"
+        elif f_latest < 0 and o_latest < 0:
+            grade = 'WARN'
+            reason = f"⚠️당일 외인·기관 동반 순매도(3일누적 유지 · +{score_delta:.1f}점)" if score_delta >= 0 else f"⚠️당일 외인·기관 동반 순매도({score_delta:.1f}점)"
+            tag = "⚠️당일메이저이탈"
         elif (f_latest > 0 and o_latest > 0) or is_dual:
             grade = 'S+'
             reason = f"👑외인·기관 쌍끌이 수급 유입(+{score_delta:.1f}점)"
@@ -1111,25 +1115,31 @@ def evaluate_supply_grade(
             grade = 'WARN'
             reason = f"⚠️외인 {f_streak}일+ 연속 후 급등(차익실현 경계 · +{score_delta:.1f}점)"
             tag = f"⚠️외인{f_streak}일+차익주의"
-        elif f_streak >= 2 or is_f_accum:
-            days = max(2, f_streak)
-            grade = 'A'
-            reason = f"🌍외국인 {days}일 연속 순매수(+{score_delta:.1f}점)"
-            tag = f"🌍수급A 외인{days}일연속"
         elif is_f_first:
             grade = 'S'
             reason = f"🔥외인 1일차 최초 유입(+{score_delta:.1f}점)"
             tag = "🔥수급S 외인첫유입"
+        elif f_streak >= 2 or is_f_accum:
+            grade = 'A'
+            if f_streak >= 2:
+                reason = f"🌍외국인 {f_streak}일 연속 순매수(+{score_delta:.1f}점)"
+                tag = f"🌍수급A 외인{f_streak}일연속"
+            else:
+                reason = f"🌍외국인 3일 누적 순매수(+{score_delta:.1f}점)"
+                tag = "🌍수급A 외인3일누적"
         elif o_streak >= 2 or is_o_accum:
-            days = max(2, o_streak)
             grade = 'B'
-            reason = f"🏛️기관 {days}일 연속 매집(보조 +{score_delta:.1f}점)"
-            tag = f"🏛️수급B 기관{days}일보조"
+            if o_streak >= 2:
+                reason = f"🏛️기관 {o_streak}일 연속 매집(보조 +{score_delta:.1f}점)"
+                tag = f"🏛️수급B 기관{o_streak}일보조"
+            else:
+                reason = f"🏛️기관 3일 누적 매집(보조 +{score_delta:.1f}점)"
+                tag = "🏛️수급B 기관3일누적"
         if is_small_mid and f_latest > 0 and o_latest < 0:
             extra_tags.append("⚠️중소형외인단독(기관이탈)")
 
-    # [정보 표시] 매집 강도(%)는 등급/점수 삭감 없이 배지 참고 정보로만 표기 (1년 백테스트 검증)
-    if grade in ('S+', 'S', 'A') and intensity_pct is not None:
+    # [정보 표시] 매집 강도(%)는 등급/점수 삭감 없이 배지 참고 정보로만 표기 (1년 백테스트 검증 · 장중 거래대금 불일치 >100% 생략)
+    if grade in ('S+', 'S', 'A') and intensity_pct is not None and intensity_pct <= 100.0:
         if intensity_pct < 3.0:
             tag = f"{tag}(소량{intensity_pct:.1f}%)"
         else:
@@ -2031,6 +2041,20 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                         logger.warning(f"[기준봉 눌림목 악재/과열 공시 차단] {name}({code}): {pb_flow['toxic_disclosure']}")
                         return None
                     pb_score = 88 + int(max(0, (65.0 - vol_ratio) * 0.15))
+                    pb_sup = evaluate_supply_grade(
+                        pb_flow,
+                        track='swing',
+                        price=close_p,
+                        amount_eok=amount_eok,
+                        marcap=marcap,
+                        disp20_pct=disp20_pb,
+                        change_pct=change_pct,
+                    )
+                    pb_tags = ['기준봉눌림목타점', f'거래량{int(vol_ratio)}%수축', '5일선지지']
+                    if pb_sup['tag']:
+                        pb_tags.insert(0, pb_sup['tag'])
+                    for _et in pb_sup['extra_tags']:
+                        pb_tags.append(_et)
                     support_line = int(round(max(base_bar['open'], min(ma5, base_mid))))
                     return {
                         'code': code,
@@ -2048,7 +2072,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                         'holding_period': f'{days_ago}일 전 기준봉(+{base_gain}%) 출현 → 현재 5일선·중심선 눌림목 매수 적기',
                         'score': min(pb_score, 98),
                         'reason': f"{days_ago}일 전 +{base_gain}% 기준봉 출현 · 거래량 {int(vol_ratio)}%로 건조(숨고르기) · 기준봉 중심선({int(base_mid):,}원)/5일선({int(ma5):,}원) 지지",
-                        'tags': ['기준봉눌림목타점', f'거래량{int(vol_ratio)}%수축', '5일선지지'],
+                        'tags': list(dict.fromkeys(pb_tags)),
+                        'supply_grade': pb_sup['grade'],
+                        'supply_tag': pb_sup['tag'],
+                        'supply_intensity_pct': pb_sup['intensity_pct'],
                         'sr_status': f"🎯 기준봉({days_ago}일전 +{base_gain}%) 중심선·5일선 눌림목 지지",
                         'support_price': support_line,
                         'next_resistance': f"{int(base_bar['high']):,}원 (기준봉 고점 탈환)",
