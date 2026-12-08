@@ -3939,17 +3939,22 @@ def generate_html():
             top: auto;
             display: flex;
             flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            box-sizing: border-box;
             gap: 10px;
             background: transparent;
             border: none;
             box-shadow: none;
             padding: 0;
-            margin: 12px 0 18px 0;
+            margin: 14px 0 18px 0;
             overflow: visible;
         }}
         .nav-primary-grid {{
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
+            width: 100%;
+            box-sizing: border-box;
             gap: 12px;
         }}
         @media (max-width: 820px) {{
@@ -3959,6 +3964,8 @@ def generate_html():
             }}
         }}
         .nav-big-btn {{
+            width: 100%;
+            box-sizing: border-box;
             display: flex;
             flex-direction: column;
             align-items: flex-start;
@@ -3966,6 +3973,7 @@ def generate_html():
             gap: 6px;
             padding: 15px 18px;
             border-radius: 14px;
+            overflow: hidden;
             background: linear-gradient(180deg, #131c2e 0%, #0f172a 100%);
             border: 1.5px solid rgba(148, 163, 184, 0.22);
             color: #e2e8f0;
@@ -4034,18 +4042,25 @@ def generate_html():
         .nav-big-btn.active .nav-big-sub {{ color: #e2e8f0; }}
         .nav-big-btn.active .nav-big-cnt {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
         .nav-secondary-row {{
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            width: 100%;
+            box-sizing: border-box;
             gap: 8px;
-            padding: 8px 10px;
+            padding: 8px;
             border-radius: 12px;
             background: rgba(15, 23, 42, 0.72);
             border: 1px solid rgba(148, 163, 184, 0.14);
         }}
+        @media (max-width: 820px) {{
+            .nav-secondary-row {{
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }}
+        }}
         .nav-sub-btn {{
-            flex: 1 1 auto;
-            min-width: 112px;
-            padding: 9px 14px;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px 10px;
             border-radius: 9px;
             font-size: 0.88rem;
             font-weight: 700;
@@ -4055,6 +4070,7 @@ def generate_html():
             cursor: pointer;
             transition: all 0.15s ease;
             text-align: center;
+            white-space: nowrap;
         }}
         .nav-sub-btn:hover {{
             background: rgba(51, 65, 85, 0.75);
