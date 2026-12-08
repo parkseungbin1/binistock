@@ -685,24 +685,30 @@ def generate_html():
                 </div>
             </div>
 
-            <div class="rec-desc-box">
-                <div class="rec-desc-title">💡 AI 포착 근거:</div>
-                <div class="rec-desc-text">{reason}</div>
-                {sr_box}
-                {micro_box}
-                {cat_box}
-                <div class="rec-period-tag">⏱️ 매매 타이밍: {holding_period}</div>
-            </div>
-
-            <div class="rec-bottom-action">
-                <a href="{chart_url}" target="_blank" rel="noopener noreferrer" class="rec-chart-link">
-                    📱 실시간 호가 및 일봉 차트 확인 ↗
-                </a>
-            </div>
-
             <div class="rec-tags-row">
                 {tags_html}
             </div>
+
+            {cat_box}
+
+            <details class="rec-details-toggle">
+                <summary class="rec-details-summary">
+                    <span>📊 상세 분석 펼치기 (AI 근거 · 지지/저항 · 수급/VWAP · 내 시드 주문량)</span>
+                    <span class="rec-details-chevron">▾</span>
+                </summary>
+                <div class="rec-desc-box">
+                    <div class="rec-desc-title">💡 AI 포착 근거:</div>
+                    <div class="rec-desc-text">{reason}</div>
+                    {sr_box}
+                    {micro_box}
+                    <div class="rec-period-tag">⏱️ 매매 타이밍: {holding_period}</div>
+                </div>
+                <div class="rec-bottom-action">
+                    <a href="{chart_url}" target="_blank" rel="noopener noreferrer" class="rec-chart-link">
+                        📱 실시간 호가 및 일봉 차트 확인 ↗
+                    </a>
+                </div>
+            </details>
         </div>
         """
 
@@ -3920,6 +3926,174 @@ def generate_html():
             .dpnl-row, .dpnl-total {{ font-size: 0.63rem; }}
             .dpnl-day {{ font-size: 0.8rem; }}
         }}
+        /* === BiniStock Fintech UI v2: 깔끔한 여백 · 숫자 정렬 · 단일 탭바 · 카드 상세 토글 === */
+        body {{
+            background-color: #090d16;
+            letter-spacing: -0.015em;
+        }}
+        .rec-price, .t-val, .rec-change-box, .rec-score-badge, .market-health-num, .metric-value {{
+            font-variant-numeric: tabular-nums;
+        }}
+        .top-sticky-nav {{
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            background: rgba(13, 18, 30, 0.86);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 14px;
+            padding: 8px 10px;
+            gap: 6px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            margin-bottom: 14px;
+        }}
+        .top-nav-pill {{
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            border: 1px solid transparent;
+            transition: all 0.16s ease;
+        }}
+        .top-nav-pill:hover {{
+            background: rgba(148, 163, 184, 0.12);
+            border-color: rgba(148, 163, 184, 0.22);
+        }}
+        .top-nav-pill.active {{
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(139, 92, 246, 0.22));
+            border-color: rgba(96, 165, 250, 0.55);
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(59, 130, 246, 0.22);
+        }}
+        .nav-cnt {{
+            display: inline-block;
+            margin-left: 5px;
+            padding: 1px 6px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            font-variant-numeric: tabular-nums;
+        }}
+        .top-nav-pill.active .nav-cnt {{
+            background: rgba(56, 189, 248, 0.3);
+            color: #f8fafc;
+        }}
+        .risk-banner-card {{
+            padding: 14px 18px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+        }}
+        .macro-accordion {{
+            margin-bottom: 14px;
+            border-radius: 14px;
+        }}
+        .rec-card {{
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.96), rgba(13, 19, 32, 0.98));
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+        }}
+        .rec-card:hover {{
+            border-color: rgba(96, 165, 250, 0.35);
+        }}
+        .rec-tags-row {{
+            margin-top: 10px;
+            margin-bottom: 10px;
+            gap: 6px;
+        }}
+        .rec-cat-card {{
+            margin-top: 8px;
+            margin-bottom: 10px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+        }}
+        .rec-details-toggle {{
+            margin-top: 8px;
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.45);
+            overflow: hidden;
+        }}
+        .rec-details-summary {{
+            list-style: none;
+            cursor: pointer;
+            padding: 9px 13px;
+            font-size: 0.79rem;
+            font-weight: 700;
+            color: #94a3b8;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: color 0.15s ease, background 0.15s ease;
+        }}
+        .rec-details-summary::-webkit-details-marker {{ display: none; }}
+        .rec-details-summary:hover {{
+            color: #e2e8f0;
+            background: rgba(148, 163, 184, 0.08);
+        }}
+        .rec-details-toggle[open] .rec-details-chevron {{
+            transform: rotate(180deg);
+        }}
+        .rec-details-chevron {{
+            transition: transform 0.18s ease;
+            font-size: 0.85rem;
+        }}
+        .rec-details-toggle .rec-desc-box {{
+            margin: 0;
+            border: none;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 0;
+            background: transparent;
+            padding: 12px 13px;
+        }}
+        .rec-details-toggle .rec-bottom-action {{
+            padding: 0 13px 12px 13px;
+            margin-top: 4px;
+        }}
+        .guide-accordion {{
+            margin-top: 20px;
+            margin-bottom: 18px;
+        }}
+        .guide-accordion-body {{
+            padding: 14px 16px 16px 16px;
+        }}
+        body.light-theme {{
+            background-color: #f1f5f9;
+        }}
+        body.light-theme .rec-card {{
+            background: #ffffff;
+            border-color: #e2e8f0;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+        }}
+        body.light-theme .rec-details-toggle {{
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }}
+        body.light-theme .rec-details-summary {{
+            color: #475569;
+        }}
+        body.light-theme .rec-cat-card {{
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }}
+        body.light-theme .top-nav-pill.active {{
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+        }}
+        body.light-theme .nav-cnt {{
+            background: rgba(15, 23, 42, 0.08);
+            color: #334155;
+        }}
+        body.light-theme .top-nav-pill.active .nav-cnt {{
+            background: rgba(255, 255, 255, 0.25);
+            color: #ffffff;
+        }}
     </style>
 </head>
 <body>
@@ -3952,13 +4126,13 @@ def generate_html():
         </div>
     </header>
 
-    <!-- 🔝 상단 고정(Sticky) 퀵 탭바 -->
+    <!-- 🔝 상단 고정(Sticky) 통합 메인 탭바 (중복 rec-nav 제거, 실시간 카운트 뱃지 통합) -->
     <nav class="top-sticky-nav" aria-label="메인 빠른 탭">
-        <button class="top-nav-pill active" data-track="closing" onclick="switchRecTrack('closing', this, true)">🎯 종가베팅</button>
-        <button class="top-nav-pill" data-track="swing" onclick="switchRecTrack('swing', this, true)">🌊 스윙추천</button>
-        <button class="top-nav-pill" data-track="condition" onclick="switchRecTrack('condition', this, true)">📡 조건식</button>
+        <button class="top-nav-pill active" data-track="closing" onclick="switchRecTrack('closing', this, true)">🎯 종가베팅<span class="nav-cnt">{len(closing_picks)}</span></button>
+        <button class="top-nav-pill" data-track="swing" onclick="switchRecTrack('swing', this, true)">🌊 스윙추천<span class="nav-cnt">{len(swing_picks)}</span></button>
+        <button class="top-nav-pill" data-track="condition" onclick="switchRecTrack('condition', this, true)">📡 조건식<span class="nav-cnt">{cond_cnt}</span></button>
         <button class="top-nav-pill pill-pnl" data-track="pnl_cal" onclick="switchRecTrack('pnl_cal', this, true)">📅 일별손익</button>
-        <button class="top-nav-pill" data-track="breakout" onclick="switchRecTrack('breakout', this, true)">🔥 돌파주</button>
+        <button class="top-nav-pill" data-track="breakout" onclick="switchRecTrack('breakout', this, true)">🔥 돌파·눌림<span class="nav-cnt">{len(breakout_picks) + len(pullback_picks)}</span></button>
         <button class="top-nav-pill" data-track="history" onclick="switchRecTrack('history', this, true)">📜 종가성과</button>
         <button class="top-nav-pill" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>
         <button class="top-nav-pill" data-track="flow" onclick="switchRecTrack('flow', this, true)">💸 수급플로우</button>
@@ -4238,51 +4412,7 @@ def generate_html():
     </details>
 
     <div id="rec-main-anchor"></div>
-    <!-- 추천 트랙 선택 탭 -->
-    <div class="rec-nav">
-        <button class="rec-tab tab-emerald" data-track="pnl_cal" onclick="switchRecTrack('pnl_cal', this)">
-            <span class="rec-tab-title">📅 월간 일별 손익 캘린더</span>
-            <span class="rec-tag-pill pill-emerald">실전 익절·손절 한눈에</span>
-        </button>
-        <button class="rec-tab tab-amber active" onclick="switchRecTrack('closing', this)">
-            <span class="rec-tab-title">{closing_tab_title}</span>
-            <span class="rec-tag-pill">{closing_tab_pill}</span>
-        </button>
-        <button class="rec-tab tab-purple" onclick="switchRecTrack('swing', this)">
-            <span class="rec-tab-title">🌊 2~5일 스윙 추천</span>
-            <span class="rec-tag-pill pill-purple">+3.0% 본절 · +6% 1차 · -3% 손절</span>
-        </button>
-        <button class="rec-tab tab-red" onclick="switchRecTrack('breakout', this)">
-            <span class="rec-tab-title">🔥 당일 +15% 돌파 대장주</span>
-            <span class="rec-tag-pill pill-red">기준봉·눌림목 포착</span>
-        </button>
-        <button class="rec-tab tab-cyan" onclick="switchRecTrack('condition', this)">
-            <span class="rec-tab-title">🎯 내 조건식 (60일 1000억)</span>
-            <span class="rec-tag-pill pill-cyan">{cond_tab_pill}</span>
-        </button>
-        <button class="rec-tab tab-blue" onclick="switchRecTrack('history', this)">
-            <span class="rec-tab-title">📜 1개월 종가베팅 성과</span>
-            <span class="rec-tag-pill pill-blue">1달치 승률 자동기록</span>
-        </button>
-        <button class="rec-tab tab-indigo" onclick="switchRecTrack('swing_history', this)">
-            <span class="rec-tab-title">📊 1개월 스윙 성과</span>
-            <span class="rec-tag-pill pill-purple">2~5일 추세추적 기록</span>
-        </button>
-        <button class="rec-tab tab-emerald" onclick="switchRecTrack('playbook', this)">
-            <span class="rec-tab-title">📘 실전 200% 활용법</span>
-            <span class="rec-tag-pill pill-emerald">★ 10대 천재 매매공식</span>
-        </button>
-        <button class="rec-tab tab-rose" onclick="switchRecTrack('flow', this)">
-            <span class="rec-tab-title">💸 실시간 머니플로우</span>
-            <span class="rec-tag-pill" style="background:rgba(244,63,94,0.22); color:#fb7185; border-color:rgba(244,63,94,0.45);">🔥 오늘 돈 몰리는 곳</span>
-        </button>
-        <button class="rec-tab tab-teal" onclick="switchRecTrack('calendar', this)">
-            <span class="rec-tab-title">📅 주요일정 & 모멘텀</span>
-            <span class="rec-tag-pill pill-teal">{cal_tab_pill}</span>
-        </button>
-    </div>
-
-    <!-- 시가총액 필터 바 -->
+    <!-- 시가총액 필터 바 (중복 대형 rec-nav 제거 → 상단 단일 탭바와 즉시 연결) -->
     <div class="marcap-filter-bar">
         <span class="mfilter-label">🏷️ 시가총액 필터:</span>
         <button class="mfilter-btn active" onclick="filterByMarcap('all', this)">전체보기</button>
@@ -4743,22 +4873,31 @@ def generate_html():
         {calendar_dashboard_html}
     </div>
 
-    <!-- 3. 실전 4대 종가베팅/매도 가이드 -->
-    <div class="section-title" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-        <span>⏱️ 실전 4대 트레이딩 라이프사이클 가이드</span>
-        <span style="font-size: 0.82rem; font-weight: 600; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 4px 12px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.3);">📅 {guide_date_badge}</span>
-    </div>
-    <div style="font-size: 0.82rem; color: #9ca3af; margin-top: -8px; margin-bottom: 14px;">
-        💡 <b>{guide_date_label}</b> 기준 장전 매도(07:40/08:40)부터 장마감 종가베팅(15:10/19:40)까지 4대 시간대별 실시간 대응 전략입니다.
-    </div>
-    <div class="tabs">
-        <button class="tab-btn{t0_act}" onclick="showGuide('g0740', this)">🌅 07:40 NXT 매도</button>
-        <button class="tab-btn{t1_act}" onclick="showGuide('g0840', this)">🌅 08:40 정규장 매도</button>
-        <button class="tab-btn{t2_act}" onclick="showGuide('g1510', this)">🎯 15:10 정규장 종가베팅</button>
-        <button class="tab-btn{t3_act}" onclick="showGuide('g1940', this)">🎯 19:40 NXT 최종 종가베팅</button>
-    </div>
-
-    <div id="guide-box" class="guide-content"></div>
+    <!-- 3. 실전 4대 종가베팅/매도 가이드 (기본 접힘 아코디언 · 날짜 배지 파싱 앵커 보존) -->
+    <details class="category-group guide-accordion">
+        <summary class="cat-header">
+            <div class="cat-header-left">
+                <span class="cat-title">⏱️ 실전 4대 트레이딩 라이프사이클 가이드</span>
+                <span class="cat-sub">07:40 NXT · 08:40 정규장 · 15:10 종가 · 19:40 야간 대응 전략</span>
+            </div>
+            <div class="cat-header-right">
+                <span style="font-size: 0.78rem; font-weight: 700; color: #38bdf8; background: rgba(56, 189, 248, 0.12); padding: 3px 10px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.3);">📅 {guide_date_badge}</span>
+                <span class="cat-chevron">▾</span>
+            </div>
+        </summary>
+        <div class="guide-accordion-body">
+            <div style="font-size: 0.82rem; color: #9ca3af; margin-bottom: 12px;">
+                💡 <b>{guide_date_label}</b> 기준 장전 매도(07:40/08:40)부터 장마감 종가베팅(15:10/19:40)까지 4대 시간대별 실시간 대응 전략입니다.
+            </div>
+            <div class="tabs">
+                <button class="tab-btn{t0_act}" onclick="showGuide('g0740', this)">🌅 07:40 NXT 매도</button>
+                <button class="tab-btn{t1_act}" onclick="showGuide('g0840', this)">🌅 08:40 정규장 매도</button>
+                <button class="tab-btn{t2_act}" onclick="showGuide('g1510', this)">🎯 15:10 정규장 종가베팅</button>
+                <button class="tab-btn{t3_act}" onclick="showGuide('g1940', this)">🎯 19:40 NXT 최종 종가베팅</button>
+            </div>
+            <div id="guide-box" class="guide-content"></div>
+        </div>
+    </details>
 
     <!-- 3. 핵심 공시 레이더 (실적 · 자사주/소각 · IR 카테고리 분리) -->
     <div class="section-title">
