@@ -3498,6 +3498,12 @@ def generate_html():
             margin-bottom: 16px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.06);
         }}
+        summary.category-header {{ cursor: pointer; list-style: none; }}
+        summary.category-header::-webkit-details-marker {{ display: none; }}
+        details.category-group:not([open]) > summary.category-header {{ padding-bottom: 0; margin-bottom: 0; border-bottom: none; }}
+        details.category-group > summary .cat-toggle {{ font-size: 0.76rem; color: #94a3b8; font-weight: 600; margin-left: 6px; }}
+        details.category-group[open] > summary .cat-toggle::before {{ content: '▲ 접기'; }}
+        details.category-group:not([open]) > summary .cat-toggle::before {{ content: '▼ 펼치기'; }}
         .cat-title {{
             font-size: 1.1rem;
             font-weight: 700;
@@ -4776,38 +4782,38 @@ def generate_html():
         </button>
     </div>
 
-    <!-- 1) 실적 발표 섹션 -->
-    <div id="section-earnings" class="category-group">
-        <div class="category-header header-green">
+    <!-- 1) 실적 발표 섹션 (기본 접힘) -->
+    <details id="section-earnings" class="category-group">
+        <summary class="category-header header-green">
             <div class="cat-title">📈 <span>잠정실적 & 어닝 서프라이즈 레이더</span></div>
-            <div class="cat-badge">컨센서스 대비 ±10% 판정 · {earnings_count}건</div>
-        </div>
+            <div style="display:flex; align-items:center;"><div class="cat-badge">컨센서스 대비 ±10% 판정 · {earnings_count}건</div><span class="cat-toggle"></span></div>
+        </summary>
         <div class="disclosure-grid">
             {earnings_html or "<div class='empty-card'>최근 24시간 내 등록된 잠정실적 공시가 없습니다.</div>"}
         </div>
-    </div>
+    </details>
 
-    <!-- 2) 자사주 취득 & 소각 섹션 -->
-    <div id="section-buyback" class="category-group">
-        <div class="category-header header-gold">
+    <!-- 2) 자사주 취득 & 소각 섹션 (기본 접힘) -->
+    <details id="section-buyback" class="category-group">
+        <summary class="category-header header-gold">
             <div class="cat-title">🔥 <span>대규모 자사주 취득 & 주식 소각 레이더</span></div>
-            <div class="cat-badge">주주환원 · 100억+ 또는 소각 · {buyback_count}건</div>
-        </div>
+            <div style="display:flex; align-items:center;"><div class="cat-badge">주주환원 · 100억+ 또는 소각 · {buyback_count}건</div><span class="cat-toggle"></span></div>
+        </summary>
         <div class="disclosure-grid">
             {buyback_html or "<div class='empty-card'>최근 24시간 내 등록된 대규모 자사주 취득(100억+) 또는 주식 소각 공시가 없습니다.</div>"}
         </div>
-    </div>
+    </details>
 
-    <!-- 3) IR 일정 섹션 -->
-    <div id="section-ir" class="category-group">
-        <div class="category-header header-purple">
+    <!-- 3) IR 일정 섹션 (기본 접힘) -->
+    <details id="section-ir" class="category-group">
+        <summary class="category-header header-purple">
             <div class="cat-title">🎤 <span>실적발표 및 기업설명회(IR) 일정 레이더</span></div>
-            <div class="cat-badge">개최 일시 · 대상 · 방식 · {ir_count}건</div>
-        </div>
+            <div style="display:flex; align-items:center;"><div class="cat-badge">개최 일시 · 대상 · 방식 · {ir_count}건</div><span class="cat-toggle"></span></div>
+        </summary>
         <div class="disclosure-grid">
             {ir_html or "<div class='empty-card'>최근 24시간 내 등록된 IR 일정 공시가 없습니다.</div>"}
         </div>
-    </div>
+    </details>
 
     <footer>
         비니stock 자동화 시스템 • 100% 무료 GitHub Pages 호스팅 • 매일 자동 업데이트
@@ -4842,16 +4848,19 @@ def generate_html():
                 secIr.style.display = 'block';
             }} else if (type === 'earnings') {{
                 secEarnings.style.display = 'block';
+                secEarnings.open = true;
                 secBuyback.style.display = 'none';
                 secIr.style.display = 'none';
             }} else if (type === 'buyback') {{
                 secEarnings.style.display = 'none';
                 secBuyback.style.display = 'block';
+                secBuyback.open = true;
                 secIr.style.display = 'none';
             }} else if (type === 'ir') {{
                 secEarnings.style.display = 'none';
                 secBuyback.style.display = 'none';
                 secIr.style.display = 'block';
+                secIr.open = true;
             }}
         }}
 
