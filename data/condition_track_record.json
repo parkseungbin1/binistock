@@ -855,17 +855,17 @@
     {
       "date": "2026-12-08",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 45,
+      "risk_score": 44,
       "picks": [
         {
           "code": "004020",
           "name": "현대제철",
           "market": "KOSPI",
           "sector": "주도주",
-          "close_price": 31500,
-          "change_pct": 11.9,
-          "amount_eok": 469,
-          "marcap_str": "4조 2,035억",
+          "close_price": 31550,
+          "change_pct": 12.08,
+          "amount_eok": 471,
+          "marcap_str": "4조 1,969억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -898,10 +898,10 @@
           "name": "한국정보인증",
           "market": "KOSDAQ",
           "sector": "주도주",
-          "close_price": 11080,
-          "change_pct": 1.28,
-          "amount_eok": 3482,
-          "marcap_str": "4,384억",
+          "close_price": 11070,
+          "change_pct": 1.19,
+          "amount_eok": 3493,
+          "marcap_str": "4,380억",
           "score": 54,
           "is_double_confirmed": false
         }
