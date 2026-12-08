@@ -913,17 +913,17 @@
     {
       "date": "2026-12-08",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 44,
+      "risk_score": 46,
       "picks": [
         {
           "code": "004020",
           "name": "현대제철",
           "market": "KOSPI",
           "sector": "철강/금속",
-          "close_price": 31700,
-          "change_pct": 12.61,
-          "amount_eok": 500,
-          "marcap_str": "4조 2,302억",
+          "close_price": 32050,
+          "change_pct": 13.85,
+          "amount_eok": 518,
+          "marcap_str": "4조 2,836억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -932,10 +932,10 @@
           "name": "이글루",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 12570,
-          "change_pct": 29.86,
-          "amount_eok": 1181,
-          "marcap_str": "1,382억",
+          "close_price": 12580,
+          "change_pct": 29.96,
+          "amount_eok": 1228,
+          "marcap_str": "1,383억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -948,20 +948,8 @@
           "change_pct": 5.48,
           "amount_eok": 751,
           "marcap_str": "9,236억",
-          "score": 77,
-          "is_double_confirmed": false
-        },
-        {
-          "code": "042000",
-          "name": "카페24",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "close_price": 22100,
-          "change_pct": 29.77,
-          "amount_eok": 579,
-          "marcap_str": "5,343억",
-          "score": 75,
-          "is_double_confirmed": false
+          "score": 79,
+          "is_double_confirmed": true
         },
         {
           "code": "010170",
@@ -973,6 +961,30 @@
           "amount_eok": 571,
           "marcap_str": "2조 3,945억",
           "score": 74,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "042000",
+          "name": "카페24",
+          "market": "KOSDAQ",
+          "sector": "자료처리, 호스",
+          "close_price": 22100,
+          "change_pct": 29.77,
+          "amount_eok": 579,
+          "marcap_str": "5,343억",
+          "score": 71,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "000320",
+          "name": "노루홀딩스",
+          "market": "KOSPI",
+          "sector": "기타 금융업",
+          "close_price": 15540,
+          "change_pct": 8.6,
+          "amount_eok": 6,
+          "marcap_str": "2,065억",
+          "score": 50,
           "is_double_confirmed": false
         }
       ],
