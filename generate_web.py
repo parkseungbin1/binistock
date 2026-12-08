@@ -4420,17 +4420,131 @@ def generate_html():
                 border-radius: 999px !important;
             }}
             /* 종목 카드 & 목표가 2x2 컴팩트 배치 */
+            header {{
+                padding: 8px 0 6px !important;
+                gap: 6px !important;
+                margin-bottom: 6px !important;
+            }}
+            header h1 {{
+                font-size: 1.12rem !important;
+                line-height: 1.25 !important;
+            }}
+            .quick-etf-bar {{
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                gap: 4px !important;
+                padding-bottom: 2px !important;
+            }}
+            .quick-etf-bar::-webkit-scrollbar {{
+                display: none;
+            }}
+            .quick-etf-bar .quick-label, .quick-etf-bar .quick-tag {{
+                flex: 0 0 auto !important;
+                white-space: nowrap !important;
+                font-size: 0.7rem !important;
+                padding: 3px 7px !important;
+            }}
+            .header-right-controls {{
+                flex-wrap: nowrap !important;
+                gap: 5px !important;
+                width: 100% !important;
+                justify-content: flex-start !important;
+                overflow-x: auto !important;
+            }}
+            .header-right-controls .toolbar-btn {{
+                padding: 5px 9px !important;
+                font-size: 0.73rem !important;
+                white-space: nowrap !important;
+            }}
+            .header-right-controls .time-badge {{
+                margin-left: auto !important;
+                padding: 4px 8px !important;
+                font-size: 0.69rem !important;
+                white-space: nowrap !important;
+            }}
+            /* AI 시장 안전점수 배너 1줄 슬림화 (220px -> 54px) */
+            .risk-banner-card {{
+                padding: 10px 12px !important;
+                margin-bottom: 8px !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 8px !important;
+            }}
+            .risk-desc-text, .risk-quick-refresh-btn {{
+                display: none !important;
+            }}
+            .risk-icon-pill {{
+                font-size: 0.78rem !important;
+            }}
+            .risk-status-badge {{
+                font-size: 0.7rem !important;
+                padding: 2px 7px !important;
+            }}
+            .risk-right {{
+                min-width: auto !important;
+                flex-shrink: 0 !important;
+            }}
+            .macro-accordion {{
+                margin-bottom: 8px !important;
+            }}
+            .macro-accordion > summary {{
+                padding: 8px 12px !important;
+                font-size: 0.78rem !important;
+            }}
+            /* 추천 종목 카드 컴팩트 & 줄바꿈 최소화 */
             .rec-card {{
-                padding: 13px 12px !important;
+                padding: 12px 11px !important;
                 border-radius: 14px !important;
+                gap: 8px !important;
+            }}
+            .rec-stock-title {{
+                font-size: 1.02rem !important;
+            }}
+            .rec-price {{
+                font-size: 1.02rem !important;
+            }}
+            .rec-score-badge {{
+                font-size: 0.74rem !important;
+                padding: 3px 8px !important;
+            }}
+            .rec-marcap-badge, .rec-sector-badge {{
+                font-size: 0.68rem !important;
+                padding: 2px 6px !important;
             }}
             .rec-target-box, .rec-target-box.four-col {{
                 grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                 gap: 6px !important;
             }}
+            .target-col {{
+                padding: 6px 8px !important;
+            }}
+            .t-label {{
+                font-size: 0.68rem !important;
+            }}
+            .t-val {{
+                font-size: 0.88rem !important;
+            }}
+            .rec-sr-box, .rec-cat-card, .rec-desc-box {{
+                padding: 8px 10px !important;
+                font-size: 0.76rem !important;
+                line-height: 1.45 !important;
+            }}
+            .cat-body-snippet {{
+                display: -webkit-box !important;
+                -webkit-line-clamp: 2;
+                -webkit-box-orient: vertical;
+                overflow: hidden;
+            }}
+            .sr-pill {{
+                font-size: 0.7rem !important;
+                padding: 2px 6px !important;
+            }}
             .rec-strategy-banner {{
-                padding: 10px 12px !important;
-                font-size: 0.78rem !important;
+                padding: 8px 11px !important;
+                font-size: 0.76rem !important;
+                margin-bottom: 8px !important;
             }}
             /* 스마트폰 하단 고정 4대 핵심 탭 바 */
             .mobile-bottom-nav {{
