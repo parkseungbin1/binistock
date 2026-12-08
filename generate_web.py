@@ -2487,7 +2487,7 @@ def generate_html():
         }}
         .tmf-grid {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
             gap: 16px;
         }}
         @media (max-width: 768px) {{
@@ -3161,7 +3161,7 @@ def generate_html():
         }}
         .rec-grid {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
             gap: 16px;
             margin-bottom: 28px;
         }}
@@ -3537,7 +3537,7 @@ def generate_html():
         /* 공시 카드 스타일 */
         .disclosure-grid {{
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
             gap: 14px;
         }}
         .disclosure-card {{
@@ -5020,7 +5020,7 @@ def generate_html():
             <button class="mfilter-btn pb-filter-btn" onclick="filterPlaybook('risk', this)">💰 자금관리·청산 공식 (2)</button>
         </div>
 
-        <div class="rec-grid" style="grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));">
+        <div class="rec-grid" style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));">
             <!-- 01 -->
             <div class="rec-card pb-card" data-pb-cat="risk" style="border-top: 3px solid #3b82f6;">
                 <div class="rec-card-top">

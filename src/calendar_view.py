@@ -168,11 +168,13 @@ def _render_monthly_schedule_grid(event_intel: dict) -> str:
                 )
         disp = "block" if idx == 0 else "none"
         panels.append(
-            f'<div class="evcal-panel" data-ym="{ym}" style="display:{disp};">'
+            f'<div class="evcal-panel" data-ym="{ym}" style="display:{disp}; overflow-x:auto; -webkit-overflow-scrolling:touch;">'
+            f'<div style="min-width:560px;">'
             f'<div style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px; margin-bottom:6px; text-align:center; font-size:0.74rem; font-weight:800; color:#94a3b8;">'
             f'<div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div style="color:#60a5fa;">토</div><div style="color:#f87171;">일</div>'
             f'</div>'
             f'<div style="display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:6px;">{"".join(cells)}</div>'
+            f'</div>'
             f'</div>'
         )
 
@@ -546,7 +548,7 @@ def render_calendar_dashboard_html(event_intel: dict) -> str:
             </div>
             <span style="font-size:0.75rem; color:#9ca3af;">연간 공식 마스터 캘린더</span>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:12px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap:12px;">
             {''.join(expo_cards_html) if expo_cards_html else '<div class="empty-card">향후 45일 이내 예정된 대형 글로벌 전시회/학회가 없습니다.</div>'}
         </div>
     </div>
