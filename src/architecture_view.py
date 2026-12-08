@@ -1,0 +1,1077 @@
+"""
+BiniStock 개발자 전용 아키텍처 구성도 뷰 & PBKDF2-HMAC-SHA256 암호화 래퍼
+- 외부 CDN 의존성 0% (GitHub Pages 정적 배포 및 오프라인 완벽 호환)
+- PNL_CAL_PASSWORD 기반 클라이언트 복호화 (미설정 시 Fail-Closed 잠금)
+"""
+import base64
+import hashlib
+import hmac
+import os
+
+
+def build_architecture_document_html() -> str:
+    """독립 iframe srcdoc용 순수 CSS/JS 4탭 인터랙티브 아키텍처 문서 생성"""
+    return r"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BiniStock 개발자 아키텍처 구성도</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --card: #111827;
+    --content: #0f172a;
+    --border: #1e293b;
+    --fg: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-fg: #082f49;
+    --success: #34d399;
+    --warning: #fbbf24;
+    --error: #f87171;
+    --c1: #60a5fa;
+    --c2: #22d3ee;
+    --c3: #a78bfa;
+    --c5: #f472b6;
+  }
+  body.light {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --content: #f1f5f9;
+    --border: #cbd5e1;
+    --fg: #0f172a;
+    --muted: #475569;
+    --primary: #0284c7;
+    --primary-fg: #ffffff;
+    --success: #059669;
+    --warning: #d97706;
+    --error: #dc2626;
+    --c1: #2563eb;
+    --c2: #0891b2;
+    --c3: #7c3aed;
+    --c5: #db2777;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1480px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  .header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .badge {
+    display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--card); color: var(--muted);
+  }
+  .badge-primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  .badge-ok { color: var(--success); }
+  h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .tab-btn {
+    cursor: pointer; padding: 8px 13px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--card); color: var(--fg); transition: 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--primary); }
+  .tab-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+  .grid-main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .grid-main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .card-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 10px 14px; background: var(--content); border-bottom: 1px solid var(--border);
+  }
+  .card-title { margin: 0; font-size: 14px; font-weight: 800; }
+  .card-sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .zoom-bar { display: flex; gap: 6px; align-items: center; }
+  .zbtn {
+    cursor: pointer; padding: 4px 8px; border-radius: 6px; font-size: 12px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--fg);
+  }
+  .zbtn:hover { border-color: var(--primary); }
+  .canvas-scroll { padding: 12px; overflow-x: auto; }
+  .svg-wrap { transform-origin: top left; transition: transform 0.15s ease; }
+  .hidden { display: none !important; }
+  .inspector { position: sticky; top: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .insp-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .insp-box { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; }
+  .insp-label { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+  .insp-val { font-size: 12px; color: var(--fg); word-break: break-word; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .insp-list { margin: 0; padding-left: 16px; font-size: 12px; color: var(--fg); }
+  .insp-list li { margin-bottom: 4px; }
+  .arch-node { cursor: pointer; transition: filter 0.15s ease; }
+  .arch-node:hover { filter: brightness(1.09); }
+  .arch-node.selected rect.node-bg { stroke-width: 2.6px; }
+  .flow-line { stroke-dasharray: 6 4; animation: dashFlow 22s linear infinite; }
+  @keyframes dashFlow { to { stroke-dashoffset: -200; } }
+  svg text { user-select: none; }
+  .cards-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .cards-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .cards-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 12px; }
+  @media (max-width: 1100px) { .cards-4, .cards-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cards-2 { grid-template-columns: 1fr; } }
+  @media (max-width: 640px) { .cards-4, .cards-5 { grid-template-columns: 1fr; } }
+  .mini-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .state-card { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+  th { background: var(--bg); color: var(--muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .search-inp {
+    padding: 5px 10px; border-radius: 7px; border: 1px solid var(--border);
+    background: var(--bg); color: var(--fg); font-size: 12px; width: 210px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <div class="badges">
+        <span class="badge badge-primary">DEV ONLY · CODE-VERIFIED</span>
+        <span class="badge mono">Stock-News-and-Schedule ↔ kiwoom-auto-trader</span>
+        <span class="badge badge-ok mono">12 Kiwoom TRs · 15 JSON · 5-Track · 10-Stage SM</span>
+      </div>
+      <h1>BiniStock 통합 시스템 아키텍처 구성도</h1>
+      <p class="sub">각 다이어그램의 노드를 클릭하면 우측 인스펙터에서 실제 TR 코드·파일 경로·락·안전장치 스펙을 확인할 수 있습니다.</p>
+    </div>
+    <div class="tabs">
+      <button id="tab-overview" class="tab-btn active" onclick="switchTab('overview')">⓪ 전체 구성도</button>
+      <button id="tab-infra" class="tab-btn" onclick="switchTab('infra')">① 인프라 구성도</button>
+      <button id="tab-data" class="tab-btn" onclick="switchTab('data')">② 데이터 구성도</button>
+      <button id="tab-app" class="tab-btn" onclick="switchTab('app')">③ 어플리케이션 구성도</button>
+      <button class="zbtn" onclick="document.body.classList.toggle('light')" title="다크/라이트 전환">🌓 테마</button>
+    </div>
+  </div>
+
+  <div class="grid-main">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 id="diagram-title" class="card-title">⓪ 전체 시스템 구성도 (High-Level Overview)</h2>
+          <p id="diagram-subtitle" class="card-sub">클라우드 자동 분석·배포부터 로컬 실전 매매·자가학습 피드백까지 한눈에 파악하는 핵심 구조</p>
+        </div>
+        <div class="zoom-bar">
+          <span style="font-size:12px;color:var(--muted);">줌:</span>
+          <button class="zbtn" onclick="setZoom(0.85)">85%</button>
+          <button class="zbtn" onclick="setZoom(1)">100%</button>
+          <button class="zbtn" onclick="setZoom(1.15)">115%</button>
+        </div>
+      </div>
+      <div class="canvas-scroll">
+        <div id="svg-zoom-wrap" class="svg-wrap">
+          <!-- 0. OVERVIEW -->
+          <div id="view-overview" style="min-width:920px;">
+            <svg viewBox="0 0 1120 530" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="o-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--primary)"/></marker>
+                <marker id="o-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--warning)"/></marker>
+                <marker id="o-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--success)"/></marker>
+                <marker id="o-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--error)"/></marker>
+              </defs>
+              <rect x="14" y="14" width="1092" height="216" rx="14" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <text x="32" y="40" font-size="14" font-weight="700" fill="var(--c1)">CLOUD 영역 (24/7 무중단 · 비용 0원 · Stock-News-and-Schedule)</text>
+              <rect x="14" y="264" width="1092" height="252" rx="14" fill="var(--bg)" stroke="var(--c3)" stroke-width="1.5" stroke-dasharray="6 4"/>
+              <text x="32" y="290" font-size="14" font-weight="700" fill="var(--c3)">LOCAL &amp; BROKERAGE 영역 (실전 자동매매 · 키움증권 · kiwoom-auto-trader)</text>
+
+              <g class="arch-node" data-id="ov-trigger" onclick="selectNode('ov-trigger')">
+                <rect class="node-bg" x="34" y="64" width="198" height="138" rx="11" fill="var(--card)" stroke="var(--warning)" stroke-width="1.8"/>
+                <text x="48" y="92" font-size="14" font-weight="700" fill="var(--fg)">① 정시 스케줄러</text>
+                <text x="48" y="116" font-size="12" fill="var(--muted)">cron-job.org</text>
+                <text x="48" y="135" font-size="12" fill="var(--c5)">(또는 Cloudflare)</text>
+                <text x="48" y="159" font-size="12" fill="var(--warning)">평일 9대 KST 정각</text>
+                <text x="48" y="179" font-size="12" fill="var(--muted)">07:00 ~ 19:40 호출</text>
+              </g>
+              <g class="arch-node" data-id="ov-engine" onclick="selectNode('ov-engine')">
+                <rect class="node-bg" x="280" y="64" width="268" height="138" rx="11" fill="var(--card)" stroke="var(--c1)" stroke-width="1.8"/>
+                <text x="294" y="92" font-size="14" font-weight="700" fill="var(--fg)">② AI 퀀트 분석 (GH Actions)</text>
+                <text x="294" y="116" font-size="12" fill="var(--muted)">• 시세·DART공시·거시 수집</text>
+                <text x="294" y="136" font-size="12" fill="var(--muted)">• 리스크 v2.0 + 5-Track 채점</text>
+                <text x="294" y="156" font-size="12" fill="var(--muted)">• 칼만-켈리 적정 비중 산출</text>
+                <text x="294" y="179" font-size="12" fill="var(--c1)">• 트랙레코드 Git 자동 영속화</text>
+              </g>
+              <g class="arch-node" data-id="ov-pages" onclick="selectNode('ov-pages')">
+                <rect class="node-bg" x="596" y="64" width="224" height="138" rx="11" fill="var(--card)" stroke="var(--success)" stroke-width="1.8"/>
+                <text x="610" y="92" font-size="14" font-weight="700" fill="var(--fg)">③ 웹 대시보드 (PWA)</text>
+                <text x="610" y="116" font-size="12" fill="var(--muted)">GitHub Pages 정적 배포</text>
+                <text x="610" y="136" font-size="12" fill="var(--muted)">• 추천 종목 · 시황 · 수익률</text>
+                <text x="610" y="156" font-size="12" fill="var(--muted)">• 암호화 PnL · 아키텍처 탭</text>
+                <text x="610" y="179" font-size="12" fill="var(--success)">실전 매매봇 시그널 원천</text>
+              </g>
+              <g class="arch-node" data-id="ov-user" onclick="selectNode('ov-user')">
+                <rect class="node-bg" x="866" y="64" width="216" height="138" rx="11" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+                <text x="880" y="92" font-size="14" font-weight="700" fill="var(--fg)">④ 사용자 · 텔레그램</text>
+                <text x="880" y="116" font-size="12" fill="var(--muted)">• 9대 정시 시황/공시 리포트</text>
+                <text x="880" y="136" font-size="12" fill="var(--muted)">• 실전 체결·익절·손절 푸시</text>
+                <text x="880" y="156" font-size="12" fill="var(--muted)">• 모바일 PWA 조회</text>
+                <text x="880" y="179" font-size="12" fill="var(--primary)">PC 꺼져도 클라우드 무중단</text>
+              </g>
+              <g class="arch-node" data-id="ov-bot" onclick="selectNode('ov-bot')">
+                <rect class="node-bg" x="34" y="316" width="334" height="172" rx="11" fill="var(--card)" stroke="var(--c3)" stroke-width="1.8"/>
+                <text x="48" y="344" font-size="14" font-weight="700" fill="var(--fg)">⑤ 로컬 실전 자동매매봇 (Windows GUI)</text>
+                <text x="48" y="368" font-size="12" fill="var(--muted)">• 대시보드 파싱 + HTS 조건검색식(+4점) 병합</text>
+                <text x="48" y="388" font-size="12" fill="var(--muted)">• 4단계 리스크 컷오프 · 방식 C 예산 배분</text>
+                <text x="48" y="408" font-size="12" fill="var(--muted)">• 15:25 종가 진입 (1천만↑ 자동 2분할 진화)</text>
+                <text x="48" y="428" font-size="12" fill="var(--muted)">• 08:00 NXT 선익절 · 09:00:15 청산 · 트레일링</text>
+                <text x="48" y="454" font-size="12" fill="var(--warning)">• 장애 시 15:27 로컬 폴백 · 원자적 JSON</text>
+              </g>
+              <g class="arch-node" data-id="ov-kiwoom" onclick="selectNode('ov-kiwoom')">
+                <rect class="node-bg" x="422" y="316" width="292" height="172" rx="11" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
+                <text x="436" y="344" font-size="14" font-weight="700" fill="var(--fg)">⑥ 키움증권 실전 계좌 (KRX · NXT)</text>
+                <text x="436" y="368" font-size="12" fill="var(--muted)">• REST 12 TR (계좌 1.15s 유량제어)</text>
+                <text x="436" y="388" font-size="12" fill="var(--muted)">• WebSocket 0.1초 실시간 호가·체결틱</text>
+                <text x="436" y="408" font-size="12" fill="var(--muted)">• 시장가[KRX] / 장외 지정가[SOR·NXT]</text>
+                <text x="436" y="428" font-size="12" fill="var(--muted)">• 조건검색식('60일이상추가 1000억')</text>
+                <text x="436" y="454" font-size="12" fill="var(--error)">• 주문 allow_retry=False (중복차단)</text>
+              </g>
+              <g class="arch-node" data-id="ov-loop" onclick="selectNode('ov-loop')">
+                <rect class="node-bg" x="768" y="316" width="314" height="172" rx="11" fill="var(--card)" stroke="var(--c5)" stroke-width="1.8"/>
+                <text x="782" y="344" font-size="14" font-weight="700" fill="var(--fg)">⑦ 성과 검증 &amp; 자가학습 폐루프</text>
+                <text x="782" y="368" font-size="12" fill="var(--muted)">• 15:35 정규장 마감 시 트랙레코드 확정</text>
+                <text x="782" y="388" font-size="12" fill="var(--muted)">• 실계좌 실현손익(ka10073) 자동 대사</text>
+                <text x="782" y="408" font-size="12" fill="var(--muted)">• 칼만 필터 승률·손익비 노이즈 제거</text>
+                <text x="782" y="428" font-size="12" fill="var(--muted)">• 10일 손절 쿨다운 + 승리섹터(+4점)</text>
+                <text x="782" y="454" font-size="12" fill="var(--c5)">• 암호화 텔레메트리 → 익일 비중 보정</text>
+              </g>
+              <path d="M 232 133 L 278 133" stroke="var(--warning)" stroke-width="2.4" fill="none" marker-end="url(#o-w)" class="flow-line"/>
+              <path d="M 548 133 L 594 133" stroke="var(--success)" stroke-width="2.4" fill="none" marker-end="url(#o-s)" class="flow-line"/>
+              <path d="M 820 133 L 864 133" stroke="var(--primary)" stroke-width="2.4" fill="none" marker-end="url(#o-p)"/>
+              <path d="M 708 202 L 708 248 L 201 248 L 201 314" stroke="var(--success)" stroke-width="2.6" fill="none" marker-end="url(#o-s)" class="flow-line"/>
+              <rect x="356" y="234" width="212" height="25" rx="7" fill="var(--card)" stroke="var(--success)" stroke-width="1.2"/>
+              <text x="368" y="251" font-size="12" font-weight="700" fill="var(--success)">실시간 시그널 수신 (HTTPS)</text>
+              <path d="M 368 402 L 420 402" stroke="var(--error)" stroke-width="2.6" fill="none" marker-end="url(#o-e)" class="flow-line"/>
+              <path d="M 714 402 L 766 402" stroke="var(--primary)" stroke-width="2.4" fill="none" marker-end="url(#o-p)" class="flow-line"/>
+              <path d="M 974 316 L 974 204" stroke="var(--primary)" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#o-p)"/>
+              <rect x="912" y="234" width="126" height="25" rx="7" fill="var(--card)" stroke="var(--primary)" stroke-width="1.2"/>
+              <text x="922" y="251" font-size="12" font-weight="700" fill="var(--primary)">체결/성과 피드백</text>
+            </svg>
+          </div>
+
+          <!-- 1. INFRA -->
+          <div id="view-infra" class="hidden" style="min-width:1060px;">
+            <svg viewBox="0 0 1240 740" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="i-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--primary)"/></marker>
+                <marker id="i-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--warning)"/></marker>
+                <marker id="i-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--success)"/></marker>
+                <marker id="i-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--error)"/></marker>
+              </defs>
+              <rect x="12" y="12" width="248" height="328" rx="13" fill="var(--bg)" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="24" y="36" font-size="13" font-weight="700" fill="var(--warning)">ZONE A · 외부 트리거</text>
+              <rect x="280" y="12" width="548" height="328" rx="13" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="294" y="36" font-size="13" font-weight="700" fill="var(--c1)">ZONE B · GitHub 클라우드 (CI/CD · CDN · Git)</text>
+              <rect x="850" y="12" width="378" height="328" rx="13" fill="var(--bg)" stroke="var(--c2)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="864" y="36" font-size="13" font-weight="700" fill="var(--c2)">ZONE C · 외부 금융 · 공시 · 알림 API</text>
+              <rect x="12" y="368" width="816" height="360" rx="13" fill="var(--bg)" stroke="var(--c3)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="24" y="392" font-size="13" font-weight="700" fill="var(--c3)">ZONE D · 로컬 Windows 실전 서버 (Mutex · Multi-Thread)</text>
+              <rect x="850" y="368" width="378" height="360" rx="13" fill="var(--bg)" stroke="var(--error)" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="864" y="392" font-size="13" font-weight="700" fill="var(--error)">ZONE E · 키움증권 실전 게이트웨이 (KRX + NXT)</text>
+
+              <g class="arch-node" data-id="infra-cron" onclick="selectNode('infra-cron')">
+                <rect class="node-bg" x="24" y="54" width="224" height="122" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+                <text x="36" y="77" font-size="13" font-weight="700" fill="var(--fg)">cron-job.org (현행)</text>
+                <text x="36" y="97" font-size="12" fill="var(--muted)">평일 KST 9대 정각 POST</text>
+                <text x="36" y="115" font-size="12" fill="var(--muted)">07:00/35·08:10/35·13/14</text>
+                <text x="36" y="133" font-size="12" fill="var(--muted)">15:10·15:35·19:40</text>
+                <text x="36" y="155" font-size="12" fill="var(--warning)">Header: GitHub PAT</text>
+              </g>
+              <g class="arch-node" data-id="infra-cf" onclick="selectNode('infra-cf')">
+                <rect class="node-bg" x="24" y="192" width="224" height="132" rx="10" fill="var(--card)" stroke="var(--c5)" stroke-width="1.6" stroke-dasharray="4 3"/>
+                <text x="36" y="215" font-size="13" font-weight="700" fill="var(--fg)">Cloudflare Workers (권장)</text>
+                <text x="36" y="235" font-size="12" fill="var(--c5)">단일 Cron */5 21-23,0-11</text>
+                <text x="36" y="253" font-size="12" fill="var(--muted)">Secrets 암호화 (PAT 격리)</text>
+                <text x="36" y="271" font-size="12" fill="var(--muted)">5xx 3회 재시도 + 텔레경고</text>
+                <text x="36" y="289" font-size="12" fill="var(--muted)">한국 공휴일 스킵 코드화</text>
+                <text x="36" y="309" font-size="12" fill="var(--success)">무료 10만 req/일 (0원)</text>
+              </g>
+              <g class="arch-node" data-id="infra-gha-smart" onclick="selectNode('infra-gha-smart')">
+                <rect class="node-bg" x="294" y="54" width="256" height="134" rx="10" fill="var(--card)" stroke="var(--c1)" stroke-width="1.6"/>
+                <text x="306" y="77" font-size="13" font-weight="700" fill="var(--fg)">smart-alert.yml (메인)</text>
+                <text x="306" y="97" font-size="12" fill="var(--muted)">ubuntu-latest · Py 3.11 · 8m</text>
+                <text x="306" y="115" font-size="12" fill="var(--muted)">smart_dispatcher.py (알림)</text>
+                <text x="306" y="133" font-size="12" fill="var(--muted)">+ generate_web.py (fatal=T)</text>
+                <text x="306" y="151" font-size="12" fill="var(--muted)">Secrets: DART/TG/PNL/GH</text>
+                <text x="306" y="171" font-size="12" fill="var(--c1)">actions/cache@v6 (state/)</text>
+              </g>
+              <g class="arch-node" data-id="infra-gha-pages" onclick="selectNode('infra-gha-pages')">
+                <rect class="node-bg" x="566" y="54" width="248" height="134" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.6"/>
+                <text x="578" y="77" font-size="13" font-weight="700" fill="var(--fg)">deploy-web.yml &amp; Pages</text>
+                <text x="578" y="97" font-size="12" fill="var(--muted)">push(src/data) · 15m timeout</text>
+                <text x="578" y="115" font-size="12" fill="var(--muted)">concurrency: pages 직렬</text>
+                <text x="578" y="133" font-size="12" fill="var(--muted)">parkseungbin1.github.io</text>
+                <text x="578" y="151" font-size="12" fill="var(--muted)">dist/index.html + PWA</text>
+                <text x="578" y="171" font-size="12" fill="var(--success)">암호화 PnL·아키텍처 내장</text>
+              </g>
+              <g class="arch-node" data-id="infra-repo" onclick="selectNode('infra-repo')">
+                <rect class="node-bg" x="294" y="204" width="520" height="120" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.6"/>
+                <text x="306" y="227" font-size="13" font-weight="700" fill="var(--fg)">GitHub Dual Repositories &amp; Git Auto-Persist</text>
+                <text x="306" y="248" font-size="12" fill="var(--muted)">• binistock: data/*.json 자동 커밋 [skip ci] + rebase -X theirs (3회)</text>
+                <text x="306" y="268" font-size="12" fill="var(--muted)">• 14:50~15:30 조건식 푸시 시 [skip ci] 생략 → deploy-web 즉시 재빌드</text>
+                <text x="306" y="288" font-size="12" fill="var(--muted)">• kiwoom-auto-trader: git_sync.py 동기화 · .env .gitignore 격리</text>
+                <text x="306" y="308" font-size="12" fill="var(--c1)">• 보조: market-score.yml(8m) · disclosure-alert.yml(10m)</text>
+              </g>
+              <g class="arch-node" data-id="infra-ext-naver" onclick="selectNode('infra-ext-naver')">
+                <rect class="node-bg" x="864" y="54" width="350" height="104" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="1.5"/>
+                <text x="876" y="77" font-size="13" font-weight="700" fill="var(--fg)">국내 시세 · 수급 · 차트 · 글로벌</text>
+                <text x="876" y="97" font-size="12" fill="var(--muted)">• Naver (m.stock / polling / fchart XML)</text>
+                <text x="876" y="115" font-size="12" fill="var(--muted)">• FinanceDataReader · AwakePlus</text>
+                <text x="876" y="133" font-size="12" fill="var(--c2)">• Yahoo v8 (NQ=F, ^TNX) · CNN F&amp;G</text>
+              </g>
+              <g class="arch-node" data-id="infra-ext-dart" onclick="selectNode('infra-ext-dart')">
+                <rect class="node-bg" x="864" y="172" width="350" height="76" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="1.5"/>
+                <text x="876" y="195" font-size="13" font-weight="700" fill="var(--fg)">OpenDART · 글로벌 경제 캘린더</text>
+                <text x="876" y="215" font-size="12" fill="var(--muted)">• opendart (list.json / document.xml ZIP)</text>
+                <text x="876" y="233" font-size="12" fill="var(--muted)">• Investing(curl_cffi) → FF+TE+Naver 폴백</text>
+              </g>
+              <g class="arch-node" data-id="infra-ext-tg" onclick="selectNode('infra-ext-tg')">
+                <rect class="node-bg" x="864" y="260" width="350" height="64" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+                <text x="876" y="283" font-size="13" font-weight="700" fill="var(--fg)">Telegram Bot API &amp; Open-Meteo</text>
+                <text x="876" y="305" font-size="12" fill="var(--muted)">• 9대 정기 리포트 + 체결/경고 푸시 + 날씨</text>
+              </g>
+              <g class="arch-node" data-id="infra-local-qt" onclick="selectNode('infra-local-qt')">
+                <rect class="node-bg" x="24" y="410" width="254" height="146" rx="10" fill="var(--card)" stroke="var(--c3)" stroke-width="1.6"/>
+                <text x="36" y="433" font-size="13" font-weight="700" fill="var(--fg)">Qt Main Thread (app_window)</text>
+                <text x="36" y="453" font-size="12" fill="var(--muted)">• Windows Mutex 단일실행 보장</text>
+                <text x="36" y="471" font-size="12" fill="var(--muted)">• timer_1s (1s/3s 감시·스케줄)</text>
+                <text x="36" y="489" font-size="12" fill="var(--muted)">• timer_5s (예수금·잔고·WS)</text>
+                <text x="36" y="507" font-size="12" fill="var(--muted)">• QTextEditLogger pyqtSignal</text>
+                <text x="36" y="527" font-size="12" fill="var(--c3)">main_gui.py / BiniStock_GUI.vbs</text>
+              </g>
+              <g class="arch-node" data-id="infra-local-workers" onclick="selectNode('infra-local-workers')">
+                <rect class="node-bg" x="294" y="410" width="260" height="146" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+                <text x="306" y="433" font-size="13" font-weight="700" fill="var(--fg)">백그라운드 스레드 &amp; 3중 RLock</text>
+                <text x="306" y="453" font-size="12" fill="var(--muted)">• WS Daemon (asyncio 0.1s 틱)</text>
+                <text x="306" y="471" font-size="12" fill="var(--muted)">• Async 조건식동기화 (09:00~30억제)</text>
+                <text x="306" y="489" font-size="12" fill="var(--muted)">• 19:48 야간 리스크청산 워커</text>
+                <text x="306" y="507" font-size="12" fill="var(--muted)">• Subprocess 폴백 (45s/125s)</text>
+                <text x="306" y="527" font-size="12" fill="var(--warning)">• _token_lock · _http_lock · pm._lock</text>
+              </g>
+              <g class="arch-node" data-id="infra-local-sec" onclick="selectNode('infra-local-sec')">
+                <rect class="node-bg" x="570" y="410" width="244" height="146" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.6"/>
+                <text x="582" y="433" font-size="13" font-weight="700" fill="var(--fg)">로컬 보안 · 원자적 저장소</text>
+                <text x="582" y="453" font-size="12" fill="var(--muted)">• .env (AppKey/Secret/계좌)</text>
+                <text x="582" y="471" font-size="12" fill="var(--muted)">• positions.json (.tmp→replace)</text>
+                <text x="582" y="489" font-size="12" fill="var(--muted)">• trade_history.json (ka10073)</text>
+                <text x="582" y="507" font-size="12" fill="var(--muted)">• master_codes.json (2,879종목)</text>
+                <text x="582" y="527" font-size="12" fill="var(--success)">PBKDF2-HMAC-SHA256 텔레메트리</text>
+              </g>
+              <g class="arch-node" data-id="infra-local-bridge" onclick="selectNode('infra-local-bridge')">
+                <rect class="node-bg" x="24" y="574" width="790" height="138" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="36" y="597" font-size="13" font-weight="700" fill="var(--fg)">클라우드 ↔ 로컬 연동 &amp; 다중 폴백 (Zero-Downtime Bridge)</text>
+                <text x="36" y="618" font-size="12" fill="var(--muted)">1. 대시보드: Pages (?_nocache, 6s) → 로컬 dist/ → 15:27 미갱신 시 recommender.py 125s 격리 폴백</text>
+                <text x="36" y="638" font-size="12" fill="var(--muted)">2. 조건식 푸시: 12:56/13:56/15:06/15:18/15:32/19:36 GitHub Contents API PUT (실패→git CLI)</text>
+                <text x="36" y="658" font-size="12" fill="var(--muted)">3. 로컬 초고속 채점: 누락 HTS 종목 score_condition_items_only() 45s 서브프로세스 (__COND_JSON__)</text>
+                <text x="36" y="678" font-size="12" fill="var(--muted)">4. 텔레메트리 미러: 체결 즉시 PBKDF2 암호화 → live_trade_telemetry.json → 웹 PnL 캘린더</text>
+                <text x="36" y="698" font-size="12" fill="var(--primary)">5. 19:48 야간방어: NQ=F≤-1.5% · VIX 급등 · 네이버 악재 16키워드 → cur*0.997 지정가 청산</text>
+              </g>
+              <g class="arch-node" data-id="infra-kw-rest" onclick="selectNode('infra-kw-rest')">
+                <rect class="node-bg" x="864" y="410" width="350" height="158" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
+                <text x="876" y="433" font-size="13" font-weight="700" fill="var(--fg)">Kiwoom REST API (api.kiwoom.com)</text>
+                <text x="876" y="453" font-size="12" fill="var(--muted)">• Auth: /oauth2/token (401/8005 자동갱신)</text>
+                <text x="876" y="471" font-size="12" fill="var(--muted)">• 계좌(1.15s): kt00001·kt00018·ka10073·kt00007</text>
+                <text x="876" y="489" font-size="12" fill="var(--muted)">• 주문(No Retry): kt10000(매수)·kt10001(매도)</text>
+                <text x="876" y="507" font-size="12" fill="var(--muted)">  시장가[KRX] / 지정가[SOR, NXT] (KRX배제)</text>
+                <text x="876" y="525" font-size="12" fill="var(--muted)">• 시세/수급/차트: ka10001(_AL)·ka10059·ka10081/80</text>
+                <text x="876" y="543" font-size="12" fill="var(--error)">• 프로그램: ka90008(30분)·ka90013(일별)</text>
+              </g>
+              <g class="arch-node" data-id="infra-kw-ws" onclick="selectNode('infra-kw-ws')">
+                <rect class="node-bg" x="864" y="582" width="350" height="130" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+                <text x="876" y="605" font-size="13" font-weight="700" fill="var(--fg)">Kiwoom WebSocket (:10000)</text>
+                <text x="876" y="625" font-size="12" fill="var(--muted)">• 상시 세션: LOGIN → REG(04/0B/0D) → REAL(0.1s)</text>
+                <text x="876" y="643" font-size="12" fill="var(--muted)">  PING 에코 · 코드별 1.5s 쿨다운</text>
+                <text x="876" y="661" font-size="12" fill="var(--muted)">• 단발 조건식: LOGIN → CNSRLST → CNSRREQ</text>
+                <text x="876" y="679" font-size="12" fill="var(--muted)">  ('60일이상추가 1000억', 8s/6s timeout)</text>
+                <text x="876" y="699" font-size="12" fill="var(--warning)">09:00~09:30 보유 중 조건식 WS 억제</text>
+              </g>
+              <path d="M 248 114 L 292 114" stroke="var(--warning)" stroke-width="2" fill="none" marker-end="url(#i-w)" class="flow-line"/>
+              <path d="M 248 256 C 270 256, 270 148, 292 148" stroke="var(--c5)" stroke-width="1.6" stroke-dasharray="4 4" fill="none" marker-end="url(#i-p)"/>
+              <path d="M 550 121 L 564 121" stroke="var(--success)" stroke-width="2" fill="none" marker-end="url(#i-s)" class="flow-line"/>
+              <path d="M 814 102 L 862 102" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#i-p)"/>
+              <path d="M 690 188 L 690 352 L 424 352 L 424 408" stroke="var(--success)" stroke-width="2.2" fill="none" marker-end="url(#i-s)" class="flow-line"/>
+              <path d="M 814 486 L 862 486" stroke="var(--error)" stroke-width="2.2" fill="none" marker-end="url(#i-e)" class="flow-line"/>
+              <path d="M 814 646 L 862 646" stroke="var(--warning)" stroke-width="2.2" fill="none" marker-end="url(#i-w)" class="flow-line"/>
+            </svg>
+          </div>
+
+          <!-- 2. DATA -->
+          <div id="view-data" class="hidden" style="min-width:1060px;">
+            <svg viewBox="0 0 1240 760" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="d-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--primary)"/></marker>
+                <marker id="d-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--warning)"/></marker>
+                <marker id="d-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--success)"/></marker>
+              </defs>
+              <rect x="12" y="12" width="276" height="736" rx="13" fill="var(--bg)" stroke="var(--c2)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="24" y="36" font-size="13" font-weight="700" fill="var(--c2)">① 원천 수집 &amp; 폴백 체인</text>
+              <rect x="308" y="12" width="302" height="736" rx="13" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="320" y="36" font-size="13" font-weight="700" fill="var(--c1)">② 퀀트 스코어링 · 수식 변환</text>
+              <rect x="630" y="12" width="310" height="736" rx="13" fill="var(--bg)" stroke="var(--warning)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="642" y="36" font-size="13" font-weight="700" fill="var(--warning)">③ 영속화 저장소 (15 JSON)</text>
+              <rect x="960" y="12" width="268" height="736" rx="13" fill="var(--bg)" stroke="var(--success)" stroke-width="1.5" stroke-dasharray="5 4"/>
+              <text x="972" y="36" font-size="13" font-weight="700" fill="var(--success)">④ 계약 소비 &amp; 자가학습 폐루프</text>
+
+              <g class="arch-node" data-id="data-in-pool" onclick="selectNode('data-in-pool')">
+                <rect class="node-bg" x="24" y="54" width="252" height="150" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="1.5"/>
+                <text x="36" y="77" font-size="13" font-weight="700" fill="var(--fg)">KRX 실시간 종목 풀 &amp; 차트</text>
+                <text x="36" y="97" font-size="12" fill="var(--muted)">• Naver 시총/상승 + Top60 polling</text>
+                <text x="36" y="115" font-size="12" fill="var(--muted)">• fchart XML (65일봉·420분봉)</text>
+                <text x="36" y="133" font-size="12" fill="var(--muted)">• integration (dealTrend[:6])</text>
+                <text x="36" y="153" font-size="12" fill="var(--c2)">폴백: &lt;50건 → fdr.StockListing</text>
+                <text x="36" y="173" font-size="12" fill="var(--muted)">보통주: 끝자리 '0' · ETF 배제</text>
+              </g>
+              <g class="arch-node" data-id="data-in-macro" onclick="selectNode('data-in-macro')">
+                <rect class="node-bg" x="24" y="220" width="252" height="150" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="1.5"/>
+                <text x="36" y="243" font-size="13" font-weight="700" fill="var(--fg)">글로벌 거시 · 이벤트 · 수급</text>
+                <text x="36" y="263" font-size="12" fill="var(--muted)">• Yahoo: NQ=F(25p), ^TNX(4p)</text>
+                <text x="36" y="281" font-size="12" fill="var(--muted)">• Naver: SOX·VIX·FX·KOSPI/Q</text>
+                <text x="36" y="299" font-size="12" fill="var(--muted)">• CNN F&amp;G · AwakePlus 섹터</text>
+                <text x="36" y="319" font-size="12" fill="var(--c2)">• Investing(curl_cffi 3회재시도)</text>
+                <text x="36" y="339" font-size="12" fill="var(--muted)">  &lt;3건 → FF+TE+Naver 병합</text>
+              </g>
+              <g class="arch-node" data-id="data-in-dart" onclick="selectNode('data-in-dart')">
+                <rect class="node-bg" x="24" y="386" width="252" height="148" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="1.5"/>
+                <text x="36" y="409" font-size="13" font-weight="700" fill="var(--fg)">DART 공시 · 26종 위험필터</text>
+                <text x="36" y="429" font-size="12" fill="var(--muted)">• OpenDART list.json / ZIP XML</text>
+                <text x="36" y="447" font-size="12" fill="var(--muted)">• 네이버 공시 8건 + 뉴스 30건</text>
+                <text x="36" y="467" font-size="12" fill="var(--error)">• 26개 toxic_keywords 차단</text>
+                <text x="36" y="485" font-size="12" fill="var(--muted)">  (T1/5: 7일 · T2/4: 14일)</text>
+                <text x="36" y="505" font-size="12" fill="var(--c2)">status=014 시 seen 미기록</text>
+              </g>
+              <g class="arch-node" data-id="data-in-kw" onclick="selectNode('data-in-kw')">
+                <rect class="node-bg" x="24" y="550" width="252" height="182" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.6"/>
+                <text x="36" y="573" font-size="13" font-weight="700" fill="var(--fg)">키움 실전 실시간 스트림</text>
+                <text x="36" y="593" font-size="12" fill="var(--muted)">• kt00001 예수금 / kt00018 잔고</text>
+                <text x="36" y="611" font-size="12" fill="var(--muted)">• ka10073 손익 / kt00007 체결</text>
+                <text x="36" y="629" font-size="12" fill="var(--muted)">• ka10001(_AL) · ka10059 수급</text>
+                <text x="36" y="647" font-size="12" fill="var(--muted)">• ka90008 프로그램 · ka10080 5분봉</text>
+                <text x="36" y="667" font-size="12" fill="var(--error)">• WS 04/0B 틱 + CNSRREQ 조건식</text>
+                <text x="36" y="689" font-size="12" fill="var(--muted)">  ('60일이상추가 1000억')</text>
+              </g>
+
+              <g class="arch-node" data-id="data-proc-risk" onclick="selectNode('data-proc-risk')">
+                <rect class="node-bg" x="320" y="54" width="278" height="182" rx="10" fill="var(--card)" stroke="var(--c1)" stroke-width="1.6"/>
+                <text x="332" y="77" font-size="13" font-weight="700" fill="var(--fg)">AI Risk Score v2.0 (10-Factor)</text>
+                <text x="332" y="97" font-size="12" fill="var(--muted)">• NQ=F(25) + KRX(18) + 수급(15)</text>
+                <text x="332" y="115" font-size="12" fill="var(--muted)">• 윗꼬리·폭(12) + SOX(10) + FX(8)</text>
+                <text x="332" y="133" font-size="12" fill="var(--muted)">• VIX(5) + US10Y(4) + CNN(3)</text>
+                <text x="332" y="151" font-size="12" fill="var(--warning)">• 국장 디커플링 가드: +8점</text>
+                <text x="332" y="171" font-size="12" fill="var(--muted)">• 4단계: ≤40 / 41~60 / 61~70 / &gt;70</text>
+                <text x="332" y="191" font-size="12" fill="var(--c1)">• 웹: health=100-risk / 숨김 span 전달</text>
+              </g>
+              <g class="arch-node" data-id="data-proc-5track" onclick="selectNode('data-proc-5track')">
+                <rect class="node-bg" x="320" y="252" width="278" height="190" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+                <text x="332" y="275" font-size="13" font-weight="700" fill="var(--fg)">5-Track + 조건식 채점 엔진</text>
+                <text x="332" y="295" font-size="12" fill="var(--muted)">• T1 종가: Base40+거래13+SR14…</text>
+                <text x="332" y="313" font-size="12" fill="var(--muted)">• T2 스윙: Base68+이격+SR15+촉매15</text>
+                <text x="332" y="331" font-size="12" fill="var(--muted)">• T3 돌파(≥14%) · T4 눌림(+스윙보충)</text>
+                <text x="332" y="349" font-size="12" fill="var(--primary)">• T5 조건식: T1수식 + 더블컨펌(+4.0)</text>
+                <text x="332" y="369" font-size="12" fill="var(--warning)">• 공통캡: toxic/F→74 · 이격/SR→84</text>
+                <text x="332" y="389" font-size="12" fill="var(--muted)">• 420분봉 VWAP·오전덤핑·소각가점</text>
+              </g>
+              <g class="arch-node" data-id="data-proc-kelly" onclick="selectNode('data-proc-kelly')">
+                <rect class="node-bg" x="320" y="458" width="278" height="152" rx="10" fill="var(--card)" stroke="var(--c5)" stroke-width="1.6"/>
+                <text x="332" y="481" font-size="13" font-weight="700" fill="var(--fg)">Kalman-Kelly 자기보정 엔진</text>
+                <text x="332" y="501" font-size="12" fill="var(--muted)">• Prior: w_hat=0.73, P_w=0.04</text>
+                <text x="332" y="519" font-size="12" fill="var(--muted)">• 일평균 수익률로 상관손실 억제</text>
+                <text x="332" y="537" font-size="12" fill="var(--muted)">• 연승(×1.15) / 연패(×0.65)</text>
+                <text x="332" y="557" font-size="12" fill="var(--c5)">• 출력: [25.0%~72.0%] (risk&gt;60→0%)</text>
+                <text x="332" y="577" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙×0.70 등가)</text>
+              </g>
+              <g class="arch-node" data-id="data-proc-track" onclick="selectNode('data-proc-track')">
+                <rect class="node-bg" x="320" y="626" width="278" height="106" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                <text x="332" y="649" font-size="13" font-weight="700" fill="var(--fg)">트랙레코드 &amp; 체결 대사</text>
+                <text x="332" y="669" font-size="12" fill="var(--muted)">• 15:35 이후 당일 일봉 확정 가드</text>
+                <text x="332" y="687" font-size="12" fill="var(--muted)">• 스윙 10일 손절종목 재진입 차단</text>
+                <text x="332" y="707" font-size="12" fill="var(--muted)">• ka10073+kt00007 부분합 중복제거</text>
+              </g>
+
+              <g class="arch-node" data-id="data-st-track" onclick="selectNode('data-st-track')">
+                <rect class="node-bg" x="642" y="54" width="286" height="182" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+                <text x="654" y="77" font-size="13" font-weight="700" fill="var(--fg)">웹 트랙레코드 · 메타 (Git 6종)</text>
+                <text x="654" y="97" font-size="12" fill="var(--muted)">1. betting_track_record.json (30d)</text>
+                <text x="654" y="115" font-size="12" fill="var(--muted)">2. swing_track_record.json (35d)</text>
+                <text x="654" y="133" font-size="12" fill="var(--muted)">3. condition_track_record.json (60건)</text>
+                <text x="654" y="151" font-size="12" fill="var(--muted)">4. daily_market_meta.json</text>
+                <text x="654" y="169" font-size="12" fill="var(--muted)">5. market_flow_cache.json</text>
+                <text x="654" y="187" font-size="12" fill="var(--muted)">6. web_disclosure_cache.json</text>
+                <text x="654" y="211" font-size="12" fill="var(--warning)">Atomic .tmp→replace + Git 커밋</text>
+              </g>
+              <g class="arch-node" data-id="data-st-event" onclick="selectNode('data-st-event')">
+                <rect class="node-bg" x="642" y="252" width="286" height="140" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                <text x="654" y="275" font-size="13" font-weight="700" fill="var(--fg)">이벤트 · 공시 캐시 (4종)</text>
+                <text x="654" y="295" font-size="12" fill="var(--muted)">7. global_event_master.json</text>
+                <text x="654" y="313" font-size="12" fill="var(--muted)">8. event_risk_cache.json (RED/YEL)</text>
+                <text x="654" y="331" font-size="12" fill="var(--muted)">9. event_track_record.json (≥5%)</text>
+                <text x="654" y="349" font-size="12" fill="var(--muted)">10. state/disclosure_state.json</text>
+                <text x="654" y="371" font-size="12" fill="var(--c1)">   (GH Actions Cache v6)</text>
+              </g>
+              <g class="arch-node" data-id="data-st-bridge" onclick="selectNode('data-st-bridge')">
+                <rect class="node-bg" x="642" y="408" width="286" height="128" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+                <text x="654" y="431" font-size="13" font-weight="700" fill="var(--fg)">양방향 브리지 &amp; 암호화 (2종)</text>
+                <text x="654" y="451" font-size="12" fill="var(--muted)">11. kiwoom_condition_cache.json</text>
+                <text x="654" y="469" font-size="12" fill="var(--muted)">12. live_trade_telemetry.json</text>
+                <text x="654" y="489" font-size="12" fill="var(--primary)">   PBKDF2-HMAC-SHA256 100k</text>
+                <text x="654" y="509" font-size="12" fill="var(--muted)">   salt+nonce+HMAC+CTR</text>
+              </g>
+              <g class="arch-node" data-id="data-st-bot" onclick="selectNode('data-st-bot')">
+                <rect class="node-bg" x="642" y="552" width="286" height="180" rx="10" fill="var(--card)" stroke="var(--c3)" stroke-width="1.6"/>
+                <text x="654" y="575" font-size="13" font-weight="700" fill="var(--fg)">로컬 매매봇 원장 (3종 Atomic)</text>
+                <text x="654" y="595" font-size="12" fill="var(--muted)">13. positions.json (30개 필드)</text>
+                <text x="654" y="613" font-size="12" fill="var(--muted)">    pending_ah_tp1_qty 추적</text>
+                <text x="654" y="633" font-size="12" fill="var(--muted)">14. trade_history.json (11액션)</text>
+                <text x="654" y="653" font-size="12" fill="var(--muted)">15. master_codes.json (2,879)</text>
+                <text x="654" y="683" font-size="12" fill="var(--c3)">.tmp flush → Path.replace</text>
+              </g>
+
+              <g class="arch-node" data-id="data-out-html" onclick="selectNode('data-out-html')">
+                <rect class="node-bg" x="972" y="54" width="244" height="182" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.6"/>
+                <text x="984" y="77" font-size="13" font-weight="700" fill="var(--fg)">HTML/DOM 파싱 계약</text>
+                <text x="984" y="97" font-size="12" fill="var(--muted)">• dist/index.html (정적 SSR)</text>
+                <text x="984" y="115" font-size="12" fill="var(--muted)">• .risk-score-num (숨김)</text>
+                <text x="984" y="133" font-size="12" fill="var(--muted)">• #rec-closing / #rec-swing</text>
+                <text x="984" y="151" font-size="12" fill="var(--muted)">  #rec-breakout / #rec-condition</text>
+                <text x="984" y="171" font-size="12" fill="var(--success)">• __DPNL_ENC__ / __ARCH_ENC__</text>
+              </g>
+              <g class="arch-node" data-id="data-out-dc" onclick="selectNode('data-out-dc')">
+                <rect class="node-bg" x="972" y="252" width="244" height="174" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+                <text x="984" y="275" font-size="13" font-weight="700" fill="var(--fg)">DashboardClient 소비기</text>
+                <text x="984" y="295" font-size="12" fill="var(--muted)">• Regex + __COND_JSON__</text>
+                <text x="984" y="313" font-size="12" fill="var(--muted)">• DOUBLE_CONFIRMED 병합</text>
+                <text x="984" y="331" font-size="12" fill="var(--muted)">• 티어: 100/90/80/65%</text>
+                <text x="984" y="351" font-size="12" fill="var(--warning)">• price &gt; budget×1.25 스킵</text>
+                <text x="984" y="371" font-size="12" fill="var(--muted)">• 비보통주 2중 차단</text>
+              </g>
+              <g class="arch-node" data-id="data-out-tg" onclick="selectNode('data-out-tg')">
+                <rect class="node-bg" x="972" y="442" width="244" height="114" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.5"/>
+                <text x="984" y="465" font-size="13" font-weight="700" fill="var(--fg)">텔레그램 통합 리포팅</text>
+                <text x="984" y="485" font-size="12" fill="var(--muted)">• 9대 정기 리포트 + 15:35</text>
+                <text x="984" y="503" font-size="12" fill="var(--muted)">• 체결·익절·비상손절 푸시</text>
+                <text x="984" y="523" font-size="12" fill="var(--primary)">HTML 자동 분할 발송</text>
+              </g>
+              <g class="arch-node" data-id="data-out-loop" onclick="selectNode('data-out-loop')">
+                <rect class="node-bg" x="972" y="572" width="244" height="160" rx="10" fill="var(--card)" stroke="var(--c5)" stroke-width="1.6"/>
+                <text x="984" y="595" font-size="13" font-weight="700" fill="var(--fg)">자가학습 폐루프</text>
+                <text x="984" y="615" font-size="12" fill="var(--muted)">1. 체결 → trade_history</text>
+                <text x="984" y="633" font-size="12" fill="var(--muted)">2. 15:35 트랙레코드 확정</text>
+                <text x="984" y="651" font-size="12" fill="var(--muted)">3. Kalman 승률·손익비 갱신</text>
+                <text x="984" y="669" font-size="12" fill="var(--muted)">4. 10일 손절제외·승리섹터</text>
+                <text x="984" y="693" font-size="12" fill="var(--c5)">익일 켈리 비중 자동 보정</text>
+              </g>
+              <path d="M 276 128 L 318 128" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#d-p)" class="flow-line"/>
+              <path d="M 276 294 L 318 294" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#d-p)" class="flow-line"/>
+              <path d="M 276 640 C 296 640, 296 534, 318 534" stroke="var(--warning)" stroke-width="1.8" fill="none" marker-end="url(#d-w)"/>
+              <path d="M 598 144 L 640 144" stroke="var(--warning)" stroke-width="1.8" fill="none" marker-end="url(#d-w)" class="flow-line"/>
+              <path d="M 598 346 L 640 346" stroke="var(--warning)" stroke-width="1.8" fill="none" marker-end="url(#d-w)"/>
+              <path d="M 598 534 L 640 534" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#d-p)"/>
+              <path d="M 928 144 L 970 144" stroke="var(--success)" stroke-width="2" fill="none" marker-end="url(#d-s)" class="flow-line"/>
+              <path d="M 1094 236 L 1094 250" stroke="var(--warning)" stroke-width="2" fill="none" marker-end="url(#d-w)" class="flow-line"/>
+              <path d="M 928 650 L 970 650" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#d-p)" class="flow-line"/>
+            </svg>
+          </div>
+
+          <!-- 3. APPLICATION -->
+          <div id="view-app" class="hidden" style="min-width:1060px;">
+            <svg viewBox="0 0 1240 760" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <marker id="a-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--primary)"/></marker>
+                <marker id="a-w" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--warning)"/></marker>
+                <marker id="a-s" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9z" fill="var(--success)"/></marker>
+              </defs>
+              <rect x="12" y="12" width="584" height="736" rx="13" fill="var(--bg)" stroke="var(--c1)" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="26" y="36" font-size="13" font-weight="700" fill="var(--c1)">APP A · Stock-News-and-Schedule (클라우드 퀀트 &amp; PWA)</text>
+              <rect x="644" y="12" width="584" height="736" rx="13" fill="var(--bg)" stroke="var(--c3)" stroke-width="1.6" stroke-dasharray="5 4"/>
+              <text x="658" y="36" font-size="13" font-weight="700" fill="var(--c3)">APP B · kiwoom-auto-trader (로컬 실전 자동매매 엔진)</text>
+
+              <g class="arch-node" data-id="app-a-disp" onclick="selectNode('app-a-disp')">
+                <rect class="node-bg" x="24" y="54" width="560" height="104" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+                <text x="36" y="77" font-size="13" font-weight="700" fill="var(--fg)">1. 오케스트레이션 (scripts/smart_dispatcher.py)</text>
+                <text x="36" y="97" font-size="12" fill="var(--muted)">• 주말 스킵 · 9대 action 분기 (daily_digest / market_alert / disclosure_alert)</text>
+                <text x="36" y="117" font-size="12" fill="var(--warning)">• 알림 성패 무관하게 generate_web.py (fatal=True) 항상 동시 빌드</text>
+              </g>
+              <g class="arch-node" data-id="app-a-rec" onclick="selectNode('app-a-rec')">
+                <rect class="node-bg" x="24" y="174" width="274" height="248" rx="10" fill="var(--card)" stroke="var(--c1)" stroke-width="1.6"/>
+                <text x="36" y="197" font-size="13" font-weight="700" fill="var(--fg)">2. 5-Track 채점 &amp; 시뮬레이터</text>
+                <text x="36" y="217" font-size="12" fill="var(--muted)">• src/recommender.py</text>
+                <text x="36" y="235" font-size="12" fill="var(--muted)">  - T1 종가 · T2 스윙(6스레드)</text>
+                <text x="36" y="253" font-size="12" fill="var(--muted)">  - T3 돌파(≥14%) · T4 눌림(+보충)</text>
+                <text x="36" y="271" font-size="12" fill="var(--muted)">  - T5 조건식 (+4 더블컨펌)</text>
+                <text x="36" y="293" font-size="12" fill="var(--c1)">• score_condition_items_only()</text>
+                <text x="36" y="313" font-size="12" fill="var(--muted)">• src/swing_simulator.py</text>
+                <text x="36" y="333" font-size="12" fill="var(--muted)">• src/kalman_kelly.py</text>
+                <text x="36" y="353" font-size="12" fill="var(--muted)">• src/risk_score.py · market_score</text>
+              </g>
+              <g class="arch-node" data-id="app-a-ext" onclick="selectNode('app-a-ext')">
+                <rect class="node-bg" x="310" y="174" width="274" height="248" rx="10" fill="var(--card)" stroke="var(--c2)" stroke-width="1.6"/>
+                <text x="322" y="197" font-size="13" font-weight="700" fill="var(--fg)">3. 수집 · 이벤트 · 공시 모듈</text>
+                <text x="322" y="217" font-size="12" fill="var(--muted)">• src/crawler.py (curl_cffi+폴백)</text>
+                <text x="322" y="237" font-size="12" fill="var(--muted)">• src/disclosure.py (OpenDART)</text>
+                <text x="322" y="257" font-size="12" fill="var(--muted)">• src/event_manager.py</text>
+                <text x="322" y="275" font-size="12" fill="var(--muted)">  (RED/YELLOW · 소각≥5%)</text>
+                <text x="322" y="295" font-size="12" fill="var(--muted)">• src/market_flow.py (AwakePlus)</text>
+                <text x="322" y="315" font-size="12" fill="var(--muted)">• src/calendar_view.py · digest.py</text>
+                <text x="322" y="335" font-size="12" fill="var(--muted)">• src/weather.py (Open-Meteo)</text>
+                <text x="322" y="365" font-size="12" fill="var(--c2)">@lru_cache + 다중 폴백 체인</text>
+              </g>
+              <g class="arch-node" data-id="app-a-tr" onclick="selectNode('app-a-tr')">
+                <rect class="node-bg" x="24" y="438" width="560" height="128" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                <text x="36" y="461" font-size="13" font-weight="700" fill="var(--fg)">4. 트랙레코드 검증 (track_record / swing / condition)</text>
+                <text x="36" y="483" font-size="12" fill="var(--muted)">• 09:05~15:20 미완성 일봉 조기확정 차단 → 15:35 이후 확정</text>
+                <text x="36" y="503" font-size="12" fill="var(--muted)">• 스윙 rule_v4 (+6%/+9%/-3%, 조기BE +3%→+0.3%, 5영업일)</text>
+                <text x="36" y="523" font-size="12" fill="var(--c1)">• 10일 손절종목 쿨다운 &amp; winning_sectors (+4점) 피드백</text>
+              </g>
+              <g class="arch-node" data-id="app-a-web" onclick="selectNode('app-a-web')">
+                <rect class="node-bg" x="24" y="582" width="560" height="148" rx="10" fill="var(--card)" stroke="var(--success)" stroke-width="1.6"/>
+                <text x="36" y="605" font-size="13" font-weight="700" fill="var(--fg)">5. 프레젠테이션 · 전달 (generate_web.py · architecture_view.py)</text>
+                <text x="36" y="627" font-size="12" fill="var(--muted)">• dist/index.html 정적 빌드 + sw.js / manifest.json PWA</text>
+                <text x="36" y="647" font-size="12" fill="var(--muted)">• PBKDF2-HMAC-SHA256 암호화: 일별손익(__DPNL_ENC__) &amp; 아키텍처(__ARCH_ENC__)</text>
+                <text x="36" y="667" font-size="12" fill="var(--success)">• 봇 파싱 DOM 보존 (.risk-score-num · #rec-closing/swing/breakout/condition)</text>
+                <text x="36" y="689" font-size="12" fill="var(--muted)">• telegram_sender.py (9대 정시 리포트 HTML 발송)</text>
+              </g>
+
+              <g class="arch-node" data-id="app-b-ui" onclick="selectNode('app-b-ui')">
+                <rect class="node-bg" x="656" y="54" width="560" height="104" rx="10" fill="var(--card)" stroke="var(--c3)" stroke-width="1.6"/>
+                <text x="668" y="77" font-size="13" font-weight="700" fill="var(--fg)">1. PyQt 데스크톱 UI &amp; 타이머 (main_gui.py / app_window.py)</text>
+                <text x="668" y="97" font-size="12" fill="var(--muted)">• Windows Mutex · timer_1s(매초 감시/진입) · timer_5s(잔고/WS 동기화)</text>
+                <text x="668" y="117" font-size="12" fill="var(--c3)">• 수동 단일매수 · 긴급 전량청산 · 15:35 마감리포트 · 19:48 야간청산 워커</text>
+              </g>
+              <g class="arch-node" data-id="app-b-dc" onclick="selectNode('app-b-dc')">
+                <rect class="node-bg" x="656" y="174" width="274" height="248" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
+                <text x="668" y="197" font-size="13" font-weight="700" fill="var(--fg)">2. 시그널 파싱 · 자금 배분</text>
+                <text x="668" y="217" font-size="12" fill="var(--muted)">• src/dashboard_client.py</text>
+                <text x="668" y="235" font-size="12" fill="var(--muted)">  - 25s 폴링 → 15:27 로컬폴백(125s)</text>
+                <text x="668" y="253" font-size="12" fill="var(--muted)">  - 누락 HTS 45s 초고속 채점</text>
+                <text x="668" y="275" font-size="12" fill="var(--warning)">• 4단계 리스크 컷오프</text>
+                <text x="668" y="293" font-size="12" fill="var(--muted)">  ≤40(85/82) · 41~60(90/85)</text>
+                <text x="668" y="311" font-size="12" fill="var(--muted)">  61~70(종가95·30%) · &gt;70(차단)</text>
+                <text x="668" y="331" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙×0.70, 125%스킵)</text>
+                <text x="668" y="351" font-size="12" fill="var(--muted)">• is_non_stock_instrument() 2중차단</text>
+                <text x="668" y="371" font-size="12" fill="var(--muted)">• src/swing_scanner.py · kalman_kelly</text>
+              </g>
+              <g class="arch-node" data-id="app-b-pm" onclick="selectNode('app-b-pm')">
+                <rect class="node-bg" x="942" y="174" width="274" height="248" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
+                <text x="954" y="197" font-size="13" font-weight="700" fill="var(--fg)">3. 포지션 · 주문 상태머신</text>
+                <text x="954" y="217" font-size="12" fill="var(--muted)">• src/position_manager.py (RLock)</text>
+                <text x="954" y="235" font-size="12" fill="var(--muted)">• 슬롯: 종가 1 + 스윙 2 = 총 3</text>
+                <text x="954" y="253" font-size="12" fill="var(--muted)">• 시드 감응: &lt;1천만(일괄) / ≥1천만(분할)</text>
+                <text x="954" y="275" font-size="12" fill="var(--error)">• 7대 진입 게이트 검증</text>
+                <text x="954" y="295" font-size="12" fill="var(--muted)">• 청산: 08:00 NXT(+3%)·09:00:15</text>
+                <text x="954" y="313" font-size="12" fill="var(--muted)">  TP1(40%)·TP2 무제한트레일링·조기BE</text>
+                <text x="954" y="335" font-size="12" fill="var(--warning)">• 가드: 09:00~05 휩소유예·15초확정</text>
+                <text x="954" y="355" font-size="12" fill="var(--muted)">  비상손절(-3.5%/-4.5%) 즉시우회</text>
+              </g>
+              <g class="arch-node" data-id="app-b-api" onclick="selectNode('app-b-api')">
+                <rect class="node-bg" x="656" y="438" width="560" height="128" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.6"/>
+                <text x="668" y="461" font-size="13" font-weight="700" fill="var(--fg)">4. 브로커리지 어댑터 (src/kiwoom_api.py)</text>
+                <text x="668" y="483" font-size="12" fill="var(--muted)">• 12 REST TRs · _token_lock(401/8005 자동갱신) · 계좌 1.15s 유량제어</text>
+                <text x="668" y="503" font-size="12" fill="var(--error)">• 주문 allow_retry=False · 시장가[KRX] / 지정가[SOR, NXT] 라우팅</text>
+                <text x="668" y="523" font-size="12" fill="var(--primary)">• WS 상시 04/0B/0D(1.5s 쿨다운) + 단발 CNSRLST/CNSRREQ</text>
+              </g>
+              <g class="arch-node" data-id="app-b-infra" onclick="selectNode('app-b-infra')">
+                <rect class="node-bg" x="656" y="582" width="560" height="148" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
+                <text x="668" y="605" font-size="13" font-weight="700" fill="var(--fg)">5. 영속화 · 대사 · 알림 · 동기화</text>
+                <text x="668" y="627" font-size="12" fill="var(--muted)">• Atomic JSON: positions.json / trade_history.json (.tmp → replace)</text>
+                <text x="668" y="647" font-size="12" fill="var(--muted)">• 실계좌 대사: verify_real_account_fills(2s후) + ka10073/kt00007 부분합</text>
+                <text x="668" y="667" font-size="12" fill="var(--muted)">• PBKDF2-HMAC-SHA256 암호화 미러 → live_trade_telemetry.json</text>
+                <text x="668" y="689" font-size="12" fill="var(--c3)">• 장외(20:05~07:59) &amp; 동시호가(15:15~15:32) 포지션 오삭제 차단</text>
+              </g>
+              <path d="M 160 158 L 160 172" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#a-p)"/>
+              <path d="M 446 158 L 446 172" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#a-p)"/>
+              <path d="M 304 422 L 304 436" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#a-p)"/>
+              <path d="M 304 566 L 304 580" stroke="var(--success)" stroke-width="1.8" fill="none" marker-end="url(#a-s)"/>
+              <path d="M 794 158 L 794 172" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#a-p)"/>
+              <path d="M 1078 158 L 1078 172" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#a-p)"/>
+              <path d="M 930 298 L 940 298" stroke="var(--warning)" stroke-width="2" fill="none" marker-end="url(#a-w)" class="flow-line"/>
+              <path d="M 1078 422 L 1078 436" stroke="var(--warning)" stroke-width="2" fill="none" marker-end="url(#a-w)" class="flow-line"/>
+              <path d="M 936 566 L 936 580" stroke="var(--primary)" stroke-width="1.8" fill="none" marker-end="url(#a-p)"/>
+              <path d="M 584 656 C 620 656, 610 264, 654 264" stroke="var(--success)" stroke-width="2.2" fill="none" marker-end="url(#a-s)" class="flow-line"/>
+              <path d="M 654 672 C 618 672, 624 640, 586 640" stroke="var(--primary)" stroke-width="1.8" stroke-dasharray="4 3" fill="none" marker-end="url(#a-p)"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSPECTOR -->
+    <div class="card inspector">
+      <div class="insp-top">
+        <span style="font-size:12px;font-weight:800;color:var(--primary);">엔지니어링 인스펙터</span>
+        <span id="insp-badge" class="badge">요약</span>
+      </div>
+      <h3 id="insp-title" style="margin:0;font-size:15px;font-weight:800;">로컬 실전 자동매매봇</h3>
+      <p id="insp-desc" style="margin:0;font-size:12px;color:var(--muted);"></p>
+      <div class="insp-box">
+        <div class="insp-label">정확한 파일 · 모듈 · 엔드포인트</div>
+        <div id="insp-files" class="insp-val mono"></div>
+      </div>
+      <div class="insp-box">
+        <div class="insp-label">프로토콜 · 주기 · 락/유량제어</div>
+        <div id="insp-proto" class="insp-val"></div>
+      </div>
+      <div class="insp-box">
+        <div class="insp-label">실전 안전장치 &amp; 엣지케이스 가드</div>
+        <ul id="insp-points" class="insp-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEXT PANELS -->
+  <div id="panel-overview" class="cards-4">
+    <div class="mini-card">
+      <div style="font-size:12px;font-weight:800;color:var(--c1);margin-bottom:4px;">핵심 아키텍처 철학</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">클라우드 분석 + 로컬 실전 분리</div>
+      <div style="font-size:12px;color:var(--muted);">수집·채점·알림·배포는 GitHub 무료 클라우드에서 24/7 구동하고, 계좌 키와 주문 실행만 로컬 Windows PC에 격리했습니다.</div>
+    </div>
+    <div class="mini-card">
+      <div style="font-size:12px;font-weight:800;color:var(--success);margin-bottom:4px;">핵심 하루 매매 루프</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">15:10 채점 → 15:25 매수 → 익일 청산</div>
+      <div style="font-size:12px;color:var(--muted);">15:10 클라우드가 AI 점수·리스크·비중을 배포하면, 15:25 로컬 봇이 자동 매수하고 08:00 NXT·09:00:15·트레일링으로 청산합니다.</div>
+    </div>
+    <div class="mini-card">
+      <div style="font-size:12px;font-weight:800;color:var(--error);margin-bottom:4px;">3대 실전 안전장치</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">다중 폴백 · 중복차단 · 시간대 가드</div>
+      <div style="font-size:12px;color:var(--muted);">웹 장애 시 15:27 로컬 폴백, 주문 TR 재시도 금지·1.15초 유량제어·5분 휩소유예·15초 손절확정으로 실전 사고를 막습니다.</div>
+    </div>
+    <div class="mini-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;">
+      <div>
+        <div style="font-size:12px;font-weight:800;color:var(--primary);margin-bottom:4px;">상세 설계도 바로가기</div>
+        <div style="font-size:13px;font-weight:700;">엔지니어링 상세 스펙 탐색</div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">
+        <button class="zbtn" onclick="switchTab('infra')">① 인프라·TR 12종 →</button>
+        <button class="zbtn" onclick="switchTab('data')">② 데이터·15 JSON →</button>
+        <button class="zbtn" onclick="switchTab('app')">③ 상태머신·청산 →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-infra" class="hidden cards-2">
+    <div class="card">
+      <div class="card-head"><h3 class="card-title">키움 실전 REST TR 12종 &amp; 유량제어</h3><span class="mono" style="font-size:12px;color:var(--error);">api.kiwoom.com</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>TR</th><th>Endpoint</th><th>제한</th><th>역할 및 안전 규칙</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" style="color:var(--warning);font-weight:700;">kt00001</td><td class="mono">/dostk/acnt</td><td>1.15s</td><td>예수금 조회 (`100stk_ord_alow_amt`)</td></tr>
+          <tr><td class="mono" style="color:var(--warning);font-weight:700;">kt00018</td><td class="mono">/dostk/acnt</td><td>1.15s</td><td>잔고 조회 (장외·동시호가 빈응답 오삭제 차단)</td></tr>
+          <tr><td class="mono" style="color:var(--warning);font-weight:700;">ka10073 / kt00007</td><td class="mono">/dostk/acnt</td><td>1.15s</td><td>일별 실현손익 + 체결시각(`ord_tm`) 대사</td></tr>
+          <tr><td class="mono" style="color:var(--error);font-weight:700;">kt10000 / kt10001</td><td class="mono">/dostk/ordr</td><td>No Retry</td><td>매수/매도 (`allow_retry=False`, `[KRX]` / `[SOR,NXT]`)</td></tr>
+          <tr><td class="mono" style="color:var(--primary);font-weight:700;">ka10001</td><td class="mono">/dostk/stkinfo</td><td>0.10s</td><td>현재가 (장외 `_AL` 통합시세 우선)</td></tr>
+          <tr><td class="mono" style="color:var(--primary);font-weight:700;">ka10059</td><td class="mono">/dostk/stkinfo</td><td>0.30s</td><td>외인·진성기관(투신/연기금/사모/보험) 수급</td></tr>
+          <tr><td class="mono" style="color:var(--primary);font-weight:700;">ka10081 / ka10080</td><td class="mono">/dostk/chart</td><td>0.25s</td><td>일봉(`[:5/:20/:60]`) · 3/5분봉</td></tr>
+          <tr><td class="mono" style="color:var(--primary);font-weight:700;">ka90008 / ka90013</td><td class="mono">/dostk/mrkcond</td><td>0.30s</td><td>장중 30분 프로그램 순매수 (`≤-5억` 차단)</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h3 class="card-title">GitHub Actions 6대 워크플로우</h3><span class="mono" style="font-size:12px;color:var(--c1);">ubuntu-latest · Py 3.11</span></div>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>워크플로우</th><th>트리거</th><th>Timeout</th><th>Secrets / Cache / Concurrency</th></tr></thead>
+        <tbody>
+          <tr><td class="mono" style="color:var(--warning);font-weight:700;">smart-alert.yml</td><td>dispatch (9 actions)</td><td>8m / 5m</td><td>DART·TG·PNL_CAL·GH / state v6 / pages 직렬</td></tr>
+          <tr><td class="mono" style="color:var(--success);font-weight:700;">deploy-web.yml</td><td>push·dispatch</td><td>15m / 5m</td><td>DART·TG·PNL_CAL·GH / state v6 / pages 직렬</td></tr>
+          <tr><td class="mono">market-score.yml</td><td>dispatch (4 modes)</td><td>8m</td><td>TG·GH / pip cache</td></tr>
+          <tr><td class="mono">disclosure-alert.yml</td><td>dispatch (morning)</td><td>10m</td><td>DART·TG / state v4</td></tr>
+          <tr><td class="mono">daily-telegram.yml</td><td>dispatch</td><td>default</td><td>TG</td></tr>
+          <tr><td class="mono">manual-check.yml</td><td>dispatch</td><td>default</td><td>TG</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div id="panel-data" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div class="card-head">
+        <h3 class="card-title">15개 영속 데이터 저장소(JSON) 스키마 카탈로그</h3>
+        <input id="schema-search" class="search-inp" type="text" placeholder="파일명·키·모듈 검색..." oninput="filterSchemaTable()" />
+      </div>
+      <div class="tbl-wrap"><table id="schema-table">
+        <thead><tr><th>파일</th><th>핵심 키</th><th>생산자</th><th>소비자</th><th>보존/쓰기</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">data/betting_track_record.json</td><td class="mono">history[{date,picks[score,gap_pct,high_pct,plan_return_pct]}]</td><td>track_record.py</td><td>generate_web, kalman_kelly</td><td>Atomic · 30d</td></tr>
+          <tr><td class="mono">data/swing_track_record.json</td><td class="mono">history[{date,picks[entry_price,rule_v(4),status,holding_days]}]</td><td>swing_track_record.py</td><td>generate_web, recommender</td><td>Atomic · 35d</td></tr>
+          <tr><td class="mono">data/condition_track_record.json</td><td class="mono">history[{date,cond_name,picks[is_double_confirmed]}]</td><td>condition_track_record.py</td><td>generate_web</td><td>Atomic · 60건</td></tr>
+          <tr><td class="mono">data/daily_market_meta.json</td><td class="mono">{"YYYY-MM-DD":{ai_risk_score}}</td><td>generate_web.py</td><td>generate_web.py</td><td>Atomic · Git</td></tr>
+          <tr><td class="mono">data/event_risk_cache.json</td><td class="mono">overnight_risk(RED/YELLOW), burn_catalysts, stock_boost_map</td><td>event_manager.py</td><td>recommender, position_manager</td><td>Atomic · Git</td></tr>
+          <tr><td class="mono">data/event_track_record.json</td><td class="mono">{"corp_date":{ratio_pct≥5%,cum_ret_pct,max_ret_pct}}</td><td>event_manager.py</td><td>event_manager.py</td><td>Atomic · Git</td></tr>
+          <tr><td class="mono">data/global_event_master.json</td><td class="mono">bok_mpc_meetings, msci_rebalancing, global_industry_expos</td><td>정적 마스터</td><td>event_manager.py</td><td>Git 수동</td></tr>
+          <tr><td class="mono">data/market_flow_cache.json</td><td class="mono">sectors[{sector_name,stars,total_volume_eok,stocks[]}]</td><td>market_flow.py</td><td>generate_web, 폴백</td><td>Atomic · Git</td></tr>
+          <tr><td class="mono">data/web_disclosure_cache.json</td><td class="mono">seen[-300:], buyback_cards[:30], earnings_cards[:30]</td><td>generate_web.py</td><td>generate_web, event_manager</td><td>Atomic · Git</td></tr>
+          <tr><td class="mono">state/disclosure_state.json</td><td class="mono">seen[-3000:], ir_dates</td><td>disclosure.py</td><td>disclosure.py</td><td>GH Cache v6</td></tr>
+          <tr><td class="mono" style="color:var(--primary);">data/kiwoom_condition_cache.json</td><td class="mono">cond_name, seq, codes[], items[], updated_at</td><td>DashboardClient</td><td>recommender(T5), 봇</td><td>Contents PUT</td></tr>
+          <tr><td class="mono" style="color:var(--primary);">data/live_trade_telemetry.json</td><td class="mono">{encrypted:true, payload:b64(salt+nonce+HMAC+CTR)}</td><td>position_manager.py</td><td>generate_web(복호화)</td><td>PBKDF2</td></tr>
+          <tr><td class="mono" style="color:var(--c3);">bot/data/positions.json</td><td class="mono">{code:{track,entry_price,remaining_qty,highest_price,pending_ah_tp1_qty}}</td><td>position_manager.py</td><td>position_manager, GUI</td><td>Atomic</td></tr>
+          <tr><td class="mono" style="color:var(--c3);">bot/data/trade_history.json</td><td class="mono">[{timestamp,code,action(11종),qty,pnl_won,synced_from_kiwoom}]</td><td>position_manager.py</td><td>GUI, telemetry</td><td>Atomic·대사</td></tr>
+          <tr><td class="mono" style="color:var(--c3);">bot/data/master_codes.json</td><td class="mono">{codes,markets,market_caps,amounts} (2,879)</td><td>마스터 갱신</td><td>kiwoom_api</td><td>로컬 캐시</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div id="panel-app" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+    <div class="card">
+      <div class="card-head"><h3 class="card-title">07:35 ~ 20:05 KST 10단계 시간대별 상태머신 &amp; 방어 가드</h3><span class="mono" style="font-size:12px;color:var(--error);">position_manager.py</span></div>
+      <div class="cards-5">
+        <div class="state-card"><div class="mono" style="font-weight:700;color:var(--muted);">① 20:05~07:59</div><div style="font-weight:700;">장외 배치 방어</div><div style="font-size:11px;color:var(--muted);">kt00018 빈응답 오삭제 차단, 고점 매수가 고정</div></div>
+        <div class="state-card" style="border-color:var(--c2);"><div class="mono" style="font-weight:700;color:var(--c2);">② 08:00~08:49</div><div style="font-weight:700;">NXT 프리마켓(3s)</div><div style="font-size:11px;color:var(--muted);">_AL 시세, 고점 동결, 종가 +3%↑ SOR→NXT 지정가</div></div>
+        <div class="state-card" style="border-color:var(--error);"><div class="mono" style="font-weight:700;color:var(--error);">③ 08:50~09:00:14</div><div style="font-weight:700;">개장 경계 차단</div><div style="font-size:11px;color:var(--muted);">동시호가 오유입 &amp; 09:00:00 전일종가 착시 하드블록</div></div>
+        <div class="state-card" style="border-color:var(--warning);"><div class="mono" style="font-weight:700;color:var(--warning);">④ 09:00:15</div><div style="font-weight:700;">종가 전량청산</div><div style="font-size:11px;color:var(--muted);">보유 1일↑ 종가베팅 잔량 KRX 시장가 전량 청산</div></div>
+        <div class="state-card" style="border-color:var(--warning);"><div class="mono" style="font-weight:700;color:var(--warning);">⑤ 09:00:15~04:59</div><div style="font-weight:700;">5분 휩소 유예</div><div style="font-size:11px;color:var(--muted);">일반손절 유예, 비상손절(-3.5%/-4.5%)·보호선 즉시우회</div></div>
+        <div class="state-card" style="border-color:var(--success);"><div class="mono" style="font-weight:700;color:var(--success);">⑥ 09:05~15:30</div><div style="font-weight:700;">정규장 0.1s WS</div><div style="font-size:11px;color:var(--muted);">일반손절 15초 연속이탈 확인, 09:00~30 조건WS 억제</div></div>
+        <div class="state-card" style="border-color:var(--primary);"><div class="mono" style="font-weight:700;color:var(--primary);">⑦ 15:13~15:29</div><div style="font-weight:700;">시드 감응형 진입</div><div style="font-size:11px;color:var(--muted);">25s 폴링→15:27 로컬폴백(125s), 7대 진입게이트</div></div>
+        <div class="state-card"><div class="mono" style="font-weight:700;color:var(--c1);">⑧ 15:35~15:45</div><div style="font-weight:700;">마감 대사·확정</div><div style="font-size:11px;color:var(--muted);">웹 트랙레코드 확정 + ka10073 7일 실현손익 리포트</div></div>
+        <div class="state-card" style="border-color:var(--c5);"><div class="mono" style="font-weight:700;color:var(--c5);">⑨ 16:00~19:59</div><div style="font-weight:700;">야간 지정가(3s)</div><div style="font-size:11px;color:var(--muted);">SOR→NXT 60s 쿨다운, pending_ah_tp1_qty 보호</div></div>
+        <div class="state-card" style="border-color:var(--error);"><div class="mono" style="font-weight:700;color:var(--error);">⑩ 19:48~19:53</div><div style="font-weight:700;">야간 글로벌 방어</div><div style="font-size:11px;color:var(--muted);">NQ=F≤-1.5%·VIX·16악재 → cur*0.997 지정가 청산</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const NODE_DATA = {
+  'ov-trigger': { badge: '요약 · ① 트리거', title: '정시 스케줄러 (cron-job.org / Cloudflare)', desc: '평일 07:00~19:40 9대 KST 정각에 GitHub Actions smart-alert.yml을 호출합니다.', files: 'CRON_SETUP_GUIDE.md · smart-alert.yml', proto: 'HTTPS POST (workflow_dispatch)', points: ['실전 SLA·보안 기준 Cloudflare Workers 전환 권장', '주말 서버 자동 스킵'] },
+  'ov-engine': { badge: '요약 · ② AI 분석', title: '클라우드 AI 퀀트 엔진 (GitHub Actions)', desc: '시세·DART·거시 수집 후 리스크 v2.0, 5-Track, 칼만-켈리 비중을 산출합니다.', files: 'scripts/smart_dispatcher.py · src/recommender.py', proto: 'ubuntu-latest · Python 3.11', points: ['위험공시 26종·윗꼬리·이격과열 공통 필터', '트랙레코드 Git 자동 영속화'] },
+  'ov-pages': { badge: '요약 · ③ 대시보드', title: '정적 PWA 웹 대시보드 (GitHub Pages)', desc: 'dist/index.html을 배포해 모바일 조회와 매매봇 실시간 시그널 원천 역할을 겸합니다.', files: 'generate_web.py · src/architecture_view.py', proto: 'HTTPS CDN · ?_nocache 우회', points: ['일별손익 및 개발자 아키텍처 탭 PBKDF2-HMAC-SHA256 암호화'] },
+  'ov-user': { badge: '요약 · ④ 사용자', title: '사용자 단말 & 텔레그램 알림', desc: '9대 정기 브리핑과 로컬 실전 체결·익절·비상손절 푸시를 모바일로 수신합니다.', files: 'src/telegram_sender.py · src/notifier.py', proto: 'Telegram Bot API + Mobile PWA', points: ['PC 꺼져도 클라우드 9대 알림 무중단 동작'] },
+  'ov-bot': { badge: '요약 · ⑤ 실전 봇', title: '로컬 실전 자동매매봇 (kiwoom-auto-trader)', desc: 'Windows PC에서 24/5 구동되며 대시보드 파싱·HTS 조건검색식 병합·자동 진입/청산을 집행합니다.', files: 'main_gui.py · src/position_manager.py · dashboard_client.py', proto: 'PyQt GUI + WS 0.1s + 3중 RLock', points: ['15:27 지연 시 로컬 125s 폴백', 'Global\\BiniStock_KiwoomAutoTrader_Mutex 단일실행'] },
+  'ov-kiwoom': { badge: '요약 · ⑥ 증권사', title: '키움증권 실전 게이트웨이 (KRX · NXT)', desc: '12개 실전 REST TR과 WebSocket 실시간 체결틱·조건검색식을 연결합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: 'REST (계좌 1.15s) + WSS (:10000)', points: ['주문 TR allow_retry=False 중복체결 차단', '시장가[KRX] / 지정가[SOR, NXT] 분리'] },
+  'ov-loop': { badge: '요약 · ⑦ 피드백', title: '성과 검증 & 칼만-켈리 자가학습 폐루프', desc: '15:35 트랙레코드 확정과 ka10073 실계좌 대사로 익일 비중을 자동 보정합니다.', files: 'src/kalman_kelly.py · track_record.py · trade_history.json', proto: 'Closed-Loop Quant Calibration', points: ['연패 시 자동 비중 축소, 10일 손절종목 재진입 차단'] },
+  'infra-cron': { badge: 'ZONE A · 현행', title: 'cron-job.org', desc: '9대 KST 정각에 smart-alert.yml workflow_dispatch를 호출하는 외부 무료 크론입니다.', files: 'CRON_SETUP_GUIDE.md · smart-alert.yml', proto: 'HTTPS POST · 평일 9회', points: ['GUI 토글·TEST RUN 간편', '연속 실패 시 자동 비활성화 주의'] },
+  'infra-cf': { badge: 'ZONE A · 권장', title: 'Cloudflare Workers Cron', desc: '단일 통합 Cron(*/5)으로 9대 KST 시간대를 Secrets 암호화·3회 재시도로 호출합니다.', files: 'wrangler.toml · src/index.ts (권장)', proto: 'Edge Cron → GitHub REST API', points: ['무료 10만 req/일 · 공휴일 스킵 코드화'] },
+  'infra-gha-smart': { badge: 'ZONE B · CI/CD', title: 'smart-alert.yml', desc: 'smart_dispatcher.py 실행 후 알림 성패와 무관하게 웹 대시보드를 항상 동시 빌드합니다.', files: '.github/workflows/smart-alert.yml', proto: '8m dispatch / 5m deploy · state/ cache v6', points: ['data/*.json 자동 커밋 + rebase 3회 재시도'] },
+  'infra-gha-pages': { badge: 'ZONE B · CDN', title: 'deploy-web.yml & GitHub Pages', desc: '코드/데이터 푸시 시 15분 타임아웃으로 PWA 대시보드를 빌드·배포합니다.', files: '.github/workflows/deploy-web.yml', proto: 'concurrency: pages (non-cancel)', points: ['14:50~15:30 조건식 푸시 시 즉시 재빌드'] },
+  'infra-repo': { badge: 'ZONE B · Git', title: 'GitHub Dual Repositories', desc: '웹(binistock)과 봇(kiwoom-auto-trader) 저장소를 분리하고 JSON으로 연동합니다.', files: 'Stock-News-and-Schedule/ · kiwoom-auto-trader/', proto: 'Git HTTPS · Contents API PUT', points: ['.env 키값 .gitignore 격리'] },
+  'infra-ext-naver': { badge: 'ZONE C · 시세', title: '국내외 시세·수급·차트 API', desc: 'Naver, Yahoo v8, CNN F&G, AwakePlus, FinanceDataReader 폴백 체인입니다.', files: 'src/recommender.py · risk_score.py · market_flow.py', proto: 'HTTPS REST / XML (2.5~10s)', points: ['실시간 풀 <50건 시 fdr.StockListing 폴백'] },
+  'infra-ext-dart': { badge: 'ZONE C · 공시', title: 'OpenDART & 글로벌 경제 캘린더', desc: 'OpenDART 공시와 curl_cffi Chrome 위장 Investing.com 크롤러입니다.', files: 'src/disclosure.py · src/crawler.py', proto: 'curl_cffi + FF/TE/Naver 3중 폴백', points: ['status=014 시 seen 미기록 재시도'] },
+  'infra-ext-tg': { badge: 'ZONE C · 알림', title: 'Telegram Bot API & Open-Meteo', desc: '정기 리포트, 체결 푸시, 서울 날씨 브리핑을 제공합니다.', files: 'src/telegram_sender.py · notifier.py · weather.py', proto: 'HTTPS POST', points: ['긴 메시지 자동 분할'] },
+  'infra-local-qt': { badge: 'ZONE D · GUI', title: 'Qt Main Thread & Mutex', desc: 'Windows Named Mutex 단일 실행과 timer_1s/timer_5s 루프를 구동합니다.', files: 'main_gui.py · src/gui/app_window.py', proto: 'Global\\BiniStock_KiwoomAutoTrader_Mutex', points: ['QTextEditLogger pyqtSignal 스레드 안전 로그'] },
+  'infra-local-workers': { badge: 'ZONE D · 스레드', title: '백그라운드 스레드 & 3중 RLock', desc: 'WS 0.1s 데몬, 조건식 동기화, 19:48 야간청산 워커를 RLock으로 직렬화합니다.', files: 'src/kiwoom_api.py · position_manager.py', proto: '_token_lock · _http_lock · pm._lock', points: ['09:00~09:30 보유 중 조건식 WS 억제'] },
+  'infra-local-sec': { badge: 'ZONE D · 저장소', title: '로컬 보안 · 원자적 JSON', desc: '.env 격리, positions/trade_history 원자 교체, PBKDF2 텔레메트리 미러링을 수행합니다.', files: '.env · data/positions.json · trade_history.json', proto: '.tmp flush → Path.replace', points: ['정전 시 JSON 파손 제로'] },
+  'infra-local-bridge': { badge: 'ZONE D · 브리지', title: 'Zero-Downtime 다중 폴백 브리지', desc: '웹 지연 시 로컬 dist/ → 15:27 recommender.py 125s 격리 폴백으로 전환합니다.', files: 'src/dashboard_client.py · git_sync.py', proto: 'HTTPS → Local → Subprocess → Git', points: ['25s 폴링 · 45s 초고속 조건식 채점'] },
+  'infra-kw-rest': { badge: 'ZONE E · REST', title: 'Kiwoom REST API (12 TRs)', desc: '계좌 1.15s 스로틀링, 401/8005 토큰 자동갱신, 주문 allow_retry=False를 강제합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: 'https://api.kiwoom.com', points: ['시장가[KRX] / 지정가[SOR, NXT] 분리'] },
+  'infra-kw-ws': { badge: 'ZONE E · WS', title: 'Kiwoom WebSocket (:10000)', desc: '상시 04/0B/0D 실시간 틱과 단발 CNSRLST/CNSRREQ 조건식을 처리합니다.', files: 'src/kiwoom_api.py (KiwoomWSClient)', proto: 'wss://api.kiwoom.com:10000/api/dostk/websocket', points: ['코드별 1.5s 쿨다운 · PING 에코'] },
+  'data-in-pool': { badge: '데이터 ①', title: 'KRX 실시간 종목 풀 & OHLCV', desc: 'Naver 시총/상승 풀 + Top60 polling + fchart 65일봉/420분봉을 수집합니다.', files: 'src/recommender.py', proto: 'Naver → fdr.StockListing 폴백', points: ['보통주(끝자리 0) 외 ETF/스팩/리츠 차단'] },
+  'data-in-macro': { badge: '데이터 ①', title: '글로벌 거시 · 이벤트 · 수급', desc: 'NQ=F, ^TNX, SOX, VIX, FX, CNN F&G, AwakePlus 섹터 수급을 수집합니다.', files: 'src/risk_score.py · crawler.py', proto: '@lru_cache(32) + 3중 폴백', points: ['장애 시 안전한 중립값 폴백'] },
+  'data-in-dart': { badge: '데이터 ①', title: 'DART 공시 · 26종 위험필터', desc: '유상증자·CB/BW·감자·거래정지 등 26개 toxic_keywords와 뉴스 촉매를 판별합니다.', files: 'src/disclosure.py · recommender.py', proto: 'OpenDART + Naver News(30)', points: ['T1/5 7일, T2/4 14일 위험공시 차단'] },
+  'data-in-kw': { badge: '데이터 ①', title: '키움 실전 실시간 스트림', desc: '계좌·진성기관(ka10059)·프로그램(ka90008)·5분봉(ka10080)·조건식을 수집합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: '12 TRs + WSS', points: ['프로그램 30분 순매수 -5억 이하 차단'] },
+  'data-proc-risk': { badge: '데이터 ②', title: 'AI Risk Score v2.0 (10-Factor)', desc: '10개 지표 + 국장 디커플링 +8점으로 0~100점 리스크와 4단계 레짐을 판정합니다.', files: 'src/risk_score.py · config.py', proto: 'compute_risk_score()', points: ['≤40(85/82)·41~60(90/85)·61~70(95/30%)·>70(차단)'] },
+  'data-proc-5track': { badge: '데이터 ②', title: '5-Track + 조건식(+4) 채점', desc: 'Track 1~5 + 스윙 보충 + 더블컨펌(+4.0) 및 공통 캡(74/84)을 적용합니다.', files: 'src/recommender.py', proto: '100점 정량 수식', points: ['위험공시/F뉴스 74캡, 이격/SR 84캡'] },
+  'data-proc-kelly': { badge: '데이터 ②', title: 'Kalman-Kelly & 방식 C', desc: '칼만 필터 승률/손익비 추정으로 [25%~72%] 투입비중과 종목별 예산을 산출합니다.', files: 'src/kalman_kelly.py', proto: 'Prior(0.73, P=0.04)', points: ['일평균 수익률로 상관손실 과증폭 방지'] },
+  'data-proc-track': { badge: '데이터 ②', title: '트랙레코드 & 체결 대사', desc: '15:35 확정 가드와 ka10073+kt00007 부분합 중복제거를 수행합니다.', files: 'src/track_record.py · position_manager.py', proto: '>=15:35 KST 확정', points: ['10일 손절종목 재진입 쿨다운'] },
+  'data-st-track': { badge: '데이터 ③', title: '웹 트랙레코드 · 메타 (6종)', desc: '종가/스윙/조건식 성과와 시황 메타를 Atomic JSON + Git 커밋으로 보관합니다.', files: 'Stock-News-and-Schedule/data/*.json', proto: 'Atomic + Git [skip ci]', points: ['종가 30d / 스윙 35d / 조건식 60건'] },
+  'data-st-event': { badge: '데이터 ③', title: '이벤트 · 공시 캐시 (4종)', desc: '오버나잇 RED/YELLOW 리스크, 소각≥5% 추적, DART 중복방지 캐시입니다.', files: 'data/event_*.json · state/disclosure_state.json', proto: 'Git JSON + GH Cache v6', points: ['RED 시 월~목 종가 매수 차단'] },
+  'data-st-bridge': { badge: '데이터 ③', title: '양방향 브리지 & 암호화 (2종)', desc: '조건식 캐시와 PBKDF2-HMAC-SHA256 암호화 텔레메트리를 공유합니다.', files: 'data/kiwoom_condition_cache.json · live_trade_telemetry.json', proto: 'Contents PUT · PBKDF2 100k', points: ['계좌번호·키값 제거 후 암호화'] },
+  'data-st-bot': { badge: '데이터 ③', title: '로컬 매매봇 원장 (3종)', desc: 'positions(30필드), trade_history(11액션), master_codes(2,879)를 관리합니다.', files: 'kiwoom-auto-trader/data/*.json', proto: 'Atomic .tmp→replace', points: ['pending_ah_tp1_qty로 야간 체결 추적'] },
+  'data-out-html': { badge: '데이터 ④', title: 'HTML/DOM 파싱 계약', desc: 'dist/index.html에 봇 파싱 앵커와 암호화 페이로드(__DPNL_ENC__, __ARCH_ENC__)를 내장합니다.', files: 'generate_web.py', proto: 'SSR Static HTML', points: ['암호화 영역은 평문 0바이트 노출'] },
+  'data-out-dc': { badge: '데이터 ④', title: 'DashboardClient 소비기', desc: 'HTML Regex와 __COND_JSON__을 병합해 DOUBLE_CONFIRMED와 주문수량을 산출합니다.', files: 'kiwoom-auto-trader/src/dashboard_client.py', proto: 'Live → Local → Subprocess', points: ['125% 초과 고가주 스킵'] },
+  'data-out-tg': { badge: '데이터 ④', title: '텔레그램 통합 리포팅', desc: '9대 정기 리포트와 실시간 체결·경고를 발송합니다.', files: 'src/telegram_sender.py · notifier.py', proto: 'Telegram Bot API', points: ['비상손절 시 즉시 푸시'] },
+  'data-out-loop': { badge: '데이터 ④', title: '자가학습 폐루프', desc: '실전 체결·트랙레코드가 칼만-켈리·손절쿨다운·승리섹터로 환류됩니다.', files: 'src/kalman_kelly.py · track_record.py', proto: 'Closed-Loop Feedback', points: ['과최적화 및 파산위험 통제'] },
+  'app-a-disp': { badge: 'APP A · 오케스트레이션', title: 'smart_dispatcher.py', desc: '9대 action 분기 후 알림 성패와 무관하게 generate_web.py를 항상 빌드합니다.', files: 'scripts/smart_dispatcher.py', proto: '알림 fatal=False, 웹 fatal=True', points: ['주말 자동 스킵'] },
+  'app-a-rec': { badge: 'APP A · 퀀트', title: '5-Track 채점 & 시뮬레이터', desc: 'Track 1~5, 스윙 보충, 더블컨펌(+4), 리스크 v2.0, 칼만-켈리를 수행합니다.', files: 'src/recommender.py · risk_score.py · kalman_kelly.py', proto: '6-Thread Pool', points: ['전 트랙 동일 필터 적용'] },
+  'app-a-ext': { badge: 'APP A · 수집', title: '크롤러 · DART · 이벤트', desc: '외부 시세·공시·경제캘린더·소각·섹터수급을 폴백 체인으로 수집합니다.', files: 'src/crawler.py · disclosure.py · event_manager.py', proto: 'curl_cffi + 폴백', points: ['오버나잇 리스크 산출'] },
+  'app-a-tr': { badge: 'APP A · 검증', title: '트랙레코드 3종', desc: '15:35 이후 일봉으로만 당일 성과를 확정하고 승리 섹터를 피드백합니다.', files: 'src/track_record.py · swing_track_record.py', proto: '>=15:35 확정 가드', points: ['장중 조기확정 차단'] },
+  'app-a-web': { badge: 'APP A · 전달', title: 'PWA 빌더 & 암호화 탭', desc: 'dist/index.html, 일별손익 암호화, 개발자 아키텍처 암호화 탭을 빌드합니다.', files: 'generate_web.py · src/architecture_view.py', proto: 'Static Site + PBKDF2', points: ['DashboardClient 파싱 호환 보장'] },
+  'app-b-ui': { badge: 'APP B · UI', title: 'PyQt 데스크톱 GUI', desc: '단일 인스턴스 Mutex와 1s/5s 타이머로 매매 루프를 제어합니다.', files: 'main_gui.py · src/gui/app_window.py', proto: 'Qt Main Thread', points: ['수동 매수·긴급 전량청산'] },
+  'app-b-dc': { badge: 'APP B · 시그널', title: 'DashboardClient & 스캐너', desc: '라이브 파싱, 로컬 폴백(125s/45s), 4단계 컷오프, 방식 C 배분을 담당합니다.', files: 'src/dashboard_client.py · swing_scanner.py', proto: 'Live → Local Fallback', points: ['비보통주 2중 차단'] },
+  'app-b-pm': { badge: 'APP B · 상태머신', title: 'SwingPositionManager', desc: '07:35~20:05 10단계 상태머신과 종가 1 + 스윙 2 슬롯을 총괄합니다.', files: 'src/position_manager.py · config.py', proto: 'RLock 직렬화', points: ['5분 휩소유예 vs 비상손절(-3.5%/-4.5%) 즉시우회', '15초 연속 손절 확인'] },
+  'app-b-api': { badge: 'APP B · API', title: 'KiwoomRealClient & WSClient', desc: '12 REST TR과 상시/단발 WebSocket을 유량제어·토큰자동갱신과 함께 제공합니다.', files: 'src/kiwoom_api.py', proto: '1.15s 계좌 / No Retry 주문', points: ['SOR→NXT 지정가 전용'] },
+  'app-b-infra': { badge: 'APP B · 영속', title: '원자적 원장 · 대사 · 미러', desc: 'Atomic JSON, ka10073 대사, PBKDF2 암호화 텔레메트리, 텔레그램 알림을 처리합니다.', files: 'src/notifier.py · git_sync.py', proto: 'Atomic JSON + PBKDF2', points: ['장외/동시호가 오삭제 차단'] }
+};
+
+function switchTab(tab) {
+  ['overview', 'infra', 'data', 'app'].forEach(t => {
+    document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  const titles = {
+    overview: ['⓪ 전체 시스템 구성도 (High-Level Overview)', '클라우드 자동 분석·배포부터 로컬 실전 매매·자가학습 피드백까지 한눈에 파악하는 핵심 구조'],
+    infra: ['① 인프라 구성도 (Infrastructure & Network Topology)', '5개 보안/네트워크 존 · 키움 REST 12 TR / WS 프로토콜 · 로컬 멀티스레드 프로세스 경계'],
+    data: ['② 데이터 구성도 (Data Pipeline & 15 JSON Stores)', '원천 폴백 체인 → 리스크 v2.0·5-Track·칼만-켈리 → 15개 JSON 영속화 → 자가학습 폐루프'],
+    app: ['③ 어플리케이션 구성도 (Modules & 10-Stage State Machine)', 'Stock-News-and-Schedule ↔ kiwoom-auto-trader 모듈 계층 · 07:35~20:05 상태머신']
+  };
+  document.getElementById('diagram-title').textContent = titles[tab][0];
+  document.getElementById('diagram-subtitle').textContent = titles[tab][1];
+  const defs = { overview: 'ov-bot', infra: 'infra-kw-rest', data: 'data-proc-risk', app: 'app-b-pm' };
+  selectNode(defs[tab]);
+}
+
+function selectNode(id) {
+  const info = NODE_DATA[id];
+  if (!info) return;
+  document.querySelectorAll('.arch-node').forEach(el => {
+    el.classList.toggle('selected', el.getAttribute('data-id') === id);
+  });
+  document.getElementById('insp-badge').textContent = info.badge;
+  document.getElementById('insp-title').textContent = info.title;
+  document.getElementById('insp-desc').textContent = info.desc;
+  document.getElementById('insp-files').textContent = info.files;
+  document.getElementById('insp-proto').textContent = info.proto;
+  const ul = document.getElementById('insp-points');
+  ul.innerHTML = '';
+  info.points.forEach(p => {
+    const li = document.createElement('li');
+    li.textContent = p;
+    ul.appendChild(li);
+  });
+}
+
+function setZoom(scale) {
+  document.getElementById('svg-zoom-wrap').style.transform = 'scale(' + scale + ')';
+}
+
+function filterSchemaTable() {
+  const q = (document.getElementById('schema-search').value || '').toLowerCase();
+  document.querySelectorAll('#schema-table tbody tr').forEach(tr => {
+    tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+
+selectNode('ov-bot');
+</script>
+</body>
+</html>"""
+
+
+def build_encrypted_architecture_tab_html() -> str:
+    """
+    PNL_CAL_PASSWORD를 사용해 아키텍처 문서를 PBKDF2-HMAC-SHA256(100k) + SHA256-CTR + HMAC-SHA256으로
+    암호화해 대시보드 전용 탭 HTML을 생성한다.
+    비밀번호 미설정 시 Fail-Closed(평문 노출 원천 차단).
+    """
+    pw = os.getenv("PNL_CAL_PASSWORD", "").strip()
+    if not pw:
+        return """
+        <div id="arch-lock-wrap" class="dpnl-wrap" style="text-align:center; padding:38px 20px;">
+            <div style="font-size:1.8rem; margin-bottom:8px;">🔒</div>
+            <div style="font-size:1.08rem; font-weight:800; color:#f8fafc; margin-bottom:6px;">개발자 전용 아키텍처 구성도 (접근 잠금)</div>
+            <div style="font-size:0.82rem; color:#94a3b8;">보안 정책상 비밀번호(PNL_CAL_PASSWORD)가 설정된 빌드 환경에서만 암호화 열람이 활성화됩니다.</div>
+        </div>
+        """
+
+    raw_doc = build_architecture_document_html()
+    salt = os.urandom(16)
+    nonce = os.urandom(16)
+    dk = hashlib.pbkdf2_hmac("sha256", pw.encode("utf-8"), salt, 100000, dklen=64)
+    enc_key, mac_key = dk[:32], dk[32:]
+    pt = raw_doc.encode("utf-8")
+    ks = bytearray()
+    ctr = 0
+    while len(ks) < len(pt):
+        ks.extend(hashlib.sha256(enc_key + nonce + ctr.to_bytes(4, "big")).digest())
+        ctr += 1
+    ct = bytes(a ^ b for a, b in zip(pt, ks))
+    tag = hmac.new(mac_key, salt + nonce + ct, hashlib.sha256).digest()
+    b64_payload = base64.b64encode(salt + nonce + tag + ct).decode("ascii")
+
+    return f'''
+    <div id="arch-lock-wrap" class="dpnl-wrap" style="text-align:center; padding:36px 20px;">
+        <div style="font-size:1.8rem; margin-bottom:8px;">🛠️🔒</div>
+        <div style="font-size:1.1rem; font-weight:800; color:#f8fafc; margin-bottom:6px;">개발자 전용 시스템 아키텍처 구성도 (암호화 잠금)</div>
+        <div style="font-size:0.82rem; color:#94a3b8; margin-bottom:18px;">PBKDF2 + 256-bit 암호화로 보호 중입니다. 개발자 비밀번호를 입력해야 전체·인프라·데이터·어플리케이션 구성도가 복호화됩니다.</div>
+        <div style="display:flex; justify-content:center; align-items:center; gap:8px; flex-wrap:wrap; max-width:420px; margin:0 auto;">
+            <input id="arch-pw-input" type="password" placeholder="개발자 비밀번호 입력" onkeydown="if(event.key==='Enter') unlockArchTab();" style="flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid #334155; background:#0f172a; color:#f8fafc; font-size:0.9rem;" />
+            <button type="button" onclick="unlockArchTab()" style="cursor:pointer; padding:9px 16px; border-radius:8px; border:none; background:#38bdf8; color:#082f49; font-weight:800; font-size:0.88rem;">🔓 잠금 해제</button>
+        </div>
+        <label style="display:inline-flex; align-items:center; gap:6px; margin-top:12px; font-size:0.78rem; color:#94a3b8; cursor:pointer;">
+            <input id="arch-pw-remember" type="checkbox" checked /> 이 기기에서 개발자 잠금해제 기억
+        </label>
+        <div id="arch-pw-err" style="margin-top:10px; font-size:0.8rem; color:#f87171; min-height:18px;"></div>
+    </div>
+    <div id="arch-unlocked-area" style="display:none;">
+        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <button type="button" onclick="openArchFullscreen()" style="cursor:pointer; background:rgba(56,189,248,0.16); color:#7dd3fc; border:1px solid rgba(56,189,248,0.4); border-radius:7px; padding:5px 11px; font-size:0.78rem; font-weight:700;">🗖 새 탭에서 크게 보기</button>
+            <button type="button" onclick="lockArchTab()" style="cursor:pointer; background:rgba(239,68,68,0.16); color:#fca5a5; border:1px solid rgba(239,68,68,0.4); border-radius:7px; padding:5px 11px; font-size:0.78rem; font-weight:700;">🔒 다시 잠그기</button>
+        </div>
+        <iframe id="arch-blueprint-iframe" sandbox="allow-scripts" style="width:100%; height:960px; border:1px solid #334155; border-radius:12px; background:#0b1120;"></iframe>
+    </div>
+    <script>
+    window.__ARCH_ENC__ = "{b64_payload}";
+    window.__ARCH_PLAIN_CACHE__ = "";
+    async function _decryptArchPayload(pw) {{
+        if (!window.crypto || !window.crypto.subtle) throw new Error("HTTPS 환경에서만 복호화가 지원됩니다.");
+        var bin = atob(window.__ARCH_ENC__);
+        var raw = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+        var salt = raw.slice(0, 16), nonce = raw.slice(16, 32), tag = raw.slice(32, 64), ct = raw.slice(64);
+        var te = new TextEncoder();
+        var km = await crypto.subtle.importKey("raw", te.encode(pw), "PBKDF2", false, ["deriveBits"]);
+        var dkBuf = await crypto.subtle.deriveBits({{name:"PBKDF2", salt:salt, iterations:100000, hash:"SHA-256"}}, km, 512);
+        var dk = new Uint8Array(dkBuf);
+        var encKey = dk.slice(0, 32), macKeyBytes = dk.slice(32, 64);
+        var macKey = await crypto.subtle.importKey("raw", macKeyBytes, {{name:"HMAC", hash:"SHA-256"}}, false, ["verify"]);
+        var macInput = new Uint8Array(32 + ct.length);
+        macInput.set(salt, 0); macInput.set(nonce, 16); macInput.set(ct, 32);
+        var ok = await crypto.subtle.verify("HMAC", macKey, tag, macInput);
+        if (!ok) throw new Error("비밀번호가 일치하지 않습니다.");
+        var pt = new Uint8Array(ct.length);
+        var blockIn = new Uint8Array(52);
+        blockIn.set(encKey, 0); blockIn.set(nonce, 32);
+        var dv = new DataView(blockIn.buffer);
+        for (var off = 0, ctr = 0; off < ct.length; off += 32, ctr++) {{
+            dv.setUint32(48, ctr, false);
+            var blk = new Uint8Array(await crypto.subtle.digest("SHA-256", blockIn));
+            for (var j = 0; j < 32 && off + j < ct.length; j++) pt[off + j] = ct[off + j] ^ blk[j];
+        }}
+        return new TextDecoder("utf-8").decode(pt);
+    }}
+    async function unlockArchTab(savedPw) {{
+        var inp = document.getElementById("arch-pw-input");
+        var err = document.getElementById("arch-pw-err");
+        var pw = (typeof savedPw === "string") ? savedPw : (inp ? inp.value.trim() : "");
+        if (!pw) {{ if (err) err.textContent = "비밀번호를 입력해 주세요."; return; }}
+        if (err) err.textContent = "복호화 중...";
+        try {{
+            var html = await _decryptArchPayload(pw);
+            window.__ARCH_PLAIN_CACHE__ = html;
+            var rem = document.getElementById("arch-pw-remember");
+            if (typeof savedPw !== "string" && rem && rem.checked) {{
+                try {{ localStorage.setItem("binistock_arch_pw", pw); }} catch(e) {{}}
+            }}
+            var ifr = document.getElementById("arch-blueprint-iframe");
+            if (ifr) ifr.srcdoc = html;
+            document.getElementById("arch-unlocked-area").style.display = "block";
+            document.getElementById("arch-lock-wrap").style.display = "none";
+            if (err) err.textContent = "";
+        }} catch(e) {{
+            if (typeof savedPw === "string") {{
+                try {{ localStorage.removeItem("binistock_arch_pw"); }} catch(_) {{}}
+                if (err) err.textContent = "";
+            }} else {{
+                if (err) err.textContent = "❌ " + (e.message || "비밀번호가 틀렸습니다.");
+            }}
+        }}
+    }}
+    function openArchFullscreen() {{
+        if (!window.__ARCH_PLAIN_CACHE__) return;
+        try {{
+            var blob = new Blob([window.__ARCH_PLAIN_CACHE__], {{type: "text/html;charset=utf-8"}});
+            var url = URL.createObjectURL(blob);
+            window.open(url, "_blank", "noopener");
+        }} catch(e) {{}}
+    }}
+    function lockArchTab() {{
+        try {{ localStorage.removeItem("binistock_arch_pw"); }} catch(e) {{}}
+        window.__ARCH_PLAIN_CACHE__ = "";
+        var ifr = document.getElementById("arch-blueprint-iframe");
+        if (ifr) ifr.srcdoc = "";
+        document.getElementById("arch-unlocked-area").style.display = "none";
+        document.getElementById("arch-lock-wrap").style.display = "block";
+        var inp = document.getElementById("arch-pw-input");
+        if (inp) inp.value = "";
+    }}
+    document.addEventListener("DOMContentLoaded", function() {{
+        try {{
+            var sp = localStorage.getItem("binistock_arch_pw");
+            if (sp) unlockArchTab(sp);
+        }} catch(e) {{}}
+    }});
+    </script>
+    '''

@@ -1482,6 +1482,8 @@ def generate_html():
         '''
 
     daily_pnl_cal_html = _wrap_encrypted_pnl_calendar(_build_daily_pnl_calendar_html())
+    from src.architecture_view import build_encrypted_architecture_tab_html
+    arch_tab_html = build_encrypted_architecture_tab_html()
 
     # HTML 템플릿
     html = f"""<!DOCTYPE html>
@@ -4347,6 +4349,7 @@ def generate_html():
             <button class="top-nav-pill nav-sub-btn" data-track="flow" onclick="switchRecTrack('flow', this, true)">💸 수급플로우</button>
             <button class="top-nav-pill nav-sub-btn" data-track="calendar" onclick="switchRecTrack('calendar', this, true)">🗓️ 주요일정</button>
             <button class="top-nav-pill nav-sub-btn" data-track="playbook" onclick="switchRecTrack('playbook', this, true)">📘 매매공식</button>
+            <button class="top-nav-pill nav-sub-btn" data-track="arch" onclick="switchRecTrack('arch', this, true)">🛠️ 아키텍처</button>
         </div>
     </nav>
 
@@ -5083,6 +5086,11 @@ def generate_html():
         {calendar_dashboard_html}
     </div>
 
+    <!-- 2-9. 개발자 전용 아키텍처 구성도 (암호화 잠금) 탭 컨테이너 -->
+    <div id="rec-arch-container" class="rec-container" style="display: none;">
+        {arch_tab_html}
+    </div>
+
     <!-- 3. 실전 4대 종가베팅/매도 가이드 (기본 접힘 아코디언 · 날짜 배지 파싱 앵커 보존) -->
     <details class="category-group guide-accordion">
         <summary class="cat-header">
@@ -5244,6 +5252,8 @@ def generate_html():
             if (flowEl) flowEl.style.display = (track === 'flow') ? 'block' : 'none';
             const calEl = document.getElementById('rec-calendar-container');
             if (calEl) calEl.style.display = (track === 'calendar') ? 'block' : 'none';
+            const archEl = document.getElementById('rec-arch-container');
+            if (archEl) archEl.style.display = (track === 'arch') ? 'block' : 'none';
             if (scrollToMain) {{
                 const anc = document.getElementById('rec-main-anchor');
                 if (anc) anc.scrollIntoView({{ behavior: 'smooth', block: 'start' }});

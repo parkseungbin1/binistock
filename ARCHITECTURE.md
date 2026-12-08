@@ -1,0 +1,29 @@
+# BiniStock 통합 시스템 아키텍처 기준서 (`ARCHITECTURE.md`)
+
+> 에이전트 및 개발자가 코드 수정 전 반드시 참조하는 단일 아키텍처 기준 문서입니다.
+
+## 1. 기술 스택 및 폴더 구조
+- **클라우드 웹 대시보드 & 알림 (`./Stock-News-and-Schedule`)**: Python 3.11, `requests`, `beautifulsoup4`, `curl_cffi`, `FinanceDataReader`, `pandas`, `python-telegram-bot`, GitHub Actions(`ubuntu-latest`), GitHub Pages(정적 PWA), `cron-job.org` (권장 업그레이드: Cloudflare Workers Cron)
+  - `scripts/smart_dispatcher.py`: 평일 9대 KST 정시 작업 분기 + `generate_web.py` 동시 빌드
+  - `generate_web.py`: 정적 PWA (`dist/index.html`) 빌드 + PBKDF2-HMAC-SHA256 암호화(일별손익, 개발자 아키텍처 탭)
+  - `src/`: `recommender.py`(5-Track), `risk_score.py`(10-Factor v2.0), `kalman_kelly.py`, `event_manager.py`, `disclosure.py`, `crawler.py`, `market_flow.py`, `track_record.py`, `swing_track_record.py`, `condition_track_record.py`, `architecture_view.py`
+  - `data/*.json`: 트랙레코드, 시황/이벤트/공시/수급 캐시, 양방향 조건식/암호화 텔레메트리
+- **로컬 실전 자동매매봇 (`./kiwoom-auto-trader`)**: Python 3.11, PyQt GUI (`main_gui.py`, `src/gui/app_window.py`), Kiwoom REST API(12 TRs) & WebSocket(`:10000`), Windows Named Mutex (`Global\BiniStock_KiwoomAutoTrader_Mutex`)
+  - `config.py`: 4단계 리스크 컷오프(`get_effective_min_scores`), 슬롯(종가 1 + 스윙 2 = 3), 시드 감응형 진입(1천만 원 기준), 익절/손절/트레일링 단일 진실 설정
+  - `src/kiwoom_api.py`: OAuth2 토큰 자동갱신(`401`/`8005`), 계좌 TR 19종 `1.15s` 유량제어, 주문 TR `allow_retry=False` (시장가 `[KRX]`, 지정가 `[SOR, NXT]`), 상시 WS(`04/0B/0D`) + 단발 조건식 WS(`CNSRLST`/`CNSRREQ`)
+  - `src/dashboard_client.py`: 라이브 HTML(`?_nocache`) 파싱 + 로컬 `dist/` 폴백 + 15:27 로컬 `recommender.py`(125s) 폴백 + 누락 HTS 종목 45s 초고속 채점(`__COND_JSON__`) + 방식 C 예산 배분
+  - `src/position_manager.py`: `07:35~20:05` 10단계 시간대 상태머신, `RLock` 직렬화, 원자적 JSON(`.tmp → replace`)
+
+## 2. 핵심 연동 계약 (Breaking Change 금지)
+- **`generate_web.py` ➔ `DashboardClient` 파싱 앵커**:
+  - `.risk-score-num` (숨김 AI 리스크 0~100), `오늘 권장 총 투입 비중 ({pct}%)`
+  - `#rec-closing-container` (`theme-closing`), `#rec-swing-container` (`theme-swing`, `#rec-breakout-container` 전까지 슬라이싱), `#rec-condition-container` (`theme-condition`)
+  - `.rec-code`, `.rec-score-badge`, `.rec-sector-badge`, `.rec-price` / `data-price`, `.rec-marcap-badge`, `.cat-headline`, `data-supply-grade`
+- **암호화 규격 (`PNL_CAL_PASSWORD`)**:
+  - `PBKDF2-HMAC-SHA256` (100,000 iters, 64B dk = 32B encKey + 32B macKey) + `SHA256-CTR` + `HMAC-SHA256(salt + nonce + ct)`
+  - Base64 포맷: `salt(16B) || nonce(16B) || tag(32B) || ct`
+  - 적용 대상: `live_trade_telemetry.json`, `window.__DPNL_ENC__` (일별손익 탭), `window.__ARCH_ENC__` (개발자 아키텍처 탭)
+
+## 3. 실전 안전장치 요약
+- **시간대 가드**: `20:05~07:59` 장외 빈 응답 포지션 보호 / `08:00~08:49` NXT `+3.0%` 지정가 선익절 & 고점 동결 / `08:50~09:00:14` 하드블록 / `09:00:15` 종가 전량청산 / `09:00:15~09:04:59` 5분 휩소 유예(비상손절 `-3.5%/-4.5%` 즉시 우회) / `09:05~15:30` 15초 연속 손절 확인 / `15:15~15:32` 동시호가 포지션 보호 / `16:00~19:59` `pending_ah_tp1_qty` + 60s 쿨다운 / `19:48~19:53` 야간 리스크 방어 청산.
+- **공통 필터**: 모든 트랙(T1~T5·스윙 보충·로컬 채점)에 위험공시 26종(`toxic_disclosure`), 비보통주(끝자리 `'0'` 아님, ETF/스팩/리츠), 윗꼬리·이격 과열 필터 일관 적용.
