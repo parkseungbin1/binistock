@@ -4045,7 +4045,7 @@ def generate_html():
         .nav-big-btn.active .nav-big-cnt {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
         .nav-secondary-row {{
             display: grid;
-            grid-template-columns: repeat(6, minmax(0, 1fr));
+            grid-template-columns: repeat(7, minmax(0, 1fr));
             width: 100%;
             box-sizing: border-box;
             gap: 8px;
