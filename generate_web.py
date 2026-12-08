@@ -3926,7 +3926,7 @@ def generate_html():
             .dpnl-row, .dpnl-total {{ font-size: 0.63rem; }}
             .dpnl-day {{ font-size: 0.8rem; }}
         }}
-        /* === BiniStock Fintech UI v2.1: 큼직한 핵심 4대 빅버튼 · 보조 6대 서브탭 · 선명한 카드 타이포 === */
+        /* === BiniStock Fintech UI v2.1.1: 큼직한 핵심 4대 빅버튼 · 보조 6대 서브탭 · 선명한 카드 타이포 === */
         body {{
             background-color: #090d16;
             letter-spacing: -0.015em;
