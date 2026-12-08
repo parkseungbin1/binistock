@@ -53,6 +53,7 @@ _F_TIER_NEGATIVE_KEYWORDS = (
     '목표가 하향', '목표주가 하향', '목표가↓', '목표주가↓',
     '계약 해지', '계약해지', '공급계약 해지', '단일판매해지',
     '압박 우려', '압박', '노조', '파업', '소송', '피소', '고발', '압수수색',
+    '침해사고', '해킹', '개인정보 유출', '조사 착수', '수사 착수', '과징금', '제재',
     '횡령', '배임', '불발', '무산', '철회', '차질', '논란', '엇갈린',
     '급락', '하락세', '리콜', '가동 중단', '납품 지연',
     '임상 실패', '임상 중단', '보완요구', 'CRL',
@@ -2050,6 +2051,13 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                         disp20_pct=disp20_pb,
                         change_pct=change_pct,
                     )
+                    # Track 4 수급 가감점 및 악재 뉴스(F티어) 74점 상한 적용
+                    pb_score = pb_score + float(pb_sup.get('score_delta', 0.0))
+                    pb_sec = get_stock_sector(code)
+                    pb_cat = fetch_stock_catalyst(code, name, pb_sec)
+                    if pb_cat.get('tier') == 'F':
+                        pb_score = min(pb_score, 74.0)
+                    pb_score = int(round(max(0.0, min(pb_score, 98.0))))
                     pb_tags = ['기준봉눌림목타점', f'거래량{int(vol_ratio)}%수축', '5일선지지']
                     if pb_sup['tag']:
                         pb_tags.insert(0, pb_sup['tag'])
@@ -2070,7 +2078,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                         'stop_loss': int(base_bar['open']),
                         'stop_loss_pct': '기준봉 시가 손절',
                         'holding_period': f'{days_ago}일 전 기준봉(+{base_gain}%) 출현 → 현재 5일선·중심선 눌림목 매수 적기',
-                        'score': min(pb_score, 98),
+                        'score': pb_score,
                         'reason': f"{days_ago}일 전 +{base_gain}% 기준봉 출현 · 거래량 {int(vol_ratio)}%로 건조(숨고르기) · 기준봉 중심선({int(base_mid):,}원)/5일선({int(ma5):,}원) 지지",
                         'tags': list(dict.fromkeys(pb_tags)),
                         'supply_grade': pb_sup['grade'],
@@ -2104,7 +2112,15 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         existing_sw_codes = {s['code'] for s in swing_picks}
         for pb in pullback_picks:
             if pb.get('score', 0) >= 85 and pb.get('marcap', 0) >= 3000 * 1e8 and pb['code'] not in existing_sw_codes:
-                swing_picks.append(dict(pb))
+                pb_sw = dict(pb)
+                stg_pb = resolve_swing_targets(int(pb_sw.get('price', 0)), regime=regime, market_context=market_context)
+                pb_sw.update({
+                    'target_1': stg_pb['target_1'], 'target_1_pct': stg_pb['target_1_pct'],
+                    'target_2': stg_pb['target_2'], 'target_2_pct': stg_pb['target_2_pct'],
+                    'target_3': stg_pb['target_3'], 'target_3_pct': stg_pb['target_3_pct'],
+                    'stop_loss': stg_pb['stop_loss'], 'stop_loss_pct': stg_pb['stop_loss_pct'],
+                })
+                swing_picks.append(pb_sw)
                 existing_sw_codes.add(pb['code'])
             if len(swing_picks) >= 3:
                 break

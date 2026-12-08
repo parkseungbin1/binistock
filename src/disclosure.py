@@ -54,9 +54,9 @@ def load_watchlist():
     codes = set()
     if WATCHLIST_FILE.exists():
         for line in WATCHLIST_FILE.read_text(encoding='utf-8').splitlines():
-            m = re.match(r'\s*(\d{6})', line)
+            m = re.match(r'\s*([0-9A-Za-z]{6})\b', line)
             if m:
-                codes.add(m.group(1))
+                codes.add(m.group(1).upper())
     return codes
 
 

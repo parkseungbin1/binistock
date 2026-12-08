@@ -761,7 +761,8 @@ def generate_html():
         "</div>"
     )
     breakout_cards_html = "".join([render_rec_card(p, "theme-breakout") for p in breakout_picks])
-    pullback_cards_html = "".join([render_rec_card(p, "theme-swing") for p in pullback_picks]) if pullback_picks else "<div class='empty-card'>현재 과거 기준봉의 5일선·중심선 눌림목 구간에 진입한 종목이 없습니다.</div>"
+    # Track 4 눌림목 카드는 theme-pullback으로 분리해 DashboardClient의 theme-swing 파싱 오염 방지
+    pullback_cards_html = "".join([render_rec_card(p, "theme-pullback") for p in pullback_picks]) if pullback_picks else "<div class='empty-card'>현재 과거 기준봉의 5일선·중심선 눌림목 구간에 진입한 종목이 없습니다.</div>"
     cond_cnt = len(condition_picks)
     cond_is_hts = bool(condition_meta.get('is_live_hts'))
     cond_src_badge = "🟢 키움 HTS 실시간 연동" if cond_is_hts else "🔵 클라우드 자체 조건 스캔"
@@ -1136,13 +1137,14 @@ def generate_html():
             except Exception:
                 market_meta = {}
         today_ymd = now_kst.strftime('%Y-%m-%d')
-        try:
-            market_meta[today_ymd] = {'ai_risk_score': int(round(float(ai_risk_score)))}
-            tmp_meta = data_dir / 'daily_market_meta.json.tmp'
-            tmp_meta.write_text(json.dumps(market_meta, ensure_ascii=False, indent=2), encoding='utf-8')
-            os.replace(tmp_meta, meta_path)
-        except Exception:
-            pass
+        if now_kst.weekday() < 5:
+            try:
+                market_meta[today_ymd] = {'ai_risk_score': int(round(float(ai_risk_score)))}
+                tmp_meta = data_dir / 'daily_market_meta.json.tmp'
+                tmp_meta.write_text(json.dumps(market_meta, ensure_ascii=False, indent=2), encoding='utf-8')
+                os.replace(tmp_meta, meta_path)
+            except Exception:
+                pass
 
         # 종가/스윙/조건식 트랙레코드에서 종목별 진입 AI 점수 매핑 구축
         pick_score_index = _dd(list)  # name -> [(date_str, track_tag, score)]
@@ -3173,7 +3175,7 @@ def generate_html():
         .rec-card.theme-closing {{
             border-top: 3px solid #f59e0b;
         }}
-        .rec-card.theme-swing {{
+        .rec-card.theme-swing, .rec-card.theme-pullback {{
             border-top: 3px solid #8b5cf6;
         }}
         .rec-card.theme-breakout {{
