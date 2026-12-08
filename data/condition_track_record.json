@@ -862,10 +862,10 @@
           "name": "현대제철",
           "market": "KOSPI",
           "sector": "주도주",
-          "close_price": 31500,
-          "change_pct": 11.9,
+          "close_price": 31550,
+          "change_pct": 12.08,
           "amount_eok": 478,
-          "marcap_str": "4조 2,035억",
+          "marcap_str": "4조 2,102억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -874,10 +874,10 @@
           "name": "이글루",
           "market": "KOSDAQ",
           "sector": "주도주",
-          "close_price": 12580,
-          "change_pct": 29.96,
-          "amount_eok": 1115,
-          "marcap_str": "1,383억",
+          "close_price": 12530,
+          "change_pct": 29.44,
+          "amount_eok": 1123,
+          "marcap_str": "1,378억",
           "score": 84,
           "is_double_confirmed": false
         },
@@ -888,7 +888,7 @@
           "sector": "AI/로봇",
           "close_price": 7690,
           "change_pct": 5.34,
-          "amount_eok": 740,
+          "amount_eok": 742,
           "marcap_str": "9,224억",
           "score": 79,
           "is_double_confirmed": false
@@ -903,18 +903,6 @@
           "amount_eok": 579,
           "marcap_str": "5,343억",
           "score": 75,
-          "is_double_confirmed": false
-        },
-        {
-          "code": "053300",
-          "name": "한국정보인증",
-          "market": "KOSDAQ",
-          "sector": "주도주",
-          "close_price": 11010,
-          "change_pct": 0.64,
-          "amount_eok": 3516,
-          "marcap_str": "4,356억",
-          "score": 53,
           "is_double_confirmed": false
         }
       ],
