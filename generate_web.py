@@ -4114,8 +4114,16 @@ def generate_html():
             background: linear-gradient(180deg, rgba(17, 25, 42, 0.98), rgba(11, 17, 30, 0.99));
             border: 1px solid rgba(148, 163, 184, 0.18);
             border-radius: 16px;
-            padding: 22px 24px;
+            padding: 16px 18px;
+            justify-content: flex-start;
             box-shadow: 0 8px 26px rgba(0, 0, 0, 0.32);
+        }}
+        .rec-card-top {{
+            margin-bottom: 8px;
+        }}
+        .rec-price-row {{
+            margin-bottom: 10px;
+            padding-bottom: 8px;
         }}
         .rec-card.theme-closing {{ border-top: 4px solid #f59e0b; }}
         .rec-card.theme-swing, .rec-card.theme-pullback {{ border-top: 4px solid #a855f7; }}
@@ -4145,11 +4153,12 @@ def generate_html():
             font-weight: 800 !important;
         }}
         .rec-target-box {{
-            gap: 10px !important;
-            margin: 14px 0 !important;
+            gap: 8px !important;
+            padding: 8px !important;
+            margin: 0 0 10px 0 !important;
         }}
         .target-col {{
-            padding: 12px 10px !important;
+            padding: 8px 8px !important;
             border-radius: 10px !important;
             background: rgba(15, 23, 42, 0.78) !important;
             border: 1px solid rgba(148, 163, 184, 0.14) !important;
@@ -4164,24 +4173,24 @@ def generate_html():
             font-weight: 900 !important;
         }}
         .rec-tags-row {{
-            margin-top: 10px;
+            margin-top: 0;
             margin-bottom: 10px;
-            gap: 7px;
+            gap: 6px;
         }}
         .rec-tag {{
-            font-size: 0.8rem !important;
-            padding: 4px 10px !important;
+            font-size: 0.78rem !important;
+            padding: 3px 9px !important;
         }}
         .rec-cat-card {{
-            margin-top: 10px;
-            margin-bottom: 12px;
-            padding: 12px 14px;
+            margin-top: 0;
+            margin-bottom: 10px;
+            padding: 10px 12px;
             border-radius: 10px;
             background: rgba(15, 23, 42, 0.72);
             border: 1px solid rgba(148, 163, 184, 0.14);
         }}
         .rec-details-toggle {{
-            margin-top: 10px;
+            margin-top: auto;
             border: 1px solid rgba(148, 163, 184, 0.18);
             border-radius: 10px;
             background: rgba(15, 23, 42, 0.5);
