@@ -4387,9 +4387,10 @@ def generate_html():
                 padding-left: 10px !important;
                 padding-right: 10px !important;
             }}
-            /* 모바일에서 아키텍처 & 일별손익 캘린더 숨김 */
+            /* 모바일에서 아키텍처 & 일별손익 캘린더 & 클라우드 갱신 숨김 */
             [data-track="arch"], [data-track="pnl_cal"],
-            #rec-arch-container, #rec-pnl-cal-container {{
+            #rec-arch-container, #rec-pnl-cal-container,
+            #cloud-modal-btn, #cloud-modal {{
                 display: none !important;
             }}
             /* 상단 4대 빅버튼은 하단 고정 4대 탭 바로 대체, 4대 기준 박스는 모바일 숨김 */
@@ -4504,8 +4505,8 @@ def generate_html():
             <button id="refresh-now-btn" class="toolbar-btn refresh-btn" onclick="refreshDashboardNow()" title="최신 데이터 실시간 새로고침 (캐시 우회)">
                 🔄 <span id="refresh-btn-text">실시간 새로고침</span>
             </button>
-            <button id="cloud-modal-btn" class="toolbar-btn cloud-btn" onclick="openCloudModal()" title="외부/스마트폰에서 깃허브 클라우드 즉시 재분석 실행">
-                ⚡ <span>클라우드 갱신</span>
+            <button id="cloud-modal-btn" class="toolbar-btn cloud-btn" onclick="openCloudModal()" title="관리자 전용 (비밀번호 잠금) — 깃허브 클라우드 즉시 재분석 실행">
+                🔒 <span>클라우드 갱신</span>
             </button>
             <button id="theme-toggle-btn" class="toolbar-btn" onclick="toggleTheme()" title="다크/라이트 테마 변경">
                 🌓 <span id="theme-btn-text">라이트모드</span>
@@ -5553,8 +5554,21 @@ def generate_html():
                 }});
         }}
 
-        // 클라우드 모달 열기/닫기
-        function openCloudModal() {{
+        // 클라우드 모달 열기/닫기 (PC 전용 관리자 비밀번호 잠금 보호)
+        const _CLOUD_LOCK_HASH = "{__import__('hashlib').sha256((os.getenv('PNL_CAL_PASSWORD', '').strip()).encode('utf-8')).hexdigest() if os.getenv('PNL_CAL_PASSWORD', '').strip() else ''}";
+        async function openCloudModal() {{
+            if (window.innerWidth <= 640) return;
+            if (_CLOUD_LOCK_HASH && sessionStorage.getItem('binistock_cloud_unlocked') !== _CLOUD_LOCK_HASH) {{
+                const pw = prompt('🔒 관리자 전용 기능입니다. 비밀번호를 입력하세요:');
+                if (!pw) return;
+                const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw.trim()));
+                const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                if (hex !== _CLOUD_LOCK_HASH) {{
+                    alert('❌ 비밀번호가 일치하지 않습니다.');
+                    return;
+                }}
+                sessionStorage.setItem('binistock_cloud_unlocked', _CLOUD_LOCK_HASH);
+            }}
             const m = document.getElementById('cloud-modal');
             if (m) m.style.display = 'flex';
             const saved = localStorage.getItem('binistock_gh_token');
