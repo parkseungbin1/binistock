@@ -4375,6 +4375,115 @@ def generate_html():
             background: #f8fafc;
             border-color: #e2e8f0;
         }}
+        /* === 📱 모바일(≤640px) 전용 앱 UX (PC >640px 및 봇 파싱 100% 무영향) === */
+        .mobile-bottom-nav {{
+            display: none;
+        }}
+        @media (max-width: 640px) {{
+            body {{
+                padding-bottom: 76px !important;
+            }}
+            .container, .main-wrap {{
+                padding-left: 10px !important;
+                padding-right: 10px !important;
+            }}
+            /* 모바일에서 아키텍처 & 일별손익 캘린더 숨김 */
+            [data-track="arch"], [data-track="pnl_cal"],
+            #rec-arch-container, #rec-pnl-cal-container {{
+                display: none !important;
+            }}
+            /* 상단 4대 빅버튼은 하단 고정 4대 탭 바로 대체, 4대 기준 박스는 모바일 숨김 */
+            .nav-primary-grid, .criteria-card {{
+                display: none !important;
+            }}
+            .top-sticky-nav {{
+                margin: 6px 0 10px 0 !important;
+            }}
+            /* 서브탭을 1줄 가로 스와이프 칩 바로 압축 */
+            .nav-secondary-row {{
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                -webkit-overflow-scrolling: touch;
+                gap: 6px !important;
+                padding: 6px !important;
+            }}
+            .nav-secondary-row::-webkit-scrollbar {{
+                display: none;
+            }}
+            .nav-sub-btn {{
+                flex: 0 0 auto !important;
+                width: auto !important;
+                padding: 7px 11px !important;
+                font-size: 0.78rem !important;
+                border-radius: 999px !important;
+            }}
+            /* 종목 카드 & 목표가 2x2 컴팩트 배치 */
+            .rec-card {{
+                padding: 13px 12px !important;
+                border-radius: 14px !important;
+            }}
+            .rec-target-box, .rec-target-box.four-col {{
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }}
+            .rec-strategy-banner {{
+                padding: 10px 12px !important;
+                font-size: 0.78rem !important;
+            }}
+            /* 스마트폰 하단 고정 4대 핵심 탭 바 */
+            .mobile-bottom-nav {{
+                display: flex !important;
+                position: fixed;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                height: 62px;
+                z-index: 9999;
+                background: rgba(11, 17, 32, 0.96);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border-top: 1px solid rgba(148, 163, 184, 0.22);
+                justify-content: space-around;
+                align-items: center;
+                padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+            }}
+            .mobile-bottom-nav .mob-tab-btn {{
+                flex: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 2px;
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+                color: #94a3b8;
+                font-size: 0.7rem;
+                font-weight: 700;
+                padding: 4px 2px !important;
+                cursor: pointer;
+            }}
+            .mobile-bottom-nav .mob-tab-btn .mob-ico {{
+                font-size: 1.18rem;
+                line-height: 1.1;
+            }}
+            .mobile-bottom-nav .mob-tab-btn.active {{
+                color: #fbbf24 !important;
+                font-weight: 900;
+            }}
+            body.light-theme .mobile-bottom-nav {{
+                background: rgba(255, 255, 255, 0.96);
+                border-top-color: rgba(15, 23, 42, 0.12);
+            }}
+            body.light-theme .mobile-bottom-nav .mob-tab-btn {{
+                color: #64748b;
+            }}
+            body.light-theme .mobile-bottom-nav .mob-tab-btn.active {{
+                color: #d97706 !important;
+            }}
+        }}
     </style>
 </head>
 <body>
@@ -5613,6 +5722,13 @@ def generate_html():
             }});
         }}
     </script>
+    <!-- 📱 모바일(≤640px) 전용 하단 고정 4대 핵심 탭 바 (PC에서는 display:none) -->
+    <nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
+        <button type="button" class="top-nav-pill mob-tab-btn active" data-track="closing" onclick="switchRecTrack('closing', this, true)"><span class="mob-ico">⚡</span><span>종가</span></button>
+        <button type="button" class="top-nav-pill mob-tab-btn" data-track="swing" onclick="switchRecTrack('swing', this, true)"><span class="mob-ico">🌊</span><span>스윙</span></button>
+        <button type="button" class="top-nav-pill mob-tab-btn" data-track="condition" onclick="switchRecTrack('condition', this, true)"><span class="mob-ico">🎯</span><span>조건식</span></button>
+        <button type="button" class="top-nav-pill mob-tab-btn" data-track="calendar" onclick="switchRecTrack('calendar', this, true)"><span class="mob-ico">🗓️</span><span>일정</span></button>
+    </nav>
 </body>
 </html>
 """
