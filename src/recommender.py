@@ -378,8 +378,37 @@ def fetch_stock_catalyst(code, name="", sector=""):
     return res
 
 
+def _classify_sector_text(val: str, ind: str = '', default: str = '주도주') -> str:
+    if '반도체' in val or '웨이퍼' in val or 'CXL' in val or 'HBM' in val:
+        return '반도체'
+    if '2차전지' in val or '배터리' in val or '양극재' in val or '음극재' in val or '전지' in val:
+        return '2차전지'
+    if '바이오' in val or '의약' in val or '제약' in val or '치료제' in val or '백신' in val or '의료기기' in val:
+        return '제약/바이오'
+    if '인공지능' in val or 'AI' in val or '로봇' in val or '로보틱스' in val:
+        return 'AI/로봇'
+    if '전력' in val or '변압기' in val or '전선' in val or '원전' in val or '원자력' in val:
+        return '전력/원전'
+    if '방산' in val or '항공' in val or '우주' in val or '군수' in val:
+        return '방산/우주'
+    if '자동차' in val or '자율주행' in val or '전장' in val:
+        return '자동차/부품'
+    if '조선' in val or '해운' in val or '선박' in val:
+        return '조선/해운'
+    if '철강' in val or '금속' in val or '알루미늄' in val:
+        return '철강/금속'
+    if '화학' in val or '석유' in val or '소재' in val:
+        return '화학/소재'
+    if '통신' in val or '소프트웨어' in val or 'IT' in val or '보안' in val:
+        return 'IT/SW'
+    if '기계' in val or '장비' in val or '특수 목적용' in val:
+        return '기계/장비'
+    clean = ind.replace(' 제조업', '').replace(' 서비스업', '').replace(' 및 ', '/').strip()
+    return clean[:8] if len(clean) > 8 else (clean or default)
+
+
 def get_stock_sector(code, default="주도주"):
-    """KRX-DESC 기반 종목별 업종/섹터 매핑 캐시 (주력 제품 및 핵심 테마 정밀 매핑)"""
+    """KRX-DESC 기반 종목별 업종/섹터 매핑 캐시 (누락 종목은 네이버 integration 업종 폴백)"""
     global _SECTOR_MAP
     if not _SECTOR_MAP:
         try:
@@ -393,38 +422,44 @@ def get_stock_sector(code, default="주도주"):
                     prod = str(r['Products']) if ('Products' in r and pd.notna(r['Products'])) else ''
                     name = str(r.get('Name', ''))
                     val = f"{name} {ind} {sec} {prod}"
-
-                    if '반도체' in val or '웨이퍼' in val or 'CXL' in val or 'HBM' in val:
-                        tag = '반도체'
-                    elif '2차전지' in val or '배터리' in val or '양극재' in val or '음극재' in val or '전지' in val:
-                        tag = '2차전지'
-                    elif '바이오' in val or '의약' in val or '제약' in val or '치료제' in val or '백신' in val or '의료기기' in val:
-                        tag = '제약/바이오'
-                    elif '인공지능' in val or 'AI' in val or '로봇' in val or '로보틱스' in val:
-                        tag = 'AI/로봇'
-                    elif '전력' in val or '변압기' in val or '전선' in val or '원전' in val or '원자력' in val:
-                        tag = '전력/원전'
-                    elif '방산' in val or '항공' in val or '우주' in val or '군수' in val:
-                        tag = '방산/우주'
-                    elif '자동차' in val or '자율주행' in val or '전장' in val:
-                        tag = '자동차/부품'
-                    elif '조선' in val or '해운' in val or '선박' in val:
-                        tag = '조선/해운'
-                    elif '철강' in val or '금속' in val or '알루미늄' in val:
-                        tag = '철강/금속'
-                    elif '화학' in val or '석유' in val or '소재' in val:
-                        tag = '화학/소재'
-                    elif '통신' in val or '소프트웨어' in val or 'IT' in val or '보안' in val:
-                        tag = 'IT/SW'
-                    elif '기계' in val or '장비' in val or '특수 목적용' in val:
-                        tag = '기계/장비'
-                    else:
-                        clean = ind.replace(' 제조업', '').replace(' 서비스업', '').replace(' 및 ', '/').strip()
-                        tag = clean[:8] if len(clean) > 8 else (clean or default)
-                    _SECTOR_MAP[c] = tag or default
+                    _SECTOR_MAP[c] = _classify_sector_text(val, ind=ind, default=default)
         except Exception as e:
             logger.warning(f"업종 매핑 로드 실패: {e}")
-    return _SECTOR_MAP.get(code, default)
+    sec_found = _SECTOR_MAP.get(code)
+    if sec_found and sec_found != default:
+        return sec_found
+    # KRX-DESC 누락/미분류 종목(원익IPS·삼성전자·에스피지 등) 네이버 industryCode -> 업종명 폴백
+    try:
+        import requests as _req
+        global _NAVER_INDUSTRY_MAP
+        if not globals().get('_NAVER_INDUSTRY_MAP'):
+            _NAVER_INDUSTRY_MAP = {}
+            r_ind = _req.get(
+                "https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=100",
+                headers={'User-Agent': 'Mozilla/5.0'},
+                timeout=3.0,
+            )
+            if r_ind.status_code == 200:
+                for g in (r_ind.json() or {}).get('groups') or []:
+                    if g.get('no') is not None and g.get('name'):
+                        _NAVER_INDUSTRY_MAP[str(g['no'])] = str(g['name']).strip()
+        r = _req.get(
+            f"https://m.stock.naver.com/api/stock/{code}/integration",
+            headers={'User-Agent': 'Mozilla/5.0'},
+            timeout=2.5,
+        )
+        if r.status_code == 200:
+            jd = r.json() or {}
+            ind_code = str(jd.get('industryCode') or '').strip()
+            ind_name = _NAVER_INDUSTRY_MAP.get(ind_code, '')
+            stk_name = str(jd.get('stockName') or '').strip()
+            if ind_name or stk_name:
+                mapped = _classify_sector_text(f"{stk_name} {ind_name}", ind=ind_name, default=default)
+                _SECTOR_MAP[code] = mapped
+                return mapped
+    except Exception:
+        pass
+    return sec_found or default
 
 
 _ETF_BRAND_PREFIX_RE = re.compile(
