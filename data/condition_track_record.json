@@ -851,6 +851,62 @@
         }
       ],
       "evaluated": false
+    },
+    {
+      "date": "2026-12-08",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 45,
+      "picks": [
+        {
+          "code": "004020",
+          "name": "현대제철",
+          "market": "KOSPI",
+          "sector": "주도주",
+          "close_price": 31500,
+          "change_pct": 11.9,
+          "amount_eok": 469,
+          "marcap_str": "4조 2,035억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "067920",
+          "name": "이글루",
+          "market": "KOSDAQ",
+          "sector": "주도주",
+          "close_price": 12580,
+          "change_pct": 29.96,
+          "amount_eok": 1036,
+          "marcap_str": "1,383억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "042000",
+          "name": "카페24",
+          "market": "KOSDAQ",
+          "sector": "주도주",
+          "close_price": 22100,
+          "change_pct": 29.77,
+          "amount_eok": 578,
+          "marcap_str": "5,343억",
+          "score": 75,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "053300",
+          "name": "한국정보인증",
+          "market": "KOSDAQ",
+          "sector": "주도주",
+          "close_price": 11080,
+          "change_pct": 1.28,
+          "amount_eok": 3482,
+          "marcap_str": "4,384억",
+          "score": 54,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
