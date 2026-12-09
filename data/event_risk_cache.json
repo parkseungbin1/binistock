@@ -1,27 +1,19 @@
 {
-  "updated_at": "2026-12-09 21:51:23",
+  "updated_at": "2026-12-09 22:03:34",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
     "recommendation": "BLOCK_BETTING",
-    "status_message": "오늘 밤 초고위험 경제지표 발표 (3건 감지) ➔ 매수 전면 차단 권장",
+    "status_message": "오늘 밤 초고위험 경제지표 발표 (2건 감지) ➔ 매수 전면 차단 권장",
     "is_friday": false,
     "detected_events": [
       {
-        "event": "기준금리 결정 (FOMC) (Federal Funds Rate)",
+        "event": "연방공개시장위원회 경제전망",
         "desc": "미국 연준 FOMC 기준금리 결정 / 기자회견",
         "date": "2026-12-10",
         "time": "04:00",
         "country": "미국",
         "weight": 80
-      },
-      {
-        "event": "중앙은행 기준금리",
-        "desc": "한국은행 금통위 기준금리 결정",
-        "date": "2026-12-10",
-        "time": "04:00",
-        "country": "미국",
-        "weight": 50
       },
       {
         "event": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
