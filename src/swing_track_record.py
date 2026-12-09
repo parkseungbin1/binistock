@@ -257,10 +257,7 @@ def evaluate_swing_performance():
                     all_done = False
                     continue
 
-                if h_date in df.index:
-                    entry_p = int(df.loc[h_date, 'Close'])
-                    p['entry_price'] = entry_p
-                    p['price'] = entry_p
+                # 일봉 Close는 야간장(20:00) 가격이므로 기록 매수가를 덮어쓰지 않음
 
                 t1 = int(round(entry_p * (1 + T1_PCT / 100)))
                 t2 = int(round(entry_p * (1 + T2_PCT / 100)))

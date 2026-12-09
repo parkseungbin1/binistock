@@ -170,10 +170,7 @@ def evaluate_condition_performance() -> bool:
                 open_p = float(nxt['Open'].iloc[0])
                 high_p = float(nxt['High'].iloc[0])
                 low_p = float(nxt['Low'].iloc[0])
-                if cand['date'] in df.index:
-                    c_raw = df.loc[cand['date'], 'Close']
-                    close_p = int(c_raw.iloc[-1] if hasattr(c_raw, 'iloc') else c_raw)
-                    p['close_price'] = close_p
+                # 일봉 Close는 야간장(20:00) 가격이므로 기록 매수가를 덮어쓰지 않음
 
                 gap_pct = ((open_p - close_p) / close_p) * 100.0
                 high_pct = ((high_p - close_p) / close_p) * 100.0
