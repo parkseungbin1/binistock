@@ -506,7 +506,9 @@ def generate_html():
         if not turnover_pct and amount_eok and marcap_val and marcap_val > 0:
             turnover_pct = round((float(amount_eok) / (float(marcap_val) / 1e8)) * 100, 2)
         turnover_str = f" · 회전율 {turnover_pct:.2f}%" if turnover_pct else ""
-        marcap_badge = f'<span class="rec-marcap-badge">시총 {marcap_str}{turnover_str}</span>' if marcap_str else ''
+        atr14_pct = float(pick.get('atr14_pct') or 0.0)
+        atr_str = f" · ATR {atr14_pct:.1f}%" if atr14_pct > 0 else ""
+        marcap_badge = f'<span class="rec-marcap-badge">시총 {marcap_str}{turnover_str}{atr_str}</span>' if marcap_str else ''
         amount_str = f" (거래대금 {amount_eok:,}억{turnover_str})" if amount_eok else ""
 
         t1 = pick.get('target_1') or (int(round(price * 1.03)) if price else 0)

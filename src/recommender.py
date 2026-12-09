@@ -859,6 +859,12 @@ def analyze_support_resistance(code: str, name: str) -> dict:
         chg_5d_pct = round(((today_close - base_5d_close) / base_5d_close) * 100.0, 2) if base_5d_close > 0 else 0.0
         prev_day_is_red = bool(len(rows) >= 2 and rows[-2]['close'] < rows[-2]['open'])
         prev_day_chg_pct = round(((rows[-2]['close'] - rows[-3]['close']) / rows[-3]['close']) * 100.0, 2) if (len(rows) >= 3 and rows[-3]['close'] > 0) else 0.0
+        # 14일 변동성(ATR14%) 산출 (추가 API 호출 없이 기존 65일 일봉 재활용)
+        atr14_pct = 0.0
+        if len(rows) >= 15 and today_close > 0:
+            _atr_sub = rows[-15:]
+            _trs = [max(_atr_sub[i]['high'] - _atr_sub[i]['low'], abs(_atr_sub[i]['high'] - _atr_sub[i - 1]['close']), abs(_atr_sub[i]['low'] - _atr_sub[i - 1]['close'])) for i in range(1, len(_atr_sub))]
+            atr14_pct = round((sum(_trs) / len(_trs)) / today_close * 100.0, 2)
 
         # 1. 역배열 하향 추세 (20일선 밑에 주가가 위치) -> 탈락
         if today_close < ma20:
@@ -926,6 +932,7 @@ def analyze_support_resistance(code: str, name: str) -> dict:
             'chg_5d_pct': chg_5d_pct,
             'prev_day_is_red': prev_day_is_red,
             'prev_day_chg_pct': prev_day_chg_pct,
+            'atr14_pct': atr14_pct,
             'tags': tags
         }
     except Exception as e:
@@ -1732,6 +1739,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'marcap_str': marcap_str,
                 'rvol': rvol,
                 'turnover_pct': turnover_pct,
+                'atr14_pct': float(sr.get('atr14_pct', 0.0)) if sr else 0.0,
                 'vwap': micro.get('vwap') if micro else int(close_p * 0.99),
                 'vwap_diff_pct': micro.get('vwap_diff_pct', 0.0) if micro else 0.8,
                 'peak_time': micro.get('peak_time', '15:15') if micro else '15:15',
@@ -1993,6 +2001,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'vwap_diff_pct': micro.get('vwap_diff_pct', 0.0) if micro else 0.0,
                 'marcap': int(marcap),
                 'marcap_str': marcap_str,
+                'atr14_pct': float(sr.get('atr14_pct', 0.0)) if sr else 0.0,
                 'is_sub_threshold': final_sw_score < 85,
             }
         except Exception as e:
@@ -2610,6 +2619,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'marcap_str': _marcap_str,
                 'rvol': _rvol,
                 'turnover_pct': _turnover_pct,
+                'atr14_pct': float(_sr.get('atr14_pct', 0.0)) if _sr else 0.0,
                 'vwap': _micro.get('vwap') if _micro else int(_close_p * 0.99),
                 'vwap_diff_pct': _micro.get('vwap_diff_pct', 0.0) if _micro else 0.0,
                 'peak_time': _micro.get('peak_time', '15:15') if _micro else '15:15',
@@ -2915,6 +2925,7 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
             'marcap': int(_marcap),
             'marcap_str': _marcap_str,
             'turnover_pct': _turnover_pct,
+            'atr14_pct': float(_sr.get('atr14_pct', 0.0)) if _sr else 0.0,
             'supply_grade': _sup_eval_fast['grade'],
             'supply_tag': _sup_eval_fast['tag'],
             'supply_intensity_pct': _sup_eval_fast['intensity_pct'],
