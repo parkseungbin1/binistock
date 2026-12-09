@@ -4383,7 +4383,7 @@ def generate_html():
         }}
         @media (max-width: 640px) {{
             body {{
-                padding-bottom: 76px !important;
+                padding-bottom: 84px !important;
             }}
             .container, .main-wrap {{
                 padding-left: 10px !important;
@@ -4402,67 +4402,58 @@ def generate_html():
             .top-sticky-nav {{
                 margin: 6px 0 10px 0 !important;
             }}
-            /* 서브탭을 1줄 가로 스와이프 칩 바로 압축 */
+            /* 서브탭을 잘림 없이 2줄 랩핑 칩 그리드로 표시 */
             .nav-secondary-row {{
                 display: flex !important;
-                flex-wrap: nowrap !important;
-                overflow-x: auto !important;
-                -webkit-overflow-scrolling: touch;
-                gap: 6px !important;
+                flex-wrap: wrap !important;
+                justify-content: center !important;
+                gap: 5px !important;
                 padding: 6px !important;
-            }}
-            .nav-secondary-row::-webkit-scrollbar {{
-                display: none;
             }}
             .nav-sub-btn {{
                 flex: 0 0 auto !important;
                 width: auto !important;
-                padding: 7px 11px !important;
-                font-size: 0.78rem !important;
+                padding: 5px 9px !important;
+                font-size: 0.72rem !important;
                 border-radius: 999px !important;
+                white-space: nowrap !important;
             }}
-            /* 종목 카드 & 목표가 2x2 컴팩트 배치 */
+            /* 종목 카드 & 헤더 컴팩트 랩핑 (우측 짤림 제거) */
             header {{
                 padding: 8px 0 6px !important;
                 gap: 6px !important;
                 margin-bottom: 6px !important;
             }}
             header h1 {{
-                font-size: 1.12rem !important;
+                font-size: 1.08rem !important;
                 line-height: 1.25 !important;
             }}
             .quick-etf-bar {{
-                flex-wrap: nowrap !important;
-                overflow-x: auto !important;
-                -webkit-overflow-scrolling: touch;
+                flex-wrap: wrap !important;
                 gap: 4px !important;
                 padding-bottom: 2px !important;
-            }}
-            .quick-etf-bar::-webkit-scrollbar {{
-                display: none;
             }}
             .quick-etf-bar .quick-label, .quick-etf-bar .quick-tag {{
                 flex: 0 0 auto !important;
                 white-space: nowrap !important;
-                font-size: 0.7rem !important;
-                padding: 3px 7px !important;
+                font-size: 0.68rem !important;
+                padding: 3px 6px !important;
             }}
             .header-right-controls {{
-                flex-wrap: nowrap !important;
+                flex-wrap: wrap !important;
                 gap: 5px !important;
                 width: 100% !important;
                 justify-content: flex-start !important;
-                overflow-x: auto !important;
             }}
             .header-right-controls .toolbar-btn {{
-                padding: 5px 9px !important;
-                font-size: 0.73rem !important;
+                padding: 4px 8px !important;
+                font-size: 0.71rem !important;
                 white-space: nowrap !important;
             }}
             .header-right-controls .time-badge {{
                 margin-left: auto !important;
-                padding: 4px 8px !important;
-                font-size: 0.69rem !important;
+                padding: 4px 7px !important;
+                font-size: 0.67rem !important;
                 white-space: nowrap !important;
             }}
             /* AI 시장 안전점수 배너 1줄 슬림화 (220px -> 54px) */
@@ -4492,8 +4483,15 @@ def generate_html():
                 margin-bottom: 8px !important;
             }}
             .macro-accordion > summary {{
-                padding: 8px 12px !important;
-                font-size: 0.78rem !important;
+                padding: 8px 11px !important;
+                font-size: 0.73rem !important;
+                gap: 8px !important;
+                line-height: 1.3 !important;
+            }}
+            .macro-accordion > summary .acc-hint {{
+                white-space: nowrap !important;
+                flex-shrink: 0 !important;
+                font-size: 0.68rem !important;
             }}
             /* 추천 종목 카드 컴팩트 & 줄바꿈 최소화 */
             .rec-card {{
@@ -4548,57 +4546,72 @@ def generate_html():
                 font-size: 0.76rem !important;
                 margin-bottom: 8px !important;
             }}
-            /* 스마트폰 하단 고정 4대 핵심 탭 바 */
+            /* 스마트폰 하단 고정 4대 핵심 앱 버튼 독(Dock) */
             .mobile-bottom-nav {{
                 display: flex !important;
                 position: fixed;
                 left: 0;
                 right: 0;
                 bottom: 0;
-                height: 62px;
+                height: 68px;
                 z-index: 9999;
-                background: rgba(11, 17, 32, 0.96);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                border-top: 1px solid rgba(148, 163, 184, 0.22);
-                justify-content: space-around;
+                background: rgba(9, 14, 26, 0.97);
+                backdrop-filter: blur(14px);
+                -webkit-backdrop-filter: blur(14px);
+                border-top: 1px solid rgba(148, 163, 184, 0.25);
+                justify-content: space-between;
                 align-items: center;
-                padding: 4px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-                box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+                gap: 6px;
+                padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+                box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.55);
             }}
             .mobile-bottom-nav .mob-tab-btn {{
                 flex: 1;
+                height: 50px;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 gap: 2px;
-                background: transparent !important;
-                border: none !important;
-                box-shadow: none !important;
-                color: #94a3b8;
-                font-size: 0.7rem;
+                background: rgba(30, 41, 59, 0.78) !important;
+                border: 1px solid rgba(148, 163, 184, 0.24) !important;
+                border-radius: 12px !important;
+                box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.28) !important;
+                color: #cbd5e1;
+                font-size: 0.71rem;
                 font-weight: 700;
                 padding: 4px 2px !important;
                 cursor: pointer;
+                transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+            }}
+            .mobile-bottom-nav .mob-tab-btn:active {{
+                transform: scale(0.96);
             }}
             .mobile-bottom-nav .mob-tab-btn .mob-ico {{
-                font-size: 1.18rem;
+                font-size: 1.12rem;
                 line-height: 1.1;
             }}
             .mobile-bottom-nav .mob-tab-btn.active {{
+                background: linear-gradient(135deg, rgba(245, 158, 11, 0.26), rgba(217, 119, 6, 0.16)) !important;
+                border-color: rgba(251, 191, 36, 0.72) !important;
                 color: #fbbf24 !important;
                 font-weight: 900;
+                box-shadow: 0 0 12px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(253, 224, 71, 0.25) !important;
             }}
             body.light-theme .mobile-bottom-nav {{
-                background: rgba(255, 255, 255, 0.96);
-                border-top-color: rgba(15, 23, 42, 0.12);
+                background: rgba(248, 250, 252, 0.97);
+                border-top-color: rgba(15, 23, 42, 0.14);
             }}
             body.light-theme .mobile-bottom-nav .mob-tab-btn {{
-                color: #64748b;
+                background: #ffffff !important;
+                border-color: rgba(15, 23, 42, 0.14) !important;
+                box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08) !important;
+                color: #475569;
             }}
             body.light-theme .mobile-bottom-nav .mob-tab-btn.active {{
-                color: #d97706 !important;
+                background: linear-gradient(135deg, rgba(254, 243, 199, 0.95), rgba(253, 230, 138, 0.7)) !important;
+                border-color: rgba(217, 119, 6, 0.65) !important;
+                color: #b45309 !important;
             }}
         }}
     </style>
