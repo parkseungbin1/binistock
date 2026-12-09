@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09 15:37:00",
+  "updated_at": "2026-12-09 16:18:38",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -121,15 +121,15 @@
       "code": "148150",
       "ai_score": 73,
       "ai_verdict": "🟡 관망",
-      "price": 3315,
-      "day_chg_pct": 1.22,
-      "val_eok": 0.8,
-      "disp20_pct": 11.6,
+      "price": 3480,
+      "day_chg_pct": 6.26,
+      "val_eok": 0.9,
+      "disp20_pct": 16.8,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 6.94,
-      "max_ret_pct": 7.1,
-      "entry_signal": "🟢 눌림목 반등",
-      "signal_prio": 2,
+      "cum_ret_pct": 12.26,
+      "max_ret_pct": 12.26,
+      "entry_signal": "🚀 박스권 돌파",
+      "signal_prio": 3,
       "is_golden_burn": false
     },
     {
@@ -165,7 +165,7 @@
       "ai_verdict": "🟢 진입유효",
       "price": 5290,
       "day_chg_pct": -6.21,
-      "val_eok": 24.1,
+      "val_eok": 24.2,
       "disp20_pct": 6.6,
       "first_seen_date": "2026-12-07",
       "cum_ret_pct": 3.12,
@@ -205,12 +205,12 @@
       "code": "001560",
       "ai_score": 49,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 8480,
-      "day_chg_pct": -4.18,
+      "price": 8600,
+      "day_chg_pct": -2.82,
       "val_eok": 1.8,
-      "disp20_pct": -2.2,
+      "disp20_pct": -0.9,
       "first_seen_date": "2026-12-09",
-      "cum_ret_pct": -1.74,
+      "cum_ret_pct": -0.35,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -221,8 +221,8 @@
     "total": 8,
     "wins": 7,
     "win_rate": 87.5,
-    "avg_ret": 3.81,
-    "avg_mfe": 5.72
+    "avg_ret": 4.65,
+    "avg_mfe": 6.36
   },
   "stock_boost_map": {
     "세경하이테크": {

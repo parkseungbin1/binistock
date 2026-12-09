@@ -1043,17 +1043,17 @@
     {
       "date": "2026-12-09",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 74,
+      "risk_score": 73,
       "picks": [
         {
           "code": "030530",
           "name": "원익홀딩스",
           "market": "KOSDAQ",
           "sector": "화학/소재",
-          "close_price": 31900,
-          "change_pct": 4.76,
-          "amount_eok": 1142,
-          "marcap_str": "2조 4,639억",
+          "close_price": 31950,
+          "change_pct": 4.93,
+          "amount_eok": 1149,
+          "marcap_str": "2조 4,678억",
           "score": 88,
           "is_double_confirmed": true
         },
@@ -1064,9 +1064,9 @@
           "sector": "제약/바이오",
           "close_price": 8380,
           "change_pct": 29.92,
-          "amount_eok": 1677,
+          "amount_eok": 1678,
           "marcap_str": "2,682억",
-          "score": 84,
+          "score": 82,
           "is_double_confirmed": false
         },
         {
@@ -1074,22 +1074,22 @@
           "name": "KH바텍",
           "market": "KOSDAQ",
           "sector": "전자부품",
-          "close_price": 17230,
-          "change_pct": 9.75,
-          "amount_eok": 1069,
-          "marcap_str": "4,080억",
-          "score": 64,
-          "is_double_confirmed": true
+          "close_price": 17150,
+          "change_pct": 9.24,
+          "amount_eok": 1072,
+          "marcap_str": "4,061억",
+          "score": 59,
+          "is_double_confirmed": false
         },
         {
           "code": "067920",
           "name": "이글루",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 13250,
-          "change_pct": 5.33,
-          "amount_eok": 896,
-          "marcap_str": "1,457억",
+          "close_price": 13200,
+          "change_pct": 4.93,
+          "amount_eok": 920,
+          "marcap_str": "1,450억",
           "score": 59,
           "is_double_confirmed": false
         }
