@@ -365,6 +365,18 @@ def evaluate_swing_performance():
         save_swing_history(data)
 
 
+def swing_realized_pct(p: dict) -> float:
+    """실전 청산 가정 수익률: 2차 달성=+6%·+9% 반씩, 1차만 달성=+6% 절반·잔량 본절(+0.3%), 비용 0.3% 차감"""
+    status = str(p.get('status', ''))
+    if '2차' in status:
+        r = 0.5 * T1_PCT + 0.5 * T2_PCT
+    elif '1차' in status:
+        r = 0.5 * T1_PCT + 0.5 * BE_LOCK_PCT
+    else:
+        r = float(p.get('final_return_pct', 0.0) or 0.0)
+    return round(r - 0.3, 2)
+
+
 def render_monthly_swing_history_html():
     """웹 대시보드 전용 '최근 1개월 스윙 성과' 탭 HTML 렌더링 (원래 손익비 +5%/+9%/-3% 기준)"""
     data = load_swing_history()
@@ -393,7 +405,7 @@ def render_monthly_swing_history_html():
 
             if not p.get('completed'):
                 continue
-            ret = float(p.get('final_return_pct', 0.0) or 0.0)
+            ret = swing_realized_pct(p)
             total_picks += 1
             total_cum += ret
             hold_days.append(p.get('holding_days', 0) or 0)
@@ -401,7 +413,7 @@ def render_monthly_swing_history_html():
                 t1_hits += 1
             if ret > 0 or p.get('is_success'):
                 win_picks += 1
-                win_returns.append(ret if ret > 0 else p.get('max_return_pct', 5.0))
+                win_returns.append(ret)
             else:
                 loss_picks += 1
                 loss_returns.append(abs(ret))
@@ -432,7 +444,7 @@ def render_monthly_swing_history_html():
         <div class="track-stat-card stat-swing-cum">
             <div class="stat-label">💰 30일 스윙 누적 합산 수익률</div>
             <div class="stat-value">{total_cum:+.2f}%</div>
-            <div class="stat-sub">종목당 평균 최고도달 {avg_ret:+.2f}%</div>
+            <div class="stat-sub">종목당 평균 {avg_ret:+.2f}% · 2차 달성은 +6%·+9% 분할매도 가정, 비용 0.3% 차감</div>
         </div>
         <div class="track-stat-card stat-swing-period" style="border-left: 4px solid #10b981;">
             <div class="stat-label">🛡️ 스윙 AI 리스크 방어 (원금 보존)</div>
@@ -495,9 +507,9 @@ def render_monthly_swing_history_html():
                 else:
                     res_str = f"AI 기준 미달 관망 · 기준가 <b>{entry_p:,}원</b> ➔ <i>사후 참고 대기</i> {badge}"
             elif '2차' in status:
-                badge = f'<span class="res-badge win-gold">🚀 2차 전량 달성 (+{max_ret:.2f}%)</span>'
+                badge = f'<span class="res-badge win-gold">🚀 2차 전량 달성 ({swing_realized_pct(p):+.2f}%)</span>'
             elif '1차' in status:
-                badge = f'<span class="res-badge win">🎯 1차 분할 달성 (+{max_ret:.2f}%)</span>'
+                badge = f'<span class="res-badge win">🎯 1차 분할 달성 ({f"{swing_realized_pct(p):+.2f}%" if completed else f"최고 {max_ret:+.2f}%"})</span>'
             elif '본절' in status:
                 badge = f'<span class="res-badge shield" style="background:#065f46; color:#34d399; border:1px solid #059669; font-weight:700;">🛡️ 조기 본절 방어 ({fin_ret:+.2f}%)</span>'
             elif '손절' in status:

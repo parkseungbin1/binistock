@@ -370,9 +370,9 @@ def generate_html():
                     continue
                 for _p in _d.get('picks', []):
                     if is_swing:
-                        _v = _p.get('final_return_pct')
-                        if _v is None:
-                            _v = _p.get('max_return_pct')
+                        # 진행중 종목의 최고가를 수익으로 넣지 않고, 청산 완료분만 실전 청산 가정으로 계산
+                        from src.swing_track_record import swing_realized_pct
+                        _v = swing_realized_pct(_p) if _p.get('completed') else None
                     else:
                         _v = _p.get('gap_pct')
                     if _v is not None:
