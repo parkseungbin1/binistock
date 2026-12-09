@@ -1,51 +1,6 @@
 {
   "history": [
     {
-      "date": "2026-11-04",
-      "picks": [
-        {
-          "code": "064400",
-          "name": "LG씨엔에스",
-          "market": "KOSPI",
-          "sector": "AI/로봇",
-          "catalyst": "[특징주] LG CNS, AI·클라우드 성장과 GPU 수주 기대감에 8% 강세",
-          "catalyst_url": "https://n.news.naver.com/mnews/article/366/0001201864",
-          "catalyst_source": "조선비즈",
-          "entry_price": 74300,
-          "price": 74300,
-          "change_pct": 0.27,
-          "amount_eok": 635,
-          "marcap": 7198625936400,
-          "marcap_str": "7조 1,986억",
-          "target_1": 78758,
-          "target_1_pct": "+6.0%",
-          "target_2": 80987,
-          "target_2_pct": "+9.0%",
-          "stop_loss": 72071,
-          "stop_loss_pct": "-3.0%",
-          "score": 76,
-          "reason": "20일선(71,020원) 눌림목 지지 · 이격도 4.4% 안정 구간",
-          "holding_period": "2~5영업일 분할 매도",
-          "tags": [
-            "20일선눌림목",
-            "추세우상향",
-            "안정적손익비"
-          ],
-          "chart_url": "https://m.stock.naver.com/domestic/stock/064400/total",
-          "highest_price": 75600,
-          "lowest_price": 70500,
-          "max_return_pct": 1.75,
-          "status": "손절 이탈",
-          "completed": true,
-          "holding_days": 1,
-          "rule_v": 4,
-          "final_return_pct": -3.0,
-          "is_success": false
-        }
-      ],
-      "evaluated": true
-    },
-    {
       "date": "2026-11-05",
       "picks": [
         {
