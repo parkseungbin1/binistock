@@ -139,7 +139,7 @@ def build_architecture_document_html() -> str:
       <div class="badges">
         <span class="badge badge-primary">DEV ONLY · CODE-VERIFIED</span>
         <span class="badge mono">Stock-News-and-Schedule ↔ kiwoom-auto-trader</span>
-        <span class="badge badge-ok mono">12 Kiwoom TRs · 15 JSON · 5-Track · 10-Stage SM</span>
+        <span class="badge badge-ok mono">14 Kiwoom TRs · 15 JSON · 5-Track · 10-Stage SM</span>
       </div>
       <h1>BiniStock 통합 시스템 아키텍처 구성도</h1>
       <p class="sub">각 다이어그램의 노드를 클릭하면 우측 인스펙터에서 실제 TR 코드·파일 경로·락·안전장치 스펙을 확인할 수 있습니다.</p>
@@ -220,14 +220,14 @@ def build_architecture_document_html() -> str:
                 <text x="48" y="344" font-size="14" font-weight="700" fill="var(--fg)">⑤ 로컬 실전 자동매매봇 (Windows GUI)</text>
                 <text x="48" y="368" font-size="12" fill="var(--muted)">• 대시보드 파싱 + HTS 조건검색식(+4점) 병합</text>
                 <text x="48" y="388" font-size="12" fill="var(--muted)">• 4단계 리스크 컷오프 · 방식 C 예산 배분</text>
-                <text x="48" y="408" font-size="12" fill="var(--muted)">• 15:25 종가 진입 (1천만↑ 자동 2분할 진화)</text>
+                <text x="48" y="408" font-size="12" fill="var(--muted)">• 15:25~15:29 종가 진입 (1천만↑ 자동 2분할)</text>
                 <text x="48" y="428" font-size="12" fill="var(--muted)">• 08:00 NXT 선익절 · 09:00:15 청산 · 트레일링</text>
                 <text x="48" y="454" font-size="12" fill="var(--warning)">• 장애 시 15:27 로컬 폴백 · 원자적 JSON</text>
               </g>
               <g class="arch-node" data-id="ov-kiwoom" onclick="selectNode('ov-kiwoom')">
                 <rect class="node-bg" x="422" y="316" width="292" height="172" rx="11" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
                 <text x="436" y="344" font-size="14" font-weight="700" fill="var(--fg)">⑥ 키움증권 실전 계좌 (KRX · NXT)</text>
-                <text x="436" y="368" font-size="12" fill="var(--muted)">• REST 12 TR (계좌 1.15s 유량제어)</text>
+                <text x="436" y="368" font-size="12" fill="var(--muted)">• REST 14 TR (계좌 1.15s 유량제어)</text>
                 <text x="436" y="388" font-size="12" fill="var(--muted)">• WebSocket 0.1초 실시간 호가·체결틱</text>
                 <text x="436" y="408" font-size="12" fill="var(--muted)">• 시장가[KRX] / 장외 지정가[SOR·NXT]</text>
                 <text x="436" y="428" font-size="12" fill="var(--muted)">• 조건검색식('60일이상추가 1000억')</text>
@@ -280,8 +280,8 @@ def build_architecture_document_html() -> str:
                 <rect class="node-bg" x="24" y="54" width="224" height="122" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
                 <text x="36" y="77" font-size="13" font-weight="700" fill="var(--fg)">cron-job.org (현행)</text>
                 <text x="36" y="97" font-size="12" fill="var(--muted)">평일 KST 9대 정각 POST</text>
-                <text x="36" y="115" font-size="12" fill="var(--muted)">07:00/35·08:10/35·13/14</text>
-                <text x="36" y="133" font-size="12" fill="var(--muted)">15:10·15:35·19:40</text>
+                <text x="36" y="115" font-size="12" fill="var(--muted)">07:00/40·08:00/30·13/14</text>
+                <text x="36" y="133" font-size="12" fill="var(--muted)">15:15·15:35·19:40</text>
                 <text x="36" y="155" font-size="12" fill="var(--warning)">Header: GitHub PAT</text>
               </g>
               <g class="arch-node" data-id="infra-cf" onclick="selectNode('infra-cf')">
@@ -368,7 +368,7 @@ def build_architecture_document_html() -> str:
                 <rect class="node-bg" x="24" y="574" width="790" height="138" rx="10" fill="var(--card)" stroke="var(--primary)" stroke-width="1.5"/>
                 <text x="36" y="597" font-size="13" font-weight="700" fill="var(--fg)">클라우드 ↔ 로컬 연동 &amp; 다중 폴백 (Zero-Downtime Bridge)</text>
                 <text x="36" y="618" font-size="12" fill="var(--muted)">1. 대시보드: Pages (?_nocache, 6s) → 로컬 dist/ → 15:27 미갱신 시 recommender.py 125s 격리 폴백</text>
-                <text x="36" y="638" font-size="12" fill="var(--muted)">2. 조건식 푸시: 12:56/13:56/15:06/15:18/15:32/19:36 GitHub Contents API PUT (실패→git CLI)</text>
+                <text x="36" y="638" font-size="12" fill="var(--muted)">2. 조건식 푸시: 12:56/13:56/15:06/15:18/15:32/19:36 Contents API PUT(토큰有) / git CLI(토큰無)</text>
                 <text x="36" y="658" font-size="12" fill="var(--muted)">3. 로컬 초고속 채점: 누락 HTS 종목 score_condition_items_only() 45s 서브프로세스 (__COND_JSON__)</text>
                 <text x="36" y="678" font-size="12" fill="var(--muted)">4. 텔레메트리 미러: 체결 즉시 PBKDF2 암호화 → live_trade_telemetry.json → 웹 PnL 캘린더</text>
                 <text x="36" y="698" font-size="12" fill="var(--primary)">5. 19:48 야간방어: NQ=F≤-1.5% · VIX 급등 · 네이버 악재 16키워드 → cur*0.997 지정가 청산</text>
@@ -377,8 +377,8 @@ def build_architecture_document_html() -> str:
                 <rect class="node-bg" x="864" y="410" width="350" height="158" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
                 <text x="876" y="433" font-size="13" font-weight="700" fill="var(--fg)">Kiwoom REST API (api.kiwoom.com)</text>
                 <text x="876" y="453" font-size="12" fill="var(--muted)">• Auth: /oauth2/token (401/8005 자동갱신)</text>
-                <text x="876" y="471" font-size="12" fill="var(--muted)">• 계좌(1.15s): kt00001·kt00018·ka10073·kt00007</text>
-                <text x="876" y="489" font-size="12" fill="var(--muted)">• 주문(No Retry): kt10000(매수)·kt10001(매도)</text>
+                <text x="876" y="471" font-size="12" fill="var(--muted)">• 계좌(1.15s): kt00001·kt00018·ka10073·kt00007·ka10075</text>
+                <text x="876" y="489" font-size="12" fill="var(--muted)">• 주문(No Retry): kt10000·kt10001·kt10003(취소)</text>
                 <text x="876" y="507" font-size="12" fill="var(--muted)">  시장가[KRX] / 지정가[SOR, NXT] (KRX배제)</text>
                 <text x="876" y="525" font-size="12" fill="var(--muted)">• 시세/수급/차트: ka10001(_AL)·ka10059·ka10081/80</text>
                 <text x="876" y="543" font-size="12" fill="var(--error)">• 프로그램: ka90008(30분)·ka90013(일별)</text>
@@ -664,7 +664,7 @@ def build_architecture_document_html() -> str:
                 <text x="954" y="253" font-size="12" fill="var(--muted)">• 시드 감응: &lt;1천만(일괄) / ≥1천만(분할)</text>
                 <text x="954" y="275" font-size="12" fill="var(--error)">• 7대 진입 게이트 검증</text>
                 <text x="954" y="295" font-size="12" fill="var(--muted)">• 청산: 08:00 NXT(+3%)·09:00:15</text>
-                <text x="954" y="313" font-size="12" fill="var(--muted)">  TP1(40%)·TP2 무제한트레일링·조기BE</text>
+                <text x="954" y="313" font-size="12" fill="var(--muted)">  스윙 러너C: +6% 50% → -8% 트레일(60일)·조기BE</text>
                 <text x="954" y="335" font-size="12" fill="var(--warning)">• 가드: 09:00~05 휩소유예·15초확정</text>
                 <text x="954" y="355" font-size="12" fill="var(--muted)">  비상손절(-3.5%/-4.5%) 즉시우회</text>
               </g>
@@ -732,8 +732,8 @@ def build_architecture_document_html() -> str:
     </div>
     <div class="mini-card">
       <div style="font-size:12px;font-weight:800;color:var(--success);margin-bottom:4px;">핵심 하루 매매 루프</div>
-      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">15:10 채점 → 15:25 매수 → 익일 청산</div>
-      <div style="font-size:12px;color:var(--muted);">15:10 클라우드가 AI 점수·리스크·비중을 배포하면, 15:25 로컬 봇이 자동 매수하고 08:00 NXT·09:00:15·트레일링으로 청산합니다.</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px;">15:15 채점(웹 ~15:19) → 15:25~15:29 매수 → 익일 청산</div>
+      <div style="font-size:12px;color:var(--muted);">15:15 클라우드 채점이 ~15:19에 웹에 반영되면 로컬 봇이 15:19~15:23 실시간 재채점 후 15:25~15:29 자동 매수하고, 08:00 NXT(+3%)·09:00:15(이월 미체결 취소 후)·트레일링으로 청산합니다.</div>
     </div>
     <div class="mini-card">
       <div style="font-size:12px;font-weight:800;color:var(--error);margin-bottom:4px;">3대 실전 안전장치</div>
@@ -746,7 +746,7 @@ def build_architecture_document_html() -> str:
         <div style="font-size:13px;font-weight:700;">엔지니어링 상세 스펙 탐색</div>
       </div>
       <div style="display:flex;flex-wrap:wrap;gap:6px;">
-        <button class="zbtn" onclick="switchTab('infra')">① 인프라·TR 12종 →</button>
+        <button class="zbtn" onclick="switchTab('infra')">① 인프라·TR 14종 →</button>
         <button class="zbtn" onclick="switchTab('data')">② 데이터·15 JSON →</button>
         <button class="zbtn" onclick="switchTab('app')">③ 상태머신·청산 →</button>
       </div>
@@ -755,7 +755,7 @@ def build_architecture_document_html() -> str:
 
   <div id="panel-infra" class="hidden cards-2">
     <div class="card">
-      <div class="card-head"><h3 class="card-title">키움 실전 REST TR 12종 &amp; 유량제어</h3><span class="mono" style="font-size:12px;color:var(--error);">api.kiwoom.com</span></div>
+      <div class="card-head"><h3 class="card-title">키움 실전 REST TR 14종 &amp; 유량제어</h3><span class="mono" style="font-size:12px;color:var(--error);">api.kiwoom.com</span></div>
       <div class="tbl-wrap"><table>
         <thead><tr><th>TR</th><th>Endpoint</th><th>제한</th><th>역할 및 안전 규칙</th></tr></thead>
         <tbody>
@@ -763,6 +763,7 @@ def build_architecture_document_html() -> str:
           <tr><td class="mono" style="color:var(--warning);font-weight:700;">kt00018</td><td class="mono">/dostk/acnt</td><td>1.15s</td><td>잔고 조회 (장외·동시호가 빈응답 오삭제 차단)</td></tr>
           <tr><td class="mono" style="color:var(--warning);font-weight:700;">ka10073 / kt00007</td><td class="mono">/dostk/acnt</td><td>1.15s</td><td>일별 실현손익 + 체결시각(`ord_tm`) 대사</td></tr>
           <tr><td class="mono" style="color:var(--error);font-weight:700;">kt10000 / kt10001</td><td class="mono">/dostk/ordr</td><td>No Retry</td><td>매수/매도 (`allow_retry=False`, `[KRX]` / `[SOR,NXT]`)</td></tr>
+          <tr><td class="mono" style="color:var(--error);font-weight:700;">ka10075 / kt10003</td><td class="mono">/dostk/acnt · /dostk/ordr</td><td>No Retry</td><td>미체결 조회 · 취소 (프리장 지정가 정규장 이월분 취소 후 청산)</td></tr>
           <tr><td class="mono" style="color:var(--primary);font-weight:700;">ka10001</td><td class="mono">/dostk/stkinfo</td><td>0.10s</td><td>현재가 (장외 `_AL` 통합시세 우선)</td></tr>
           <tr><td class="mono" style="color:var(--primary);font-weight:700;">ka10059</td><td class="mono">/dostk/stkinfo</td><td>0.30s</td><td>외인·진성기관(투신/연기금/사모/보험) 수급</td></tr>
           <tr><td class="mono" style="color:var(--primary);font-weight:700;">ka10081 / ka10080</td><td class="mono">/dostk/chart</td><td>0.25s</td><td>일봉(`[:5/:20/:60]`) · 3/5분봉</td></tr>
@@ -855,15 +856,15 @@ const NODE_DATA = {
   'infra-local-workers': { badge: 'ZONE D · 스레드', title: '백그라운드 스레드 & 3중 RLock', desc: 'WS 0.1s 데몬, 조건식 동기화, 19:48 야간청산 워커를 RLock으로 직렬화합니다.', files: 'src/kiwoom_api.py · position_manager.py', proto: '_token_lock · _http_lock · pm._lock', points: ['09:00~09:30 보유 중 조건식 WS 억제'] },
   'infra-local-sec': { badge: 'ZONE D · 저장소', title: '로컬 보안 · 원자적 JSON', desc: '.env 격리, positions/trade_history 원자 교체, PBKDF2 텔레메트리 미러링을 수행합니다.', files: '.env · data/positions.json · trade_history.json', proto: '.tmp flush → Path.replace', points: ['정전 시 JSON 파손 제로'] },
   'infra-local-bridge': { badge: 'ZONE D · 브리지', title: 'Zero-Downtime 다중 폴백 브리지', desc: '웹 지연 시 로컬 dist/ → 15:27 recommender.py 125s 격리 폴백으로 전환합니다.', files: 'src/dashboard_client.py · git_sync.py', proto: 'HTTPS → Local → Subprocess → Git', points: ['25s 폴링 · 45s 초고속 조건식 채점'] },
-  'infra-kw-rest': { badge: 'ZONE E · REST', title: 'Kiwoom REST API (12 TRs)', desc: '계좌 1.15s 스로틀링, 401/8005 토큰 자동갱신, 주문 allow_retry=False를 강제합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: 'https://api.kiwoom.com', points: ['시장가[KRX] / 지정가[SOR, NXT] 분리'] },
+  'infra-kw-rest': { badge: 'ZONE E · REST', title: 'Kiwoom REST API (14 TRs)', desc: '계좌 1.15s 스로틀링, 401/8005 토큰 자동갱신, 주문 allow_retry=False를 강제합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: 'https://api.kiwoom.com', points: ['시장가[KRX] / 지정가[SOR, NXT] 분리'] },
   'infra-kw-ws': { badge: 'ZONE E · WS', title: 'Kiwoom WebSocket (:10000)', desc: '상시 04/0B/0D 실시간 틱과 단발 CNSRLST/CNSRREQ 조건식을 처리합니다.', files: 'src/kiwoom_api.py (KiwoomWSClient)', proto: 'wss://api.kiwoom.com:10000/api/dostk/websocket', points: ['코드별 1.5s 쿨다운 · PING 에코'] },
   'data-in-pool': { badge: '데이터 ①', title: 'KRX 실시간 종목 풀 & OHLCV', desc: 'Naver 시총/상승 풀 + Top60 polling + fchart 65일봉/420분봉을 수집합니다.', files: 'src/recommender.py', proto: 'Naver → fdr.StockListing 폴백', points: ['보통주(끝자리 0) 외 ETF/스팩/리츠 차단'] },
   'data-in-macro': { badge: '데이터 ①', title: '글로벌 거시 · 이벤트 · 수급', desc: 'NQ=F, ^TNX, SOX, VIX, FX, CNN F&G, AwakePlus 섹터 수급을 수집합니다.', files: 'src/risk_score.py · crawler.py', proto: '@lru_cache(32) + 3중 폴백', points: ['장애 시 안전한 중립값 폴백'] },
   'data-in-dart': { badge: '데이터 ①', title: 'DART 공시 · 26종 위험필터', desc: '유상증자·CB/BW·감자·거래정지 등 26개 toxic_keywords와 뉴스 촉매를 판별합니다.', files: 'src/disclosure.py · recommender.py', proto: 'OpenDART + Naver News(30)', points: ['T1/5 7일, T2/4 14일 위험공시 차단'] },
-  'data-in-kw': { badge: '데이터 ①', title: '키움 실전 실시간 스트림', desc: '계좌·진성기관(ka10059)·프로그램(ka90008)·5분봉(ka10080)·조건식을 수집합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: '12 TRs + WSS', points: ['프로그램 30분 순매수 -5억 이하 차단'] },
+  'data-in-kw': { badge: '데이터 ①', title: '키움 실전 실시간 스트림', desc: '계좌·진성기관(ka10059)·프로그램(ka90008)·5분봉(ka10080)·조건식을 수집합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: '14 TRs + WSS', points: ['프로그램 30분 순매수 -5억 이하 차단'] },
   'data-proc-risk': { badge: '데이터 ②', title: 'AI Risk Score v2.0 (10-Factor)', desc: '10개 지표 + 국장 디커플링 +8점으로 0~100점 리스크와 4단계 레짐을 판정합니다.', files: 'src/risk_score.py · config.py', proto: 'compute_risk_score()', points: ['≤40(85/82)·41~60(90/85)·61~70(95/30%)·>70(차단)'] },
   'data-proc-5track': { badge: '데이터 ②', title: '5-Track + 조건식(+4) 채점', desc: 'Track 1~5 + 스윙 보충 + 더블컨펌(+4.0) 및 공통 캡(74/84)을 적용합니다.', files: 'src/recommender.py', proto: '100점 정량 수식', points: ['위험공시/F뉴스 74캡, 이격/SR 84캡'] },
-  'data-proc-kelly': { badge: '데이터 ②', title: 'Kalman-Kelly & 방식 C', desc: '칼만 필터 승률/손익비 추정으로 [25%~72%] 투입비중과 종목별 예산을 산출합니다.', files: 'src/kalman_kelly.py', proto: 'Prior(0.73, P=0.04)', points: ['일평균 수익률로 상관손실 과증폭 방지'] },
+  'data-proc-kelly': { badge: '데이터 ②', title: 'Kalman-Kelly & 방식 C', desc: '칼만 필터 승률/손익비 추정으로 [25%~72%] 투입비중과 종목별 예산을 산출합니다.', files: 'src/kalman_kelly.py', proto: 'Prior(0.73, P=0.04)', points: ['일평균 수익률로 상관손실 과증폭 방지', '웹·봇 kalman_kelly.py 사본 2개 분기 (검증 동결 후 단일화 예정)', '리스크 점수 경로 3종(웹 표시·추천엔진 pre_ai_risk·봇 15:27 폴백) 혼재'] },
   'data-proc-track': { badge: '데이터 ②', title: '트랙레코드 & 체결 대사', desc: '15:35 확정 가드와 ka10073+kt00007 부분합 중복제거를 수행합니다.', files: 'src/track_record.py · position_manager.py', proto: '>=15:35 KST 확정', points: ['10일 손절종목 재진입 쿨다운'] },
   'data-st-track': { badge: '데이터 ③', title: '웹 트랙레코드 · 메타 (6종)', desc: '종가/스윙/조건식 성과와 시황 메타를 Atomic JSON + Git 커밋으로 보관합니다.', files: 'Stock-News-and-Schedule/data/*.json', proto: 'Atomic + Git [skip ci]', points: ['종가 30d / 스윙 35d / 조건식 60건'] },
   'data-st-event': { badge: '데이터 ③', title: '이벤트 · 공시 캐시 (4종)', desc: '오버나잇 RED/YELLOW 리스크, 소각≥5% 추적, DART 중복방지 캐시입니다.', files: 'data/event_*.json · state/disclosure_state.json', proto: 'Git JSON + GH Cache v6', points: ['RED 시 월~목 종가 매수 차단'] },
@@ -893,7 +894,7 @@ function switchTab(tab) {
   });
   const titles = {
     overview: ['⓪ 전체 시스템 구성도 (High-Level Overview)', '클라우드 자동 분석·배포부터 로컬 실전 매매·자가학습 피드백까지 한눈에 파악하는 핵심 구조'],
-    infra: ['① 인프라 구성도 (Infrastructure & Network Topology)', '5개 보안/네트워크 존 · 키움 REST 12 TR / WS 프로토콜 · 로컬 멀티스레드 프로세스 경계'],
+    infra: ['① 인프라 구성도 (Infrastructure & Network Topology)', '5개 보안/네트워크 존 · 키움 REST 14 TR / WS 프로토콜 · 로컬 멀티스레드 프로세스 경계'],
     data: ['② 데이터 구성도 (Data Pipeline & 15 JSON Stores)', '원천 폴백 체인 → 리스크 v2.0·5-Track·칼만-켈리 → 15개 JSON 영속화 → 자가학습 폐루프'],
     app: ['③ 어플리케이션 구성도 (Modules & 10-Stage State Machine)', 'Stock-News-and-Schedule ↔ kiwoom-auto-trader 모듈 계층 · 07:35~20:05 상태머신']
   };
