@@ -2914,6 +2914,7 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
             'market': _market,
             'sector': _stock_sec,
             'price': int(_close_p),
+            'open_price': int(_open_p),
             'change_pct': round(_chg_pct, 2),
             'amount_eok': int(_amount_eok),
             'target_1': int(_close_p * 1.025),
