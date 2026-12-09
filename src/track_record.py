@@ -621,6 +621,12 @@ def render_live_account_comparison_html(paper_win_rate: float = 0.0, paper_rr: f
         return ""
 
 
+def _live_rule_return_pct(gap_pct: float) -> float:
+    """실전 봇 청산 규칙 근사 수익률: 시초갭 +3%↑면 프리장 +3% 지정가 선익절, 아니면 09:00:15 시초가 전량 청산 (비용 0.23% 차감)"""
+    g = float(gap_pct)
+    return round((3.0 if g >= 3.0 else g) - 0.23, 2)
+
+
 def render_monthly_history_html():
     """
     웹 대시보드용 '최근 1개월 종가베팅 성과 히스토리' 탭 HTML 생성
@@ -698,6 +704,9 @@ def render_monthly_history_html():
     avg_loss = (sum(loss_gaps) / len(loss_gaps)) if loss_gaps else 1.65
     rr_ratio = (avg_win / avg_loss) if avg_loss > 0 else 2.30
     total_cum = sum(all_gaps) if all_gaps else 45.0
+    live_rets = [_live_rule_return_pct(g) for g in all_gaps]
+    live_win_rate = (sum(1 for r in live_rets if r > 0) / len(live_rets) * 100) if live_rets else 0.0
+    live_avg = (sum(live_rets) / len(live_rets)) if live_rets else 0.0
     start_date = (now - timedelta(days=30)).strftime('%Y-%m-%d')
     end_date = now.strftime('%Y-%m-%d')
 
@@ -718,6 +727,7 @@ def render_monthly_history_html():
             <div class="stat-label">🎯 30일 실매매 승률</div>
             <div class="stat-value">{win_rate:.1f}%</div>
             <div class="stat-sub">{win_picks}승 {total_picks - win_picks}패 ({total_picks}회 실진입)</div>
+            <div class="stat-sub" title="실전 봇 청산 규칙(프리장 +3% 선익절 / 09:00:15 시초가 전량 청산, 비용 0.23%) 근사치" style="color:#93c5fd;">실전규칙 기준 승률 {live_win_rate:.1f}% · 평균 {live_avg:+.2f}%</div>
         </div>
         <div class="track-stat-card stat-rr">
             <div class="stat-label">⚖️ 평균 손익비 (P/L Ratio)</div>

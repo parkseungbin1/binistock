@@ -33,6 +33,32 @@ from src import recommender
 KST = timezone(timedelta(hours=9))
 
 
+def _bot_gate_badge(score, card_theme: str, risk) -> str:
+    """종가/조건식/스윙 카드에 매매봇 4단계 컷오프(config.get_effective_min_scores 미러) 기준 매수 대상 여부 배지 표시 (화면 전용)"""
+    try:
+        is_swing = (card_theme == 'theme-swing')
+        if card_theme not in ('theme-closing', 'theme-condition', 'theme-swing'):
+            return ''
+        r = int(round(float(risk)))
+        if r <= 40:
+            cut = 82 if is_swing else 85
+        elif r <= 60:
+            cut = 85 if is_swing else 90
+        elif r <= 70:
+            cut = None if is_swing else 95
+        else:
+            cut = None
+        if cut is None:
+            txt, col = f'🚫 리스크 {r}점 봇 매수 차단', '#f87171'
+        elif float(score) < cut:
+            txt, col = f'⏸️ 관망 (봇 컷 {cut}점 미달)', '#fbbf24'
+        else:
+            txt, col = f'✅ 봇 매수 기준 충족 ({cut}점↑)', '#34d399'
+        return f'<div class="rec-gate-badge" style="margin:4px 0 2px 0;font-size:0.76rem;font-weight:700;color:{col};">{txt}</div>'
+    except Exception:
+        return ''
+
+
 def generate_html():
     now_kst = datetime.now(KST)
     now_str = now_kst.strftime("%Y-%m-%d %H:%M:%S KST")
@@ -659,6 +685,7 @@ def generate_html():
                 </div>
                 <div class="rec-score-badge">⭐ AI 적중도 {score}점</div>
             </div>
+            {_bot_gate_badge(score, card_theme, ai_risk_score)}
             {rec_date_html}
             {eval_box}
 
@@ -686,6 +713,7 @@ def generate_html():
                     <div class="t-val">{sl:,}원</div>
                 </div>
             </div>
+            {'<div class="rec-exit-rule" style="margin:4px 0 6px 0;font-size:0.74rem;color:#93c5fd;">🤖 실전 봇 청산: 익일 08:00~08:49 NXT +3% 지정가 선익절 · 미체결 시 09:00:15 전량 시장가</div>' if card_theme in ('theme-closing', 'theme-condition') else ''}
 
             <div class="rec-tags-row">
                 {tags_html}
