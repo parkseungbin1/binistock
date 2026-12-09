@@ -240,7 +240,7 @@ def build_architecture_document_html() -> str:
                 <text x="782" y="388" font-size="12" fill="var(--muted)">• 실계좌 실현손익(ka10073) 자동 대사</text>
                 <text x="782" y="408" font-size="12" fill="var(--muted)">• 칼만 필터 승률·손익비 노이즈 제거</text>
                 <text x="782" y="428" font-size="12" fill="var(--muted)">• 10일 손절 쿨다운 + 승리섹터(+4점)</text>
-                <text x="782" y="454" font-size="12" fill="var(--c5)">• 암호화 텔레메트리 → 익일 비중 보정</text>
+                <text x="782" y="454" font-size="12" fill="var(--c5)">• 트랙레코드 익일 보정 + 텔레메트리 미러</text>
               </g>
               <path d="M 232 133 L 278 133" stroke="var(--warning)" stroke-width="2.4" fill="none" marker-end="url(#o-w)" class="flow-line"/>
               <path d="M 548 133 L 594 133" stroke="var(--success)" stroke-width="2.4" fill="none" marker-end="url(#o-s)" class="flow-line"/>
@@ -647,7 +647,7 @@ def build_architecture_document_html() -> str:
                 <rect class="node-bg" x="656" y="174" width="274" height="248" rx="10" fill="var(--card)" stroke="var(--warning)" stroke-width="1.6"/>
                 <text x="668" y="197" font-size="13" font-weight="700" fill="var(--fg)">2. 시그널 파싱 · 자금 배분</text>
                 <text x="668" y="217" font-size="12" fill="var(--muted)">• src/dashboard_client.py</text>
-                <text x="668" y="235" font-size="12" fill="var(--muted)">  - 25s 폴링 → 15:27 로컬폴백(125s)</text>
+                <text x="668" y="235" font-size="12" fill="var(--muted)">  - 25s 폴링 → 15:19 재채점 → 15:27 폴백</text>
                 <text x="668" y="253" font-size="12" fill="var(--muted)">  - 누락 HTS 45s 초고속 채점</text>
                 <text x="668" y="275" font-size="12" fill="var(--warning)">• 4단계 리스크 컷오프</text>
                 <text x="668" y="293" font-size="12" fill="var(--muted)">  ≤40(85/82) · 41~60(90/85)</text>
@@ -825,7 +825,7 @@ def build_architecture_document_html() -> str:
         <div class="state-card" style="border-color:var(--warning);"><div class="mono" style="font-weight:700;color:var(--warning);">④ 09:00:15</div><div style="font-weight:700;">종가 전량청산</div><div style="font-size:11px;color:var(--muted);">보유 1일↑ 종가베팅 잔량 KRX 시장가 전량 청산</div></div>
         <div class="state-card" style="border-color:var(--warning);"><div class="mono" style="font-weight:700;color:var(--warning);">⑤ 09:00:15~04:59</div><div style="font-weight:700;">5분 휩소 유예</div><div style="font-size:11px;color:var(--muted);">일반손절 유예, 비상손절(-3.5%/-4.5%)·보호선 즉시우회</div></div>
         <div class="state-card" style="border-color:var(--success);"><div class="mono" style="font-weight:700;color:var(--success);">⑥ 09:05~15:30</div><div style="font-weight:700;">정규장 0.1s WS</div><div style="font-size:11px;color:var(--muted);">일반손절 15초 연속이탈 확인, 09:00~30 조건WS 억제</div></div>
-        <div class="state-card" style="border-color:var(--primary);"><div class="mono" style="font-weight:700;color:var(--primary);">⑦ 15:13~15:29</div><div style="font-weight:700;">시드 감응형 진입</div><div style="font-size:11px;color:var(--muted);">25s 폴링→15:27 로컬폴백(125s), 7대 진입게이트</div></div>
+        <div class="state-card" style="border-color:var(--primary);"><div class="mono" style="font-weight:700;color:var(--primary);">⑦ 15:13~15:29</div><div style="font-weight:700;">시드 감응형 진입</div><div style="font-size:11px;color:var(--muted);">25s 폴링→15:19 재채점→15:27 폴백, 7대 게이트</div></div>
         <div class="state-card"><div class="mono" style="font-weight:700;color:var(--c1);">⑧ 15:35~15:45</div><div style="font-weight:700;">마감 대사·확정</div><div style="font-size:11px;color:var(--muted);">웹 트랙레코드 확정 + ka10073 7일 실현손익 리포트</div></div>
         <div class="state-card" style="border-color:var(--c5);"><div class="mono" style="font-weight:700;color:var(--c5);">⑨ 16:00~19:59</div><div style="font-weight:700;">야간 지정가(3s)</div><div style="font-size:11px;color:var(--muted);">SOR→NXT 60s 쿨다운, pending_ah_tp1_qty 보호</div></div>
         <div class="state-card" style="border-color:var(--error);"><div class="mono" style="font-weight:700;color:var(--error);">⑩ 19:48~19:53</div><div style="font-weight:700;">야간 글로벌 방어</div><div style="font-size:11px;color:var(--muted);">NQ=F≤-1.5%·VIX·16악재 → cur*0.997 지정가 청산</div></div>
@@ -842,7 +842,7 @@ const NODE_DATA = {
   'ov-user': { badge: '요약 · ④ 사용자', title: '사용자 단말 & 텔레그램 알림', desc: '9대 정기 브리핑과 로컬 실전 체결·익절·비상손절 푸시를 모바일로 수신합니다.', files: 'src/telegram_sender.py · src/notifier.py', proto: 'Telegram Bot API + Mobile PWA', points: ['PC 꺼져도 클라우드 9대 알림 무중단 동작'] },
   'ov-bot': { badge: '요약 · ⑤ 실전 봇', title: '로컬 실전 자동매매봇 (kiwoom-auto-trader)', desc: 'Windows PC에서 24/5 구동되며 대시보드 파싱·HTS 조건검색식 병합·자동 진입/청산을 집행합니다.', files: 'main_gui.py · src/position_manager.py · dashboard_client.py', proto: 'PyQt GUI + WS 0.1s + 3중 RLock', points: ['15:27 지연 시 로컬 125s 폴백', 'Global\\BiniStock_KiwoomAutoTrader_Mutex 단일실행'] },
   'ov-kiwoom': { badge: '요약 · ⑥ 증권사', title: '키움증권 실전 게이트웨이 (KRX · NXT)', desc: '12개 실전 REST TR과 WebSocket 실시간 체결틱·조건검색식을 연결합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: 'REST (계좌 1.15s) + WSS (:10000)', points: ['주문 TR allow_retry=False 중복체결 차단', '시장가[KRX] / 지정가[SOR, NXT] 분리'] },
-  'ov-loop': { badge: '요약 · ⑦ 피드백', title: '성과 검증 & 칼만-켈리 자가학습 폐루프', desc: '15:35 트랙레코드 확정과 ka10073 실계좌 대사로 익일 비중을 자동 보정합니다.', files: 'src/kalman_kelly.py · track_record.py · trade_history.json', proto: 'Closed-Loop Quant Calibration', points: ['연패 시 자동 비중 축소, 10일 손절종목 재진입 차단'] },
+  'ov-loop': { badge: '요약 · ⑦ 피드백', title: '성과 검증 & 칼만-켈리 자가학습 폐루프', desc: '15:35 트랙레코드 확정으로 익일 비중을 보정하고, ka10073 실계좌 대사 및 텔레메트리를 미러링합니다.', files: 'src/kalman_kelly.py · track_record.py · trade_history.json', proto: 'Closed-Loop Quant Calibration', points: ['연패 시 자동 비중 축소, 10일 손절종목 재진입 차단'] },
   'infra-cron': { badge: 'ZONE A · 현행', title: 'cron-job.org', desc: '9대 KST 정각에 smart-alert.yml workflow_dispatch를 호출하는 외부 무료 크론입니다.', files: 'CRON_SETUP_GUIDE.md · smart-alert.yml', proto: 'HTTPS POST · 평일 9회', points: ['GUI 토글·TEST RUN 간편', '연속 실패 시 자동 비활성화 주의'] },
   'infra-cf': { badge: 'ZONE A · 권장', title: 'Cloudflare Workers Cron', desc: '단일 통합 Cron(*/5)으로 9대 KST 시간대를 Secrets 암호화·3회 재시도로 호출합니다.', files: 'wrangler.toml · src/index.ts (권장)', proto: 'Edge Cron → GitHub REST API', points: ['무료 10만 req/일 · 공휴일 스킵 코드화'] },
   'infra-gha-smart': { badge: 'ZONE B · CI/CD', title: 'smart-alert.yml', desc: 'smart_dispatcher.py 실행 후 알림 성패와 무관하게 웹 대시보드를 항상 동시 빌드합니다.', files: '.github/workflows/smart-alert.yml', proto: '8m dispatch / 5m deploy · state/ cache v6', points: ['data/*.json 자동 커밋 + rebase 3회 재시도'] },
@@ -879,7 +879,7 @@ const NODE_DATA = {
   'app-a-tr': { badge: 'APP A · 검증', title: '트랙레코드 3종', desc: '15:35 이후 일봉으로만 당일 성과를 확정하고 승리 섹터를 피드백합니다.', files: 'src/track_record.py · swing_track_record.py', proto: '>=15:35 확정 가드', points: ['장중 조기확정 차단'] },
   'app-a-web': { badge: 'APP A · 전달', title: 'PWA 빌더 & 암호화 탭', desc: 'dist/index.html, 일별손익 암호화, 개발자 아키텍처 암호화 탭을 빌드합니다.', files: 'generate_web.py · src/architecture_view.py', proto: 'Static Site + PBKDF2', points: ['DashboardClient 파싱 호환 보장'] },
   'app-b-ui': { badge: 'APP B · UI', title: 'PyQt 데스크톱 GUI', desc: '단일 인스턴스 Mutex와 1s/5s 타이머로 매매 루프를 제어합니다.', files: 'main_gui.py · src/gui/app_window.py', proto: 'Qt Main Thread', points: ['수동 매수·긴급 전량청산'] },
-  'app-b-dc': { badge: 'APP B · 시그널', title: 'DashboardClient & 스캐너', desc: '라이브 파싱, 로컬 폴백(125s/45s), 4단계 컷오프, 방식 C 배분을 담당합니다.', files: 'src/dashboard_client.py · swing_scanner.py', proto: 'Live → Local Fallback', points: ['비보통주 2중 차단'] },
+  'app-b-dc': { badge: 'APP B · 시그널', title: 'DashboardClient & 스캐너', desc: '라이브 파싱, 15:19 실체결가 재채점, 로컬 폴백(125s/45s), 4단계 컷오프, 방식 C 배분을 담당합니다.', files: 'src/dashboard_client.py · swing_scanner.py', proto: 'Live → 15:19 Rerank → Local Fallback', points: ['비보통주 2중 차단', '15:19 종가 후보군 실시간 재정렬'] },
   'app-b-pm': { badge: 'APP B · 상태머신', title: 'SwingPositionManager', desc: '07:35~20:05 10단계 상태머신과 종가 1 + 스윙 2 슬롯을 총괄합니다.', files: 'src/position_manager.py · config.py', proto: 'RLock 직렬화', points: ['5분 휩소유예 vs 비상손절(-3.5%/-4.5%) 즉시우회', '15초 연속 손절 확인'] },
   'app-b-api': { badge: 'APP B · API', title: 'KiwoomRealClient & WSClient', desc: '12 REST TR과 상시/단발 WebSocket을 유량제어·토큰자동갱신과 함께 제공합니다.', files: 'src/kiwoom_api.py', proto: '1.15s 계좌 / No Retry 주문', points: ['SOR→NXT 지정가 전용'] },
   'app-b-infra': { badge: 'APP B · 영속', title: '원자적 원장 · 대사 · 미러', desc: 'Atomic JSON, ka10073 대사, PBKDF2 암호화 텔레메트리, 텔레그램 알림을 처리합니다.', files: 'src/notifier.py · git_sync.py', proto: 'Atomic JSON + PBKDF2', points: ['장외/동시호가 오삭제 차단'] }

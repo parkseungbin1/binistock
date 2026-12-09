@@ -492,8 +492,32 @@ def render_live_account_comparison_html(paper_win_rate: float = 0.0, paper_rr: f
                 with open(path, 'r', encoding='utf-8') as f:
                     raw = json.load(f)
                 if isinstance(raw, dict):
-                    trades = raw.get('trades', []) or []
-                    updated_at = raw.get('updated_at', '')
+                    if raw.get('encrypted') and raw.get('payload'):
+                        import os as _os
+                        pw = _os.getenv('PNL_CAL_PASSWORD', '').strip()
+                        if pw:
+                            try:
+                                import base64 as _b64
+                                import hashlib as _hl
+                                import hmac as _hm
+                                blob = _b64.b64decode(raw['payload'])
+                                s, n, t, c = blob[:16], blob[16:32], blob[32:64], blob[64:]
+                                dk = _hl.pbkdf2_hmac('sha256', pw.encode('utf-8'), s, 100000, dklen=64)
+                                ek, mk = dk[:32], dk[32:]
+                                if _hm.compare_digest(_hm.new(mk, s + n + c, _hl.sha256).digest(), t):
+                                    ks = bytearray()
+                                    ctr = 0
+                                    while len(ks) < len(c):
+                                        ks.extend(_hl.sha256(ek + n + ctr.to_bytes(4, 'big')).digest())
+                                        ctr += 1
+                                    dec = json.loads(bytes(a ^ b for a, b in zip(c, ks)).decode('utf-8'))
+                                    trades = dec.get('trades', []) or []
+                                    updated_at = dec.get('updated_at', '') or raw.get('updated_at', '')
+                            except Exception:
+                                trades = []
+                    else:
+                        trades = raw.get('trades', []) or []
+                        updated_at = raw.get('updated_at', '')
                 elif isinstance(raw, list):
                     trades = raw
                 if trades:
