@@ -226,7 +226,8 @@ def fetch_stock_catalyst(code, name="", sector=""):
     now_kst = datetime.now(KST)
     today_ymd = now_kst.strftime('%Y%m%d')
     prev_bday_dt = now_kst - timedelta(days=1)
-    while prev_bday_dt.weekday() >= 5:
+    from src.config import is_krx_holiday
+    while prev_bday_dt.weekday() >= 5 or is_krx_holiday(prev_bday_dt):  # KRX 평일 휴장일도 건너뜀
         prev_bday_dt -= timedelta(days=1)
     prev_ymd = prev_bday_dt.strftime('%Y%m%d')
 

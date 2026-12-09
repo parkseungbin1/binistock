@@ -11,6 +11,7 @@ import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import FinanceDataReader as fdr
+from src.config import is_krx_holiday
 
 logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
@@ -32,7 +33,7 @@ def _ensure_dir():
 def is_valid_trading_date(date_str):
     try:
         dt = datetime.strptime(date_str, '%Y-%m-%d')
-        return dt.weekday() < 5
+        return dt.weekday() < 5 and not is_krx_holiday(dt)
     except Exception:
         return False
 
@@ -103,9 +104,9 @@ def record_swing_picks(picks, risk_score=None, is_blocked=False):
     data = load_swing_history()
     existing_dates = {h.get('date') for h in data.get('history', [])}
     hm = now.hour * 100 + now.minute
-    if now.weekday() >= 5 or hm < 1500:
+    if now.weekday() >= 5 or is_krx_holiday(now) or hm < 1500:
         cur = now - timedelta(days=1)
-        while cur.weekday() >= 5:
+        while cur.weekday() >= 5 or is_krx_holiday(cur):
             cur -= timedelta(days=1)
         prev_bday = cur.strftime('%Y-%m-%d')
         if prev_bday not in existing_dates:

@@ -10,6 +10,7 @@ import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import FinanceDataReader as fdr
+from src.config import is_krx_holiday
 
 logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
@@ -27,7 +28,7 @@ def is_valid_trading_date(date_str):
     """주말(토/일) 제외: 월~금 평일 거래일만 유효 판정"""
     try:
         dt = datetime.strptime(date_str, '%Y-%m-%d')
-        return dt.weekday() < 5  # 0:월 ~ 4:금, 5:토, 6:일
+        return dt.weekday() < 5 and not is_krx_holiday(dt)  # 0:월 ~ 4:금 (KRX 평일 휴장일 제외)
     except Exception:
         return False
 
@@ -37,7 +38,7 @@ def get_past_business_days(base_date, count=3):
     days = []
     cur = base_date - timedelta(days=1)
     while len(days) < count:
-        if cur.weekday() < 5:
+        if cur.weekday() < 5 and not is_krx_holiday(cur):
             days.append(cur.strftime('%Y-%m-%d'))
         cur -= timedelta(days=1)
     return days
@@ -95,7 +96,7 @@ def record_closing_picks(picks, risk_score=None, is_blocked=False):
     data = load_history()
     existing_dates = {h.get('date') for h in data.get('history', [])}
     hm = now.hour * 100 + now.minute
-    if now.weekday() >= 5 or hm < 1500:
+    if now.weekday() >= 5 or is_krx_holiday(now) or hm < 1500:
         prev_bday = get_past_business_days(now, 1)[0]
         if prev_bday not in existing_dates:
             logger.info(f'직전 거래일({prev_bday}) 종가베팅 기록 누락 감지 -> 자동 복구 기록 수행')

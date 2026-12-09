@@ -70,3 +70,22 @@ def get_config(env='development'):
     if env == 'production':
         return ProductionConfig
     return DevelopmentConfig
+
+
+# KRX 평일 휴장일 (주말 제외). 매매봇 kiwoom-auto-trader/config.py KRX_HOLIDAYS와 동일하게 유지
+# 2027년은 우주항공청 월력요항 기준 확정분만 등록 — 05-03(노동절 대체)·07-19(제헌절 대체)는 KRX 공식 공고 확인 후 추가
+KRX_HOLIDAYS = {
+    '2026-12-25', '2026-12-31',
+    '2027-01-01', '2027-02-08', '2027-02-09', '2027-03-01', '2027-05-05', '2027-05-13',
+    '2027-08-16', '2027-09-14', '2027-09-15', '2027-09-16', '2027-10-04', '2027-10-11',
+    '2027-12-27', '2027-12-31',
+}
+
+
+def is_krx_holiday(d) -> bool:
+    """날짜(datetime/date 또는 'YYYY-MM-DD')가 KRX 평일 휴장일인지 판정"""
+    try:
+        key = d if isinstance(d, str) else d.strftime('%Y-%m-%d')
+        return key[:10] in KRX_HOLIDAYS
+    except Exception:
+        return False

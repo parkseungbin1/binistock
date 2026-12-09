@@ -51,6 +51,12 @@ def main():
         if now.weekday() >= 5:
             logger.info(f"[{time_str} KST] 주말({now.strftime('%A')})은 주식 시장 휴장이므로 알림 발송을 건너뜁니다.")
             return
+        # KRX 평일 휴장일(성탄절·연말 휴장 등) 자동 스킵
+        sys.path.insert(0, str(ROOT))
+        from src.config import is_krx_holiday
+        if is_krx_holiday(now):
+            logger.info(f"[{time_str} KST] KRX 휴장일({now.strftime('%Y-%m-%d')})이므로 알림 발송을 건너뜁니다.")
+            return
 
         # 시간대별 자동 매핑
         if hour == 6 or (hour == 7 and minute < 15):

@@ -7,6 +7,7 @@ import json
 import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
+from src.config import is_krx_holiday
 
 logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
@@ -49,7 +50,7 @@ def record_condition_picks(
         return False
 
     now = datetime.now(KST)
-    if now.weekday() >= 5 or now.hour < 15:
+    if now.weekday() >= 5 or is_krx_holiday(now) or now.hour < 15:
         return False
 
     today_str = now.strftime('%Y-%m-%d')
