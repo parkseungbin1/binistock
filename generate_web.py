@@ -673,7 +673,7 @@ def generate_html():
             """
 
         return f"""
-        <div class="rec-card {card_theme}" data-marcap="{int(pick.get('marcap', 0))}">
+        <div class="rec-card {card_theme}" data-marcap="{int(pick.get('marcap', 0))}" data-code="{code}" data-score="{score}" data-atr="{atr14_pct:.2f}" data-sector="{str(sec or '').replace('"', '&quot;')}" data-turnover="{float(turnover_pct or 0.0):.2f}" data-amount="{int(amount_eok or 0)}">
             <div class="rec-card-top">
                 <div class="rec-stock-title">
                     <a href="{chart_url}" target="_blank" rel="noopener noreferrer">

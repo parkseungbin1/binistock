@@ -68,6 +68,10 @@ jobs:
           for i in 1 2 3; do (git pull --rebase --autostash -X theirs origin main || (git rebase --abort || true; false)) && git push origin main && break; sleep 5; done
 
 
+      # 매매봇 HTML 파싱 계약 검사 (위반 시 배포 중단 → 봇은 구버전 날짜로 인식해 자동매수 보류)
+      - name: Verify bot parsing contract
+        run: python scripts/check_bot_contract.py dist/index.html
+
       - name: Upload Artifact
         uses: actions/upload-pages-artifact@v5
         with:
