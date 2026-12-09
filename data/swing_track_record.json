@@ -1450,10 +1450,12 @@
           "highest_price": 178100,
           "lowest_price": 165100,
           "max_return_pct": 4.64,
-          "status": "진행중 (1일차)",
+          "status": "본절 방어 (+0.3%)",
           "is_blocked_sim": false,
-          "completed": false,
-          "holding_days": 1
+          "completed": true,
+          "holding_days": 1,
+          "is_success": true,
+          "final_return_pct": 0.3
         }
       ],
       "evaluated": false,
