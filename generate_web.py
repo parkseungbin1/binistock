@@ -4402,59 +4402,86 @@ def generate_html():
             .top-sticky-nav {{
                 margin: 6px 0 10px 0 !important;
             }}
-            /* 서브탭을 잘림 없이 2줄 랩핑 칩 그리드로 표시 */
+            /* 서브탭을 3열 균등 격자(3x2)로 깔끔하게 정렬 */
             .nav-secondary-row {{
-                display: flex !important;
-                flex-wrap: wrap !important;
-                justify-content: center !important;
-                gap: 5px !important;
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 6px !important;
                 padding: 6px !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
             }}
             .nav-sub-btn {{
-                flex: 0 0 auto !important;
-                width: auto !important;
-                padding: 5px 9px !important;
-                font-size: 0.72rem !important;
-                border-radius: 999px !important;
+                width: 100% !important;
+                min-width: 0 !important;
+                padding: 7px 4px !important;
+                font-size: 0.71rem !important;
+                border-radius: 10px !important;
                 white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                text-align: center !important;
             }}
-            /* 종목 카드 & 헤더 컴팩트 랩핑 (우측 짤림 제거) */
+            /* 헤더: 1단 5등분 글로벌 퀵 + 2단 꽉찬 '오늘 돈 몰리는 곳' + 3단 3열 툴바 */
             header {{
                 padding: 8px 0 6px !important;
-                gap: 6px !important;
+                gap: 7px !important;
                 margin-bottom: 6px !important;
+                flex-direction: column !important;
+                align-items: stretch !important;
+            }}
+            .logo-area {{
+                width: 100% !important;
             }}
             header h1 {{
                 font-size: 1.08rem !important;
                 line-height: 1.25 !important;
             }}
             .quick-etf-bar {{
-                flex-wrap: wrap !important;
-                gap: 4px !important;
-                padding-bottom: 2px !important;
-            }}
-            .quick-etf-bar .quick-label, .quick-etf-bar .quick-tag {{
-                flex: 0 0 auto !important;
-                white-space: nowrap !important;
-                font-size: 0.68rem !important;
-                padding: 3px 6px !important;
-            }}
-            .header-right-controls {{
-                flex-wrap: wrap !important;
+                display: grid !important;
+                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
                 gap: 5px !important;
                 width: 100% !important;
-                justify-content: flex-start !important;
+                margin-top: 6px !important;
+                padding-bottom: 0 !important;
+            }}
+            .quick-etf-bar .quick-label {{
+                display: none !important;
+            }}
+            .quick-etf-bar .quick-tag {{
+                width: 100% !important;
+                box-sizing: border-box !important;
+                text-align: center !important;
+                white-space: nowrap !important;
+                font-size: 0.69rem !important;
+                padding: 5px 2px !important;
+            }}
+            .quick-etf-bar .quick-tag:last-child {{
+                grid-column: 1 / -1 !important;
+                padding: 6px 8px !important;
+                font-size: 0.73rem !important;
+            }}
+            .header-right-controls {{
+                display: grid !important;
+                grid-template-columns: 1fr 1fr auto !important;
+                gap: 6px !important;
+                width: 100% !important;
+                align-items: center !important;
             }}
             .header-right-controls .toolbar-btn {{
-                padding: 4px 8px !important;
+                width: 100% !important;
+                justify-content: center !important;
+                box-sizing: border-box !important;
+                padding: 6px 6px !important;
                 font-size: 0.71rem !important;
                 white-space: nowrap !important;
             }}
             .header-right-controls .time-badge {{
-                margin-left: auto !important;
-                padding: 4px 7px !important;
+                margin-left: 0 !important;
+                padding: 5px 8px !important;
                 font-size: 0.67rem !important;
                 white-space: nowrap !important;
+                text-align: center !important;
             }}
             /* AI 시장 안전점수 배너 1줄 슬림화 (220px -> 54px) */
             .risk-banner-card {{
@@ -4483,10 +4510,19 @@ def generate_html():
                 margin-bottom: 8px !important;
             }}
             .macro-accordion > summary {{
-                padding: 8px 11px !important;
-                font-size: 0.73rem !important;
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: center !important;
+                padding: 9px 11px !important;
+                font-size: 0.72rem !important;
                 gap: 8px !important;
                 line-height: 1.3 !important;
+            }}
+            .macro-accordion > summary > span:first-child {{
+                min-width: 0 !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                white-space: nowrap !important;
             }}
             .macro-accordion > summary .acc-hint {{
                 white-space: nowrap !important;
@@ -4546,35 +4582,38 @@ def generate_html():
                 font-size: 0.76rem !important;
                 margin-bottom: 8px !important;
             }}
-            /* 스마트폰 하단 고정 4대 핵심 앱 버튼 독(Dock) */
+            /* 스마트폰 하단 고정 4대 핵심 앱 버튼 독(Dock) — 4등분 완벽 균등 격자 */
             .mobile-bottom-nav {{
-                display: flex !important;
+                display: grid !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
                 position: fixed;
                 left: 0;
                 right: 0;
                 bottom: 0;
-                height: 68px;
+                height: 66px;
+                box-sizing: border-box !important;
                 z-index: 9999;
                 background: rgba(9, 14, 26, 0.97);
                 backdrop-filter: blur(14px);
                 -webkit-backdrop-filter: blur(14px);
                 border-top: 1px solid rgba(148, 163, 184, 0.25);
-                justify-content: space-between;
                 align-items: center;
                 gap: 6px;
-                padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+                padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
                 box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.55);
             }}
             .mobile-bottom-nav .mob-tab-btn {{
-                flex: 1;
-                height: 50px;
+                width: 100% !important;
+                height: 48px !important;
+                box-sizing: border-box !important;
+                margin: 0 !important;
                 display: flex;
                 flex-direction: column;
                 align-items: center;
                 justify-content: center;
                 gap: 2px;
-                background: rgba(30, 41, 59, 0.78) !important;
-                border: 1px solid rgba(148, 163, 184, 0.24) !important;
+                background: rgba(30, 41, 59, 0.82) !important;
+                border: 1px solid rgba(148, 163, 184, 0.26) !important;
                 border-radius: 12px !important;
                 box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 2px 6px rgba(0, 0, 0, 0.28) !important;
                 color: #cbd5e1;
