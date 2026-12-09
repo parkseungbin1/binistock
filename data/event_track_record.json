@@ -8,10 +8,10 @@
     "first_seen_price": 3100,
     "initial_ai_score": 81,
     "latest_date": "2026-12-09",
-    "latest_price": 3270,
+    "latest_price": 3320,
     "latest_ai_score": 73,
-    "cum_ret_pct": 5.48,
-    "max_ret_pct": 6.94,
+    "cum_ret_pct": 7.1,
+    "max_ret_pct": 7.1,
     "status": "TRACKING"
   },
   "삼성중공업_2026-12-14": {
@@ -38,10 +38,10 @@
     "first_seen_price": 2900,
     "initial_ai_score": 65,
     "latest_date": "2026-12-09",
-    "latest_price": 3030,
-    "latest_ai_score": 75,
-    "cum_ret_pct": 4.48,
-    "max_ret_pct": 5.17,
+    "latest_price": 3110,
+    "latest_ai_score": 67,
+    "cum_ret_pct": 7.24,
+    "max_ret_pct": 7.24,
     "status": "TRACKING"
   },
   "한컴_TBD": {
@@ -53,10 +53,10 @@
     "first_seen_price": 17820,
     "initial_ai_score": 70,
     "latest_date": "2026-12-09",
-    "latest_price": 18970,
-    "latest_ai_score": 50,
-    "cum_ret_pct": 6.45,
-    "max_ret_pct": 8.25,
+    "latest_price": 20050,
+    "latest_ai_score": 70,
+    "cum_ret_pct": 12.51,
+    "max_ret_pct": 12.51,
     "status": "TRACKING"
   },
   "한독크린텍_2026-12-10": {
@@ -68,9 +68,9 @@
     "first_seen_price": 4805,
     "initial_ai_score": 65,
     "latest_date": "2026-12-09",
-    "latest_price": 4850,
+    "latest_price": 4890,
     "latest_ai_score": 65,
-    "cum_ret_pct": 0.94,
+    "cum_ret_pct": 1.77,
     "max_ret_pct": 2.91,
     "status": "TRACKING"
   },
@@ -83,9 +83,9 @@
     "first_seen_price": 3475,
     "initial_ai_score": 75,
     "latest_date": "2026-12-09",
-    "latest_price": 3590,
+    "latest_price": 3575,
     "latest_ai_score": 70,
-    "cum_ret_pct": 3.31,
+    "cum_ret_pct": 2.88,
     "max_ret_pct": 3.6,
     "status": "TRACKING"
   },
@@ -98,9 +98,9 @@
     "first_seen_price": 5130,
     "initial_ai_score": 81,
     "latest_date": "2026-12-09",
-    "latest_price": 5580,
-    "latest_ai_score": 73,
-    "cum_ret_pct": 8.77,
+    "latest_price": 5370,
+    "latest_ai_score": 81,
+    "cum_ret_pct": 4.68,
     "max_ret_pct": 11.7,
     "status": "TRACKING"
   }
