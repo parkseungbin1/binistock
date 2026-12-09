@@ -2285,6 +2285,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         existing_sw_codes = {s['code'] for s in swing_picks}
         for pb in pullback_picks:
             if pb.get('score', 0) >= 85 and pb.get('marcap', 0) >= 3000 * 1e8 and pb['code'] not in existing_sw_codes:
+                # 스윙 보충 합류도 T2 스윙과 동일하게 영업이익 흑자 기업만 허용 (스윙 영업이익 흑자전용 규칙 우회 방지)
+                if not is_swing_operating_profit_positive(pb['code']):
+                    logger.info(f"[스윙 보충 적자 기업 제외] {pb.get('name', '')}({pb['code']}): 최신 공시 영업이익 적자")
+                    continue
                 pb_sw = dict(pb)
                 stg_pb = resolve_swing_targets(int(pb_sw.get('price', 0)), regime=regime, market_context=market_context)
                 pb_sw.update({
