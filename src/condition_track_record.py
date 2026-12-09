@@ -94,6 +94,9 @@ def record_condition_picks(
         if h.get('date') == today_str:
             if h.get('evaluated'):
                 return False
+            # 15:30 매수 마감 이후 빌드(15:35/19:40/푸시 배포)는 봇 매수 시점(15:18 동기화) 기록 보존
+            if now.hour * 100 + now.minute >= 1530:
+                return False
             history[i] = entry
             break
     else:

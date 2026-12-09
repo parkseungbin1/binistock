@@ -162,7 +162,9 @@ def record_swing_picks(picks, risk_score=None, is_blocked=False):
         pick_items.append(item)
 
     if existing:
-        if not existing[0].get('evaluated', False):
+        # 15:30 매수 마감 이후 빌드(15:35/19:40/푸시 배포)는 당일 스윙 기록 종목 보존
+        is_after_cutoff = (date_str == now.strftime('%Y-%m-%d') and hm >= 1530)
+        if not existing[0].get('evaluated', False) and not is_after_cutoff:
             existing[0]['picks'] = pick_items
             existing[0]['blocked'] = bool(is_blocked)
         if risk_score is not None and existing[0].get('risk_score') is None:

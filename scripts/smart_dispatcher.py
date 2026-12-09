@@ -74,6 +74,21 @@ def main():
         else:
             logger.info(f"현재 시각({time_str} KST)은 등록된 정규 발송 시간대가 아닙니다.")
             return
+    else:
+        # 직접 지정된 작업도 자동 판별과 동일한 시간대를 벗어나면 실행 차단 (크론 설정 오류·대기열 지연 시 뒷북/중복 발송 방지)
+        hm = hour * 100 + minute
+        action_windows = {
+            'digest_0700': (600, 714), 'morning_735': (715, 754), 'disclosure_0810': (755, 824),
+            'morning_835': (825, 859), 'midday_1300': (1300, 1359), 'preclosing_1400': (1400, 1444),
+            'closing_1510': (1445, 1527), 'close_1535': (1528, 1659), 'night_1940': (1900, 2159),
+        }
+        win = action_windows.get(action)
+        if win and not (win[0] <= hm <= win[1]):
+            logger.warning(
+                f"⚠️ [{time_str} KST] 지정 작업 '{action}'의 허용 시간대({win[0] // 100:02d}:{win[0] % 100:02d}~"
+                f"{win[1] // 100:02d}:{win[1] % 100:02d})를 벗어나 실행을 건너뜁니다. (크론 설정/지연 확인 필요)"
+            )
+            return
 
     logger.info(f"[{time_str} KST] 결정된 작업: {action}")
 

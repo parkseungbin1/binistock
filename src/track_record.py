@@ -106,6 +106,10 @@ def record_closing_picks(picks, risk_score=None, is_blocked=False):
     else:
         date_str = now.strftime('%Y-%m-%d')
     existing = [h for h in data.get('history', []) if h.get('date') == date_str]
+    # 15:30 매수 마감 이후 빌드(15:35/19:40/푸시 배포)는 당일 기록 보존 (실매매 시점 종목과 트랙레코드 불일치 방지)
+    if existing and existing[0].get('picks') and date_str == now.strftime('%Y-%m-%d') and hm >= 1530:
+        logger.info(f"[{date_str}] 15:30 매수 마감 이후 빌드 ➔ 당일 종가베팅 기록 보존")
+        return
     if existing and existing[0].get('picks'):
         prev_has_90 = any(int(x.get('score', 0)) >= 90 for x in existing[0].get('picks', []))
         new_has_90 = any(int(x.get('score', 0)) >= 90 for x in picks)
