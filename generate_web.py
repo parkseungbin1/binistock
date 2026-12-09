@@ -555,7 +555,7 @@ def generate_html():
         change_class = 'up' if change_val > 0 else ('down' if change_val < 0 else '')
         sign = '+' if change_val > 0 else ''
         sec = pick.get('sector')
-        sec_badge = f'<span class="rec-sector-badge">[{sec}]</span>' if sec else ''
+        sec_badge = f'<span class="rec-sector-badge">[{sec}]</span>' if (sec and sec != '미분류') else ''
         cat = pick.get('catalyst')
         cat_url = pick.get('catalyst_url', f"https://m.stock.naver.com/domestic/stock/{code}/news")
         cat_src = pick.get('catalyst_source', '')

@@ -16,6 +16,7 @@ logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
 
 _SECTOR_MAP = {}
+_KRX_DESC_ATTEMPTED = False
 
 
 def format_marcap(marcap):
@@ -407,10 +408,11 @@ def _classify_sector_text(val: str, ind: str = '', default: str = '주도주') -
     return clean[:8] if len(clean) > 8 else (clean or default)
 
 
-def get_stock_sector(code, default="주도주"):
-    """KRX-DESC 기반 종목별 업종/섹터 매핑 캐시 (누락 종목은 네이버 integration 업종 폴백)"""
-    global _SECTOR_MAP
-    if not _SECTOR_MAP:
+def get_stock_sector(code, default="미분류", name=""):
+    """KRX-DESC 기반 종목별 업종/섹터 매핑 캐시 (누락 종목은 네이버 integration 업종 및 종목명 폴백)"""
+    global _SECTOR_MAP, _KRX_DESC_ATTEMPTED
+    if not _SECTOR_MAP and not _KRX_DESC_ATTEMPTED:
+        _KRX_DESC_ATTEMPTED = True
         try:
             import FinanceDataReader as fdr
             desc = fdr.StockListing('KRX-DESC')
@@ -420,13 +422,13 @@ def get_stock_sector(code, default="주도주"):
                     ind = str(r['Industry']) if ('Industry' in r and pd.notna(r['Industry'])) else ''
                     sec = str(r['Sector']) if ('Sector' in r and pd.notna(r['Sector'])) else ''
                     prod = str(r['Products']) if ('Products' in r and pd.notna(r['Products'])) else ''
-                    name = str(r.get('Name', ''))
-                    val = f"{name} {ind} {sec} {prod}"
+                    r_name = str(r.get('Name', ''))
+                    val = f"{r_name} {ind} {sec} {prod}"
                     _SECTOR_MAP[c] = _classify_sector_text(val, ind=ind, default=default)
         except Exception as e:
             logger.warning(f"업종 매핑 로드 실패: {e}")
     sec_found = _SECTOR_MAP.get(code)
-    if sec_found and sec_found != default:
+    if sec_found and sec_found not in (default, '주도주'):
         return sec_found
     # KRX-DESC 누락/미분류 종목(원익IPS·삼성전자·에스피지 등) 네이버 industryCode -> 업종명 폴백
     try:
@@ -452,13 +454,19 @@ def get_stock_sector(code, default="주도주"):
             jd = r.json() or {}
             ind_code = str(jd.get('industryCode') or '').strip()
             ind_name = _NAVER_INDUSTRY_MAP.get(ind_code, '')
-            stk_name = str(jd.get('stockName') or '').strip()
+            stk_name = str(jd.get('stockName') or name or '').strip()
             if ind_name or stk_name:
                 mapped = _classify_sector_text(f"{stk_name} {ind_name}", ind=ind_name, default=default)
-                _SECTOR_MAP[code] = mapped
-                return mapped
+                if mapped and mapped != default:
+                    _SECTOR_MAP[code] = mapped
+                    return mapped
     except Exception:
         pass
+    if name:
+        name_mapped = _classify_sector_text(str(name), ind='', default=default)
+        if name_mapped and name_mapped != default:
+            _SECTOR_MAP[code] = name_mapped
+            return name_mapped
     return sec_found or default
 
 
@@ -1423,7 +1431,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             sname = str(srow['Name'])
             samt = float(srow['Amount']) / 1e8
             schg = float(srow['ChagesRatio'])
-            ssec = get_stock_sector(scode)
+            ssec = get_stock_sector(scode, name=sname)
             leader_rank = (schg * 0.6) + min(samt / 200.0, 15.0)
             if ssec not in sec_agg:
                 sec_agg[ssec] = {
@@ -1537,7 +1545,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         disp60_pct = sr.get('disp60_pct', 0.0) if sr else 0.0
         chg_5d_pct = sr.get('chg_5d_pct', 0.0) if sr else 0.0
         turnover_pct = round((amount_eok / (marcap / 1e8)) * 100, 2) if marcap > 0 else 0.0
-        stock_sec = get_stock_sector(code)
+        stock_sec = get_stock_sector(code, name=name)
 
         # 20일선(+28%) / 60일선(+50%) / 5거래일 누적(+35%) 초과 과열 상투 구간 방어
         overheat_msgs = []
@@ -1918,7 +1926,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             for _et in sup_eval_sw['extra_tags']:
                 tags.append(_et)
 
-            stock_sec_sw = get_stock_sector(code)
+            stock_sec_sw = get_stock_sector(code, name=name)
             cat_info_sw = fetch_stock_catalyst(code, name, stock_sec_sw)
             cat_tier_sw = cat_info_sw.get('tier', 'B')
             cat_delta_sw = float(cat_info_sw.get('score_delta', 0.0))
@@ -2199,7 +2207,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                     )
                     # Track 4 수급 가감점 및 악재 뉴스(F티어) 74점 상한 적용
                     pb_score = pb_score + float(pb_sup.get('score_delta', 0.0))
-                    pb_sec = get_stock_sector(code)
+                    pb_sec = get_stock_sector(code, name=name)
                     pb_cat = fetch_stock_catalyst(code, name, pb_sec)
                     if pb_cat.get('tier') == 'F':
                         pb_score = min(pb_score, 74.0)
@@ -2433,7 +2441,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             _rvol = _sr.get('rvol', 1.5) if (_sr and not _sr_invalid) else 1.5
             _disp5_pct = _sr.get('disp5_pct', 0.0) if _sr else 0.0
             _turnover_pct = round((_amount_eok / (_marcap / 1e8)) * 100, 2) if _marcap > 0 else 0.0
-            _stock_sec = get_stock_sector(_code)
+            _stock_sec = get_stock_sector(_code, name=_name)
             _micro = analyze_intraday_microstructure(_code, _close_p)
             _major_flow = fetch_stock_major_flow(_code, toxic_lookback_days=7)
 
@@ -2631,7 +2639,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             mc = p.get('marcap', 0)
             p['turnover_pct'] = round((p.get('amount_eok', 0) / (mc / 1e8)) * 100, 2) if mc > 0 else 0.0
         p['nxt_info'] = fetch_nxt_over_market_info(p['code'])
-        p['sector'] = get_stock_sector(p['code'])
+        p['sector'] = get_stock_sector(p['code'], name=p.get('name', ''))
         cat_info = fetch_stock_catalyst(p['code'], p.get('name', ''), p['sector'])
         if isinstance(cat_info, dict):
             p['catalyst'] = cat_info.get('title')
