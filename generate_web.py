@@ -1495,7 +1495,7 @@ def generate_html():
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>비니stock 실전 트레이딩 대시보드</title>
     <meta name="description" content="E-mini 나스닥 100 선물, 외인/기관 수급, 종가베팅 & 시초가 매도 타이밍 실시간 분석 대시보드">
     <link rel="manifest" href="manifest.json">
@@ -1517,6 +1517,10 @@ def generate_html():
             --green: #10b981;
             --gold: #f59e0b;
             --purple: #8b5cf6;
+        }}
+        /* 모바일(갤럭시 S26 울트라 412px 등) 가독성: rem 기준 글자 12.5% 확대 (0.72rem ≈ 13px) */
+        @media (max-width: 480px) {{
+            html {{ font-size: 18px; -webkit-text-size-adjust: 100%; }}
         }}
         [data-theme="light"] {{
             --bg: #f8fafc;
@@ -4653,6 +4657,70 @@ def generate_html():
                 color: #b45309 !important;
             }}
         }}
+        /* 412px급 폰(갤럭시 S26 울트라) 추천 카드 요약 우선 배치 */
+        @media (max-width: 480px) {{
+            .header-right-controls {{
+                grid-template-columns: 1fr 1fr !important;
+            }}
+            .header-right-controls .time-badge {{
+                grid-column: 1 / -1;
+            }}
+            .rec-card-top {{
+                align-items: flex-start !important;
+                gap: 8px;
+            }}
+            .rec-stock-title {{
+                min-width: 0;
+                flex: 1 1 auto;
+            }}
+            .rec-score-badge {{
+                white-space: nowrap;
+                flex-shrink: 0;
+            }}
+            .rec-market-badge, .rec-marcap-badge, .rec-sector-badge {{
+                display: inline-block;
+                white-space: nowrap;
+                margin-top: 3px;
+            }}
+            .rec-price-row {{
+                flex-wrap: wrap;
+                row-gap: 2px;
+            }}
+            .rec-price-row > div:first-child {{
+                white-space: nowrap;
+            }}
+            .rec-change-box {{
+                flex-basis: 100%;
+                font-size: 0.8rem !important;
+                line-height: 1.35;
+            }}
+            .rec-target-box:not(.four-col) {{
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 4px !important;
+            }}
+            .rec-target-box:not(.four-col) .target-col {{
+                padding: 6px 3px !important;
+            }}
+            .rec-target-box:not(.four-col) .t-label {{
+                font-size: 0.6rem !important;
+                white-space: nowrap;
+            }}
+            .rec-target-box:not(.four-col) .t-val {{
+                font-size: 0.8rem !important;
+                white-space: nowrap;
+            }}
+            .rec-tags-row {{
+                flex-wrap: nowrap !important;
+                overflow-x: auto;
+                scrollbar-width: none;
+                -webkit-overflow-scrolling: touch;
+            }}
+            .rec-tags-row::-webkit-scrollbar {{ display: none; }}
+            .rec-tag {{
+                flex-shrink: 0;
+                white-space: nowrap;
+            }}
+        }}
     </style>
 </head>
 <body>
@@ -5723,7 +5791,8 @@ def generate_html():
         }}
 
         // 클라우드 모달 열기/닫기 (PC 전용 관리자 비밀번호 잠금 보호)
-        const _CLOUD_LOCK_HASH = "{__import__('hashlib').sha256((os.getenv('PNL_CAL_PASSWORD', '').strip()).encode('utf-8')).hexdigest() if os.getenv('PNL_CAL_PASSWORD', '').strip() else ''}";
+        // 보안: 공개 페이지에 PNL_CAL_PASSWORD 해시 노출 금지 (무솔트 SHA-256 오프라인 대입 위험) — 실행 권한은 GitHub 토큰으로 보호
+        const _CLOUD_LOCK_HASH = "";
         async function openCloudModal() {{
             if (window.innerWidth <= 640) return;
             if (_CLOUD_LOCK_HASH && sessionStorage.getItem('binistock_cloud_unlocked') !== _CLOUD_LOCK_HASH) {{

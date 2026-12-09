@@ -375,6 +375,16 @@ def fetch_stock_catalyst(code, name="", sector=""):
             'has_hard_catalyst': False,
         }
 
+    # 보안: 외부 뉴스/공시 텍스트 HTML 이스케이프 + http(s) 링크만 허용 (웹 카드·트랙레코드·텔레그램 공통 스크립트 삽입 차단)
+    res = dict(res)
+    for _k in ('title', 'body', 'source'):
+        if isinstance(res.get(_k), str):
+            res[_k] = html.escape(res[_k], quote=True)
+    _u = str(res.get('url') or '').strip()
+    if not _u.lower().startswith(('https://', 'http://')):
+        _u = f"https://m.stock.naver.com/domestic/stock/{code}/news"
+    res['url'] = html.escape(_u, quote=True)
+
     _CATALYST_CACHE[cache_key] = res
     return res
 
