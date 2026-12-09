@@ -1043,17 +1043,17 @@
     {
       "date": "2026-12-09",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 73,
+      "risk_score": 72,
       "picks": [
         {
           "code": "030530",
           "name": "원익홀딩스",
           "market": "KOSDAQ",
           "sector": "화학/소재",
-          "close_price": 31950,
-          "change_pct": 4.93,
+          "close_price": 31900,
+          "change_pct": 4.76,
           "amount_eok": 1149,
-          "marcap_str": "2조 4,678억",
+          "marcap_str": "2조 4,639억",
           "score": 88,
           "is_double_confirmed": true
         },
@@ -1086,10 +1086,10 @@
           "name": "이글루",
           "market": "KOSDAQ",
           "sector": "IT/SW",
-          "close_price": 13200,
-          "change_pct": 4.93,
-          "amount_eok": 920,
-          "marcap_str": "1,450억",
+          "close_price": 13220,
+          "change_pct": 5.09,
+          "amount_eok": 922,
+          "marcap_str": "1,454억",
           "score": 59,
           "is_double_confirmed": false
         }
