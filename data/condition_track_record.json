@@ -989,6 +989,62 @@
         }
       ],
       "evaluated": false
+    },
+    {
+      "date": "2026-12-09",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 73,
+      "picks": [
+        {
+          "code": "030530",
+          "name": "원익홀딩스",
+          "market": "KOSDAQ",
+          "sector": "화학/소재",
+          "close_price": 31900,
+          "change_pct": 4.76,
+          "amount_eok": 1127,
+          "marcap_str": "2조 4,639억",
+          "score": 88,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "004310",
+          "name": "현대약품",
+          "market": "KOSPI",
+          "sector": "제약/바이오",
+          "close_price": 8380,
+          "change_pct": 29.92,
+          "amount_eok": 1675,
+          "marcap_str": "2,682억",
+          "score": 82,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "060720",
+          "name": "KH바텍",
+          "market": "KOSDAQ",
+          "sector": "전자부품",
+          "close_price": 17190,
+          "change_pct": 9.49,
+          "amount_eok": 1063,
+          "marcap_str": "4,070억",
+          "score": 61,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "067920",
+          "name": "이글루",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 13100,
+          "change_pct": 4.13,
+          "amount_eok": 898,
+          "marcap_str": "1,440억",
+          "score": 56,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
