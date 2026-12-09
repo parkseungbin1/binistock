@@ -1,19 +1,27 @@
 {
-  "updated_at": "2026-12-09 16:20:58",
+  "updated_at": "2026-12-09 16:42:45",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
     "recommendation": "BLOCK_BETTING",
-    "status_message": "오늘 밤 초고위험 경제지표 발표 (2건 감지) ➔ 매수 전면 차단 권장",
+    "status_message": "오늘 밤 초고위험 경제지표 발표 (3건 감지) ➔ 매수 전면 차단 권장",
     "is_friday": false,
     "detected_events": [
       {
-        "event": "연방공개시장위원회 경제전망",
+        "event": "기준금리 결정 (FOMC) (Federal Funds Rate)",
         "desc": "미국 연준 FOMC 기준금리 결정 / 기자회견",
         "date": "2026-12-10",
         "time": "04:00",
         "country": "미국",
         "weight": 80
+      },
+      {
+        "event": "중앙은행 기준금리",
+        "desc": "한국은행 금통위 기준금리 결정",
+        "date": "2026-12-10",
+        "time": "04:00",
+        "country": "미국",
+        "weight": 50
       },
       {
         "event": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
@@ -133,6 +141,27 @@
       "is_golden_burn": false
     },
     {
+      "corp_name": "와이엠씨",
+      "ratio_pct": 5.77,
+      "burn_date": "2026-12-11",
+      "d_day": 2,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.77% 소각 예정 (D-2)",
+      "code": "155650",
+      "ai_score": 70,
+      "ai_verdict": "🟡 관망",
+      "price": 3595,
+      "day_chg_pct": 0.0,
+      "val_eok": 0.3,
+      "disp20_pct": 8.1,
+      "first_seen_date": "2026-12-04",
+      "cum_ret_pct": 3.45,
+      "max_ret_pct": 3.6,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "한독크린텍",
       "ratio_pct": 5.17,
       "burn_date": "2026-12-10",
@@ -165,32 +194,11 @@
       "ai_verdict": "🟢 진입유효",
       "price": 5300,
       "day_chg_pct": -6.03,
-      "val_eok": 24.2,
+      "val_eok": 24.3,
       "disp20_pct": 6.8,
       "first_seen_date": "2026-12-07",
       "cum_ret_pct": 3.31,
       "max_ret_pct": 11.7,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
-      "is_golden_burn": false
-    },
-    {
-      "corp_name": "와이엠씨",
-      "ratio_pct": 5.77,
-      "burn_date": "2026-12-11",
-      "d_day": 2,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.77% 소각 예정 (D-2)",
-      "code": "155650",
-      "ai_score": 70,
-      "ai_verdict": "🟡 관망",
-      "price": 3540,
-      "day_chg_pct": -1.53,
-      "val_eok": 0.3,
-      "disp20_pct": 6.6,
-      "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 1.87,
-      "max_ret_pct": 3.6,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
@@ -221,7 +229,7 @@
     "total": 8,
     "wins": 7,
     "win_rate": 87.5,
-    "avg_ret": 4.15,
+    "avg_ret": 4.34,
     "avg_mfe": 6.36
   },
   "stock_boost_map": {
@@ -229,6 +237,11 @@
       "boost_score": 10,
       "tag": "🔥 시총 8.87% 소각 예정 (D-9)",
       "reason": "자사주 시총 8.87% 영구소각 호재"
+    },
+    "와이엠씨": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.77% 소각 예정 (D-2)",
+      "reason": "자사주 시총 5.77% 영구소각 호재"
     },
     "한독크린텍": {
       "boost_score": 7,
@@ -239,11 +252,6 @@
       "boost_score": 10,
       "tag": "🔥 시총 24.51% 소각 예정 (D-5)",
       "reason": "자사주 시총 24.51% 영구소각 호재"
-    },
-    "와이엠씨": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.77% 소각 예정 (D-2)",
-      "reason": "자사주 시총 5.77% 영구소각 호재"
     },
     "제일연마": {
       "boost_score": 7,
