@@ -1182,6 +1182,15 @@ def generate_html():
             except Exception:
                 pass
 
+        # 봇·대시보드를 고친 날 기록 (data/update_log.json: {"YYYY-MM-DD": ["설명", ...]})
+        update_log = {}
+        try:
+            _ul = json.loads((data_dir / 'update_log.json').read_text(encoding='utf-8'))
+            for _d, _items in _ul.items():
+                update_log[_d] = [str(x).replace("'", "").replace('"', '') for x in _items]
+        except Exception:
+            update_log = {}
+
         # 종가/스윙/조건식 트랙레코드에서 종목별 진입 AI 점수 매핑 구축
         pick_score_index = _dd(list)  # name -> [(date_str, track_tag, score)]
         for fn, trk_tag in (
@@ -1318,11 +1327,22 @@ def generate_html():
                             )
                             + '</div>'
                         )
+                    upd_items = update_log.get(d_str, [])
+                    upd_text = f"[고친 것: {', '.join(upd_items)}] " if upd_items else ""
+                    upd_html = ""
+                    if upd_items:
+                        upd_more = f' 외 {len(upd_items) - 1}건' if len(upd_items) > 1 else ''
+                        upd_html = (
+                            f'<div class="dpnl-upd" title="{" / ".join(upd_items)}" '
+                            f'onclick="showPnlDayDetail(\'{d_str}\', this.dataset.detail)" data-detail="{upd_text}">'
+                            f'🔧 {upd_items[0]}{upd_more}</div>'
+                        )
                     c = day_map.get(d_str)
                     if not c or (c['s1_cnt'] == 0 and c['s2_cnt'] == 0):
                         cells_html.append(
                             f'<div class="dpnl-cell dpnl-none">'
                             f'<div class="dpnl-day-hdr"><span class="dpnl-day">{d_num}</span>{r_pill}</div>'
+                            f'{upd_html}'
                             f'{ev_chips_html}'
                             f'<div class="dpnl-notrade">no trade</div>'
                             f'</div>'
@@ -1356,13 +1376,14 @@ def generate_html():
                     m_info = market_meta.get(d_str)
                     m_prefix = f"[시장안전 {max(0, min(100, 100 - int(m_info['ai_risk_score'])))}점] " if isinstance(m_info, dict) and m_info.get('ai_risk_score') is not None else ""
                     ev_prefix = (f"[일정: {', '.join(ev['label'] for ev in day_evs)}] " if day_evs else "")
-                    det_lines = (m_prefix + ev_prefix + ' · '.join(
+                    det_lines = (upd_text + m_prefix + ev_prefix + ' · '.join(
                         f"[{it['track']}] {it['name']}{(' (AI ' + str(it['ai_score']) + '점)') if it.get('ai_score') is not None else ''} {it['label']} ({it['pnl']:+,}원 / {it['ret']:+.2f}%)"
                         for it in c['items']
                     )).replace("'", "").replace('"', '')
                     cells_html.append(
                         f'<div class="dpnl-cell {box_cls}" onclick="showPnlDayDetail(\'{d_str}\', \'{det_lines}\')" title="클릭하여 당일 상세 보기">'
                         f'<div class="dpnl-day-hdr"><span class="dpnl-day">{d_num}</span><span class="dpnl-hdr-tags">{ai_badge}{r_pill}</span></div>'
+                        f'{upd_html}'
                         f'{ev_chips_html}'
                         f'{stocks_html}'
                         f'<div class="dpnl-row"><span>S1</span>{s1_str}</div>'
@@ -3900,6 +3921,7 @@ def generate_html():
         .dpnl-risk-pill.r-warn {{ background: rgba(245, 158, 11, 0.22); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45); }}
         .dpnl-risk-pill.r-danger {{ background: rgba(239, 68, 68, 0.24); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }}
         .dpnl-notrade {{ font-size: 0.72rem; color: #6b7280; text-align: center; margin: auto 0; }}
+        .dpnl-upd {{ font-size: 0.64rem; font-weight: 700; color: #fcd34d; background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.4); border-radius: 4px; padding: 1px 4px; margin: 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }}
         .dpnl-row {{
             display: flex;
             justify-content: space-between;
