@@ -271,15 +271,7 @@ def evaluate_latest_performance():
                 open_p = float(nxt['Open'].iloc[0])
                 high_p = float(nxt['High'].iloc[0])
                 low_p = float(nxt['Low'].iloc[0])
-                if cand['date'] in df.index:
-                    close_raw = df.loc[cand['date'], 'Close']
-                    close_p = int(close_raw.iloc[-1] if hasattr(close_raw, 'iloc') else close_raw)
-                    p['close_price'] = close_p
-                    p['price'] = close_p
-                    p['target_1'] = int(round(close_p * 1.03))
-                    p['target_2'] = int(round(close_p * 1.05))
-                    p['stop_loss'] = int(round(close_p * 0.98))
-                    p['support_price'] = int(round(close_p * 0.98))
+                # 일봉 Close는 야간장(20:00) 가격이므로 15:10 기록 매수가를 덮어쓰지 않음
                 gap_pct = ((open_p - close_p) / close_p) * 100
                 high_pct = ((high_p - close_p) / close_p) * 100
                 low_pct = ((low_p - close_p) / close_p) * 100
