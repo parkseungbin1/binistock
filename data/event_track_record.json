@@ -53,9 +53,9 @@
     "first_seen_price": 17820,
     "initial_ai_score": 70,
     "latest_date": "2026-12-09",
-    "latest_price": 19600,
+    "latest_price": 19580,
     "latest_ai_score": 70,
-    "cum_ret_pct": 9.99,
+    "cum_ret_pct": 9.88,
     "max_ret_pct": 12.51,
     "status": "TRACKING"
   },
@@ -102,6 +102,21 @@
     "latest_ai_score": 93,
     "cum_ret_pct": 4.29,
     "max_ret_pct": 11.7,
+    "status": "TRACKING"
+  },
+  "제일연마_2026-12-29": {
+    "corp_name": "제일연마",
+    "code": "001560",
+    "burn_date": "2026-12-29",
+    "ratio_pct": 6.46,
+    "first_seen_date": "2026-12-09",
+    "first_seen_price": 8630,
+    "initial_ai_score": 49,
+    "latest_date": "2026-12-09",
+    "latest_price": 8630,
+    "latest_ai_score": 49,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
     "status": "TRACKING"
   }
 }
