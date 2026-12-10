@@ -54,7 +54,7 @@ _F_TIER_NEGATIVE_KEYWORDS = (
     '목표가 하향', '목표주가 하향', '목표가↓', '목표주가↓',
     '계약 해지', '계약해지', '공급계약 해지', '단일판매해지',
     '압박 우려', '압박', '노조', '파업', '소송', '피소', '고발', '압수수색',
-    '침해사고', '해킹', '개인정보 유출', '조사 착수', '수사 착수', '과징금', '제재',
+    '침해사고', '해킹 피해', '해킹 사고', '해킹당', '해킹 당', '해킹 유출', '개인정보 유출', '조사 착수', '수사 착수', '과징금', '제재',
     '횡령', '배임', '불발', '무산', '철회', '차질', '논란', '엇갈린',
     '급락', '하락세', '리콜', '가동 중단', '납품 지연',
     '임상 실패', '임상 중단', '보완요구', 'CRL',
@@ -67,6 +67,25 @@ _F_TIER_NEG_REGEX = re.compile(
     r'(?:영업익|영업이익|순이익|매출|실적).{0,24}?(?:\d+(?:\.\d+)?%\s*↓|감소|급감|하락|반토막|축소)'
     r'|(?:단일판매|공급계약|수주|합병|인수).{0,24}?(?:해지|취소|철회|무산|연기|지연|축소)'
     r'|\d+(?:\.\d+)?억\s*적자|적자(?!\s*(?:탈출|축소|개선|해소))'
+    r'|상장\s*폐지|거래\s*정지|구속(?!력)|주가\s*조작|시세\s*조종|분식\s*회계|(?:노사|노조|교섭|임단협).{0,12}?결렬'
+    r'|해킹(?:으로|에).{0,15}?(?:셧다운|마비|유출|탈취|중단)'
+)
+# 악재 단어가 '해결·탈출'의 뜻으로 쓰인 구절 — 악재 판정 전에 그 구절만 지움 (같은 제목의 다른 악재는 그대로 감지)
+_F_RESOLVED_REGEX = re.compile(
+    r'(?:영업\s*)?(?:적자|순손실|손실)(?:\s*폭)?(?:\s*(?:대폭|크게))?\s*(?:탈출|축소|개선|해소|감소|줄)\S*'
+    r'|파업\s*(?:철회|종료|유보|중단|취소|타결)\S*'
+    r'|노(?:조|사).{0,20}?(?:타결|무분규|합의(?!\S{0,3}\s*(?:실패|불발|거부|결렬|무산|파기)))\S*'
+    r'|제재\s*(?:해제|완화|면제)\S*'
+    r'|(?:거래\s*정지|상장\s*폐지|관리종목)\s*(?:사유\s*)?(?:해제|해소|탈피|면제|벗)\S*'
+    r'|(?:액면\s*분할|주식\s*분할|무상\s*증자|병합).{0,12}?거래\s*정지'
+    r'|(?:M&A|공개\s*매수|자진).{0,30}?상장\s*폐지'
+    r'|급락장\S*|급락(?:에도|\s*속에도|장에도)'
+    r'|급락(?=.*(?:역주행|나\s*홀로|뚫고))'
+)
+# '사상·역대 최대'가 나쁜 기록일 때는 호재 가점에서 제외
+_BAD_RECORD_REGEX = re.compile(
+    r'(?:부채|빚|적자|손실|공매도|연체|미수금|재고|순매도).{0,15}?(?:사상|역대)\s*최대'
+    r'|(?:사상|역대)\s*최대\s*(?:규모\s*(?:의\s*)?)?(?:낙폭|적자|손실|부채|빚|연체|하락|감소)'
 )
 
 _S_PLUS_KEYWORDS = (
@@ -126,7 +145,8 @@ def classify_catalyst_impact(title: str, body: str = "", name: str = "", sector:
     _F_HARD_LOCK = ('유상증자', '전환사채', '신주인수권부사채', '추가상장', '어닝쇼크', '적자전환', '영업적자', '횡령', '배임', '거래정지', '상장폐지', '관리종목', '계약해지', '계약 해지', '블록딜', '급락', '패소', '항소')
     _F_EXEMPT_KW = ('승소', '무혐의', '불송치', '혐의없음', '우려 해소', '리스크 해소', '논란 진화', '오보')
     _is_f_exempt = any(ek in title_str for ek in _F_EXEMPT_KW) and not any(hk in title_str for hk in _F_HARD_LOCK)
-    if (not _is_f_exempt) and (any(fk in title_str for fk in _F_TIER_NEGATIVE_KEYWORDS) or _F_TIER_NEG_REGEX.search(title_str)):
+    neg_title = _F_RESOLVED_REGEX.sub(' ', title_str)
+    if (not _is_f_exempt) and (any(fk in neg_title for fk in _F_TIER_NEGATIVE_KEYWORDS) or _F_TIER_NEG_REGEX.search(neg_title)):
         return {
             'tier': 'F',
             'score_delta': -20.0,
@@ -135,7 +155,8 @@ def classify_catalyst_impact(title: str, body: str = "", name: str = "", sector:
         }
 
     # 2순위: 🟢 S+급 (+15점 — 확정 수주공시·소각·어닝서프라이즈·FDA승인)
-    has_s_plus = any(sk in title_str for sk in _S_PLUS_KEYWORDS) or bool(_S_PLUS_SURGE_REGEX.search(title_str))
+    good_title = _BAD_RECORD_REGEX.sub(' ', title_str)
+    has_s_plus = any(sk in good_title for sk in _S_PLUS_KEYWORDS) or bool(_S_PLUS_SURGE_REGEX.search(good_title))
     if is_disclosure and any(dk in title_str for dk in ('단일판매', '공급계약', '공사수주', '소각결정', '주식소각', '무상증자', '공개매수')):
         has_s_plus = True
     if has_s_plus:
