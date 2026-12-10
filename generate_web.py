@@ -410,54 +410,75 @@ def generate_html():
     closing_pf_mdd_html = _build_live_pf_mdd_bar('betting_track_record.json', is_swing=False)
     swing_pf_mdd_html = _build_live_pf_mdd_bar('swing_track_record.json', is_swing=True)
 
-    def _build_index_dead_cross_badge() -> str:
-        """스윙 매수 지수 조건 배지 (매매봇 _is_index_below_ma20() · _is_both_indices_dead_cross()와 동일 공식)"""
+    def _fetch_index_states():
+        """코스피·코스닥 (5/20 데드크로스, 20일선 아래, 60일선 아래) — 매매봇 _is_index_below_ma(20·60) · _is_both_indices_dead_cross()와 같은 공식"""
         try:
             import re as _re
             import requests as _req
             states = {}
             for _sym in ('KOSPI', 'KOSDAQ'):
-                _url = f"https://fchart.stock.naver.com/sise.nhn?symbol={_sym}&timeframe=day&count=25&requestType=0"
+                _url = f"https://fchart.stock.naver.com/sise.nhn?symbol={_sym}&timeframe=day&count=62&requestType=0"
                 _r = _req.get(_url, timeout=4, headers={'User-Agent': 'Mozilla/5.0'})
                 if _r.status_code != 200:
-                    return ""
-                _rows = _re.findall(r'data="([^"]+)"', _r.text)
+                    return None
                 _closes = []
-                for _row in _rows:
+                for _row in _re.findall(r'data="([^"]+)"', _r.text):
                     _parts = _row.split('|')
                     if len(_parts) >= 5 and _parts[4].replace('.', '', 1).isdigit():
                         _closes.append(float(_parts[4]))
-                if len(_closes) < 20:
-                    return ""
+                if len(_closes) < 60:
+                    return None
                 _ma5 = sum(_closes[-5:]) / 5.0
                 _ma20 = sum(_closes[-20:]) / 20.0
-                states[_sym] = (_ma5 < _ma20, _closes[-1] < _ma20)
-            _both_dc = states['KOSPI'][0] and states['KOSDAQ'][0]
-            _below = [_lbl for _sym, _lbl in (('KOSPI', '코스피'), ('KOSDAQ', '코스닥')) if states[_sym][1]]
-            _ks_lbl = "20일선 아래" if states['KOSPI'][1] else "20일선 위"
-            _kq_lbl = "20일선 아래" if states['KOSDAQ'][1] else "20일선 위"
-            if _below or _both_dc:
-                _why = f"{'·'.join(_below)} 20일선 아래" if _below else "양대 지수 5/20 데드크로스"
-                return (
-                    '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
-                    'background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.45);border-radius:10px;font-size:0.82rem;color:#fecaca;">'
-                    f'<b>🔴 {_why} — 스윙 쉬는 날</b>'
-                    '<span>➔ 매매봇 <b>자동 스윙 신규 매수 일시 중단</b> (종가베팅·기존 보유 관리는 정상)</span>'
-                    f'<span style="margin-left:auto;color:#fca5a5;font-size:0.75rem;">KOSPI {_ks_lbl} · KOSDAQ {_kq_lbl}</span>'
-                    '</div>'
-                )
-            return (
-                '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
-                'background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.35);border-radius:10px;font-size:0.82rem;color:#d1fae5;">'
-                '<b>🟢 지수 조건 통과 (코스피·코스닥 둘 다 20일선 위)</b>'
-                '<span>➔ 매매봇 <b>자동 스윙 신규 매수 가동</b> (단, 시황 리스크 60점 초과·큰 경제지표 발표 전날 밤에는 쉼)</span>'
-                f'<span style="margin-left:auto;color:#6ee7b7;font-size:0.75rem;">KOSPI {_ks_lbl} · KOSDAQ {_kq_lbl}</span>'
-                '</div>'
-            )
+                _ma60 = sum(_closes[-60:]) / 60.0
+                states[_sym] = (_ma5 < _ma20, _closes[-1] < _ma20, _closes[-1] < _ma60)
+            return states
         except Exception:
-            return ""
+            return None
 
-    swing_dead_cross_badge_html = _build_index_dead_cross_badge()
+    def _index_badge(ok: bool, title: str, action: str, detail: str) -> str:
+        if ok:
+            style, sub = 'background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.35);color:#d1fae5;', '#6ee7b7'
+        else:
+            style, sub = 'background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.45);color:#fecaca;', '#fca5a5'
+        return (
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
+            f'{style}border-radius:10px;font-size:0.82rem;">'
+            f'<b>{title}</b><span>➔ {action}</span>'
+            f'<span style="margin-left:auto;color:{sub};font-size:0.75rem;">{detail}</span>'
+            '</div>'
+        )
+
+    def _build_index_badges() -> tuple:
+        """(스윙 배지, 종가베팅 배지). 스윙 = 둘 다 20일선·60일선 위 + 쌍데드크로스 아님, 종가 = 둘 다 20일선 위"""
+        st_ = _fetch_index_states()
+        if not st_:
+            return "", ""
+        _lbl = lambda sym: f"{'20일선 아래' if st_[sym][1] else '20일선 위'}·{'60일선 아래' if st_[sym][2] else '60일선 위'}"
+        detail = f"KOSPI {_lbl('KOSPI')} · KOSDAQ {_lbl('KOSDAQ')}"
+        names = (('KOSPI', '코스피'), ('KOSDAQ', '코스닥'))
+        below20 = [n for s_, n in names if st_[s_][1]]
+        below60 = [n for s_, n in names if st_[s_][2]]
+        both_dc = st_['KOSPI'][0] and st_['KOSDAQ'][0]
+        if below20:
+            sw_why = f"{'·'.join(below20)} 20일선 아래"
+        elif below60:
+            sw_why = f"{'·'.join(below60)} 60일선 아래"
+        elif both_dc:
+            sw_why = "양대 지수 5/20 데드크로스"
+        else:
+            sw_why = ""
+        if sw_why:
+            swing = _index_badge(False, f"🔴 {sw_why} — 스윙 쉬는 날", "매매봇 <b>자동 스윙 신규 매수 일시 중단</b> (기존 보유 관리는 정상)", detail)
+        else:
+            swing = _index_badge(True, "🟢 지수 조건 통과 (코스피·코스닥 둘 다 20일선·60일선 위)", "매매봇 <b>자동 스윙 신규 매수 가동</b> (단, 시황 리스크 60점 초과·큰 경제지표 발표 전날 밤에는 쉼)", detail)
+        if below20:
+            closing = _index_badge(False, f"🔴 {'·'.join(below20)} 20일선 아래 — 종가베팅 쉬는 날", "매매봇 <b>자동 종가베팅 매수 일시 중단</b>", detail)
+        else:
+            closing = _index_badge(True, "🟢 지수 조건 통과 (코스피·코스닥 둘 다 20일선 위)", "매매봇 <b>자동 종가베팅 가동</b> (나스닥 선물 하락일·의장 연설일은 절반, 큰 경제지표 전날 밤은 쉼)", detail)
+        return swing, closing
+
+    swing_dead_cross_badge_html, closing_index_badge_html = _build_index_badges()
     backtest_1y_card_html = """
         <details open style="margin: 10px 0 14px 0; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(52, 211, 153, 0.35); border-radius: 10px; padding: 11px 14px;">
             <summary style="cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #34d399; list-style: none; display: flex; justify-content: space-between; align-items: center;">
@@ -5147,6 +5168,7 @@ def generate_html():
                 {closing_banner_html}
             </div>
         </div>
+        {closing_index_badge_html}
 
         <!-- 🔍 15:10 종가베팅 4대 선별 기준 설명 박스 -->
         <div class="criteria-card">
