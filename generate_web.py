@@ -1535,6 +1535,8 @@ def generate_html():
     daily_pnl_cal_html = _wrap_encrypted_pnl_calendar(_build_daily_pnl_calendar_html())
     from src.architecture_view import build_encrypted_architecture_tab_html
     arch_tab_html = build_encrypted_architecture_tab_html()
+    from src.theme_bubble import build_theme_bubble_tab_html
+    theme_bubble_html = build_theme_bubble_tab_html()
 
     # HTML 템플릿
     html = f"""<!DOCTYPE html>
@@ -4840,6 +4842,7 @@ def generate_html():
             <button class="top-nav-pill nav-sub-btn" data-track="history" onclick="switchRecTrack('history', this, true)">📜 종가성과</button>
             <button class="top-nav-pill nav-sub-btn" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>
             <button class="top-nav-pill nav-sub-btn" data-track="flow" onclick="switchRecTrack('flow', this, true)">💸 수급플로우</button>
+            <button class="top-nav-pill nav-sub-btn" data-track="theme" onclick="switchRecTrack('theme', this, true)">🫧 테마</button>
             <button class="top-nav-pill nav-sub-btn" data-track="calendar" onclick="switchRecTrack('calendar', this, true)">🗓️ 주요일정</button>
             <button class="top-nav-pill nav-sub-btn" data-track="playbook" onclick="switchRecTrack('playbook', this, true)">📘 매매공식</button>
             <button class="top-nav-pill nav-sub-btn" data-track="arch" onclick="switchRecTrack('arch', this, true)">🛠️ 아키텍처</button>
@@ -5574,6 +5577,11 @@ def generate_html():
         {market_flow_html}
     </div>
 
+    <!-- 2-7B. 오늘의 테마 버블 탭 컨테이너 -->
+    <div id="rec-theme-container" class="rec-container" style="display: none;">
+        {theme_bubble_html}
+    </div>
+
     <!-- 2-8. 주요일정 & 모멘텀 레이더 탭 컨테이너 -->
     <div id="rec-calendar-container" class="rec-container" style="display: none;">
         {calendar_dashboard_html}
@@ -5743,6 +5751,8 @@ def generate_html():
             if (pbEl) pbEl.style.display = (track === 'playbook') ? 'block' : 'none';
             const flowEl = document.getElementById('rec-flow-container');
             if (flowEl) flowEl.style.display = (track === 'flow') ? 'block' : 'none';
+            const themeEl = document.getElementById('rec-theme-container');
+            if (themeEl) themeEl.style.display = (track === 'theme') ? 'block' : 'none';
             const calEl = document.getElementById('rec-calendar-container');
             if (calEl) calEl.style.display = (track === 'calendar') ? 'block' : 'none';
             const archEl = document.getElementById('rec-arch-container');
