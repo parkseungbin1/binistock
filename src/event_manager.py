@@ -528,6 +528,18 @@ HIGH_IMPACT_MACRO_KEYWORDS = [
 ]
 
 
+# 이름에 위 키워드가 있어도 시장 영향이 작아 위험 판단에서 빼는 일정 (위원 연설 · 보조 지표)
+MINOR_EVENT_KEYWORDS = ("speaks", "speech", "member", "연설", "발언", "adp", "productivity", "노동생산성", "cleveland", "클리블랜드", "gdpnow")
+
+
+def is_minor_event(ev: dict) -> bool:
+    """별 3개(High) 미만이거나 연설·보조 지표면 True. impact가 없는 출처(Investing 별3개 필터 등)는 이름으로만 판단"""
+    if ev.get("impact") not in (None, "", "High"):
+        return True
+    name = str(ev.get("event", "")).lower()
+    return any(kw in name for kw in MINOR_EVENT_KEYWORDS)
+
+
 def evaluate_overnight_event_risk(ref_datetime: datetime = None) -> dict:
     """
     오늘 밤(당일 15:30 ~ 익일 10:30 KST) 또는 주말(금~월)에 터질 거시경제 폭탄 일정 평가
@@ -581,6 +593,8 @@ def evaluate_overnight_event_risk(ref_datetime: datetime = None) -> dict:
 
             # 발표 완료된 것은 리스크에서 제외
             if ev.get("is_release"):
+                continue
+            if is_minor_event(ev):
                 continue
 
             # 발표 시각(parsed_time)이 있으면 정밀 시간 윈도우(15:30 ~ 익일 10:30) 비교

@@ -202,8 +202,10 @@ class EconomicCalendarCrawler:
                     continue
                 kr_name = self.FOREXFACTORY_TITLE_MAP.get(title, title)
                 display_name = f"{kr_name} ({title})" if kr_name != title else title
-                events.append(self._event(dt.date(), dt.time().replace(second=0), '미국', display_name,
-                                          it.get('previous') or '-', '-', it.get('forecast') or '-'))
+                event = self._event(dt.date(), dt.time().replace(second=0), '미국', display_name,
+                                    it.get('previous') or '-', '-', it.get('forecast') or '-')
+                event['impact'] = imp  # 매수 위험 판단은 High(별3개)만 사용
+                events.append(event)
         return events
 
     def _fetch_korea_indicators(self):
