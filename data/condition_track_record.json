@@ -1174,25 +1174,13 @@
           "is_double_confirmed": false
         },
         {
-          "code": "060720",
-          "name": "KH바텍",
-          "market": "KOSDAQ",
-          "sector": "핸드셋",
-          "close_price": 18010,
-          "change_pct": 4.53,
-          "amount_eok": 806,
-          "marcap_str": "4,264억",
-          "score": 41,
-          "is_double_confirmed": false
-        },
-        {
           "code": "067290",
           "name": "JW신약",
           "market": "KOSDAQ",
           "sector": "제약/바이오",
-          "close_price": 2435,
-          "change_pct": 5.41,
-          "amount_eok": 517,
+          "close_price": 2445,
+          "change_pct": 5.84,
+          "amount_eok": 519,
           "marcap_str": "1,365억",
           "score": 41,
           "is_double_confirmed": false
