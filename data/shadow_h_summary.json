@@ -1,0 +1,16 @@
+{
+ "updated": "2026-12-10 16:47",
+ "positions": 19,
+ "first_entry": "20261109",
+ "last_exit": "20261209",
+ "real_pct": -4.22,
+ "h_pct": -0.61,
+ "real_avg_weight_pct": 11.4,
+ "h_avg_weight_pct": 8.9,
+ "real_worst_pct": -1.56,
+ "h_worst_pct": -0.38,
+ "win_rate_last20_pct": 47.4,
+ "brake_today": true,
+ "kospi_ma60": 5786,
+ "kospi_ma60_20ago": 6356
+}
