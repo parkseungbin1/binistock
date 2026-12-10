@@ -697,6 +697,27 @@ def is_pullback_too_deep(rows, days_ago: int, base_close: float) -> bool:
     return (lowest / base_close - 1) * 100 <= PULLBACK_MAX_DIP_PCT + 1e-9
 
 
+# 섹터를 알 수 없는 값 (매매봇 dashboard_client._generic_sectors 와 동일)
+_GENERIC_SECTORS = ('', '주도주', '기타', '미분류', '종가베팅', '스윙 주도주', '우량스윙주')
+
+def compete_swing_picks(candidates, sector_of, is_eligible=None, limit: int = 3) -> list:
+    """일반 스윙과 기준봉 눌림 후보를 점수순(동점은 거래대금순)으로 경합시켜 섹터가 겹치지 않게 limit개 선정"""
+    picked, codes, sectors = [], set(), set()
+    for c in sorted(candidates, key=lambda x: (x.get('score', 0), x.get('amount_eok', 0)), reverse=True):
+        if c['code'] in codes:
+            continue
+        sec = str(sector_of(c) or '').strip()
+        if sec not in _GENERIC_SECTORS and sec in sectors:
+            continue
+        if is_eligible and not is_eligible(c):
+            continue
+        picked.append(c)
+        codes.add(c['code'])
+        sectors.add(sec)
+        if len(picked) >= limit:
+            break
+    return picked
+
 def resolve_swing_targets(close_p: int, regime: dict = None, risk_score: int = None, market_context: dict = None) -> dict:
     if risk_score is None and market_context:
         risk_score = market_context.get('ai_risk_score')
@@ -2071,7 +2092,6 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         swing_picks = all_swing_evaluated[:2]
     else:
         swing_picks.sort(key=lambda x: (x['score'], x.get('amount_eok', 0)), reverse=True)
-        swing_picks = swing_picks[:3]
 
     # =========================================================================
     # Track 3: 🔥 당일 +15% 돌파 대장주 (기준봉 포착)
@@ -2317,29 +2337,33 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     except Exception as e:
         logger.debug(f"기준봉 눌림목 스캔 예외: {e}")
 
-    # 스윙 추천주 1~3등(TOP 3)이 대시보드와 텔레그램에 항상 일관되게 표시되도록 보충 및 AI 점수순 정렬 (85점 이상 허용)
-    if len(swing_picks) < 3 and pullback_picks:
-        existing_sw_codes = {s['code'] for s in swing_picks}
-        for pb in pullback_picks:
-            if pb.get('score', 0) >= 85 and pb.get('marcap', 0) >= 3000 * 1e8 and pb['code'] not in existing_sw_codes:
-                # 스윙 보충 합류도 T2 스윙과 동일하게 영업이익 흑자 기업만 허용 (스윙 영업이익 흑자전용 규칙 우회 방지)
-                if not is_swing_operating_profit_positive(pb['code']):
-                    logger.info(f"[스윙 보충 적자 기업 제외] {pb.get('name', '')}({pb['code']}): 최신 공시 영업이익 적자")
-                    continue
-                pb_sw = dict(pb)
-                stg_pb = resolve_swing_targets(int(pb_sw.get('price', 0)), regime=regime, market_context=market_context)
-                pb_sw.update({
-                    'target_1': stg_pb['target_1'], 'target_1_pct': stg_pb['target_1_pct'],
-                    'target_2': stg_pb['target_2'], 'target_2_pct': stg_pb['target_2_pct'],
-                    'target_3': stg_pb['target_3'], 'target_3_pct': stg_pb['target_3_pct'],
-                    'stop_loss': stg_pb['stop_loss'], 'stop_loss_pct': stg_pb['stop_loss_pct'],
-                })
-                swing_picks.append(pb_sw)
-                existing_sw_codes.add(pb['code'])
-            if len(swing_picks) >= 3:
-                break
-    swing_picks.sort(key=lambda x: x.get('score', 0), reverse=True)
-    swing_picks = swing_picks[:3]
+    # 일반 스윙과 기준봉 눌림이 점수로 경합 → 섹터가 겹치지 않게 TOP 3 (85점 이상 눌림만 참가)
+    pb_entries = []
+    for pb in pullback_picks:
+        if pb.get('score', 0) >= 85 and pb.get('marcap', 0) >= 3000 * 1e8:
+            pb_sw = dict(pb)
+            stg_pb = resolve_swing_targets(int(pb_sw.get('price', 0)), regime=regime, market_context=market_context)
+            pb_sw.update({
+                'target_1': stg_pb['target_1'], 'target_1_pct': stg_pb['target_1_pct'],
+                'target_2': stg_pb['target_2'], 'target_2_pct': stg_pb['target_2_pct'],
+                'target_3': stg_pb['target_3'], 'target_3_pct': stg_pb['target_3_pct'],
+                'stop_loss': stg_pb['stop_loss'], 'stop_loss_pct': stg_pb['stop_loss_pct'],
+                'from_pullback': True,
+            })
+            pb_entries.append(pb_sw)
+
+    def _swing_eligible(c):
+        # 눌림 후보도 일반 스윙과 동일하게 영업이익 흑자 기업만 허용 (일반 스윙은 평가 단계에서 이미 확인)
+        if c.get('from_pullback') and not is_swing_operating_profit_positive(c['code']):
+            logger.info(f"[스윙 경합 적자 기업 제외] {c.get('name', '')}({c['code']}): 최신 공시 영업이익 적자")
+            return False
+        return True
+
+    swing_picks = compete_swing_picks(
+        swing_picks + pb_entries,
+        lambda c: get_stock_sector(c['code'], name=c.get('name', '')),
+        is_eligible=_swing_eligible,
+    )
 
     # 급락장 또는 휴장일 등으로 후보가 부족할 경우 안전 보강
     # if not closing_picks:
@@ -2639,7 +2663,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 84.0)
                 _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
                 _reasons.append(f"⚖️{_cap_why}(84점상한)")
-            _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가/스윙 분할 매수, 90점 미만 시 관망"
+            _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가베팅 매수, 90점 미만 시 관망"
 
             condition_picks.append({
                 'code': _code,
