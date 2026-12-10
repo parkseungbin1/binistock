@@ -686,6 +686,17 @@ def evaluate_market_regime(market_context=None):
     }
 
 
+PULLBACK_MAX_DIP_PCT = -10.0
+
+
+def is_pullback_too_deep(rows, days_ago: int, base_close: float) -> bool:
+    """기준봉 다음 날부터 오늘까지의 최저가가 기준봉 종가 대비 -10% 이하이면 True"""
+    if base_close <= 0 or days_ago < 1:
+        return False
+    lowest = min(r['low'] for r in rows[-days_ago:])
+    return (lowest / base_close - 1) * 100 <= PULLBACK_MAX_DIP_PCT + 1e-9
+
+
 def resolve_swing_targets(close_p: int, regime: dict = None, risk_score: int = None, market_context: dict = None) -> dict:
     if risk_score is None and market_context:
         risk_score = market_context.get('ai_risk_score')
@@ -2225,6 +2236,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                     return None
 
                 base_bar, base_gain, days_ago = found_base
+                # [Track 4 안전필터 4] 기준봉 종가에서 -10% 이상 빠진 적이 있으면 눌림이 아닌 하락으로 보고 제외
+                if is_pullback_too_deep(rows, days_ago, base_bar['close']):
+                    logger.info(f"[기준봉 눌림목 깊은 하락 차단] {name}({code}): 기준봉 종가 대비 {PULLBACK_MAX_DIP_PCT}% 이상 하락")
+                    return None
                 base_mid = (base_bar['open'] + base_bar['close']) / 2.0
                 vol_ratio = (today_r['vol'] / base_bar['vol']) * 100 if base_bar['vol'] > 0 else 100.0
                 dist_ma5 = abs(close_p - ma5) / close_p * 100
