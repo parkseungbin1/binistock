@@ -2,6 +2,9 @@ name: Deploy Web Dashboard to GitHub Pages
 
 on:
   # 정기 스케줄(8대 시간대)은 cron-job.org -> smart-alert.yml이 정각 단독 담당 (GitHub schedule 지연·새벽 헛돌기 제거)
+  # 장 초반 테마 확인용 추가 갱신: 평일 09:30 KST (= 00:30 UTC, GitHub 사정에 따라 몇 분~수십 분 늦을 수 있음)
+  schedule:
+    - cron: '30 0 * * 1-5'
   workflow_dispatch:
   push:
     branches:
