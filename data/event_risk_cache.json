@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10 12:24:13",
+  "updated_at": "2026-12-10 12:26:20",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -121,12 +121,12 @@
       "code": "148150",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 3275,
-      "day_chg_pct": -1.95,
+      "price": 3280,
+      "day_chg_pct": -1.8,
       "val_eok": 0.9,
-      "disp20_pct": 9.8,
+      "disp20_pct": 10.0,
       "first_seen_date": "2026-12-04",
-      "cum_ret_pct": 5.65,
+      "cum_ret_pct": 5.81,
       "max_ret_pct": 12.26,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -221,7 +221,7 @@
     "total": 8,
     "wins": 8,
     "win_rate": 100.0,
-    "avg_ret": 3.79,
+    "avg_ret": 3.81,
     "avg_mfe": 6.57
   },
   "stock_boost_map": {
