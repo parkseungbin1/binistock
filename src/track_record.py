@@ -614,6 +614,44 @@ def render_live_account_comparison_html(paper_win_rate: float = 0.0, paper_rr: f
         return ""
 
 
+def render_shadow_h_html() -> str:
+    """그림자 H: 실제 봇 매매를 ATR 비중(안 A + 시장 브레이크)으로 샀다면 — 시드 대비 %만 표시.
+    data/shadow_h_summary.json 은 로컬 shadow_h.py 가 매일 16시 GitHub API로 올린다 (원 금액·계좌 규모 없음)."""
+    try:
+        path = STATE_DIR / 'shadow_h_summary.json'
+        if not path.exists():
+            return ""
+        s = json.loads(path.read_text(encoding='utf-8'))
+        if not s.get('positions'):
+            return ""
+        real, h = float(s.get('real_pct') or 0), float(s.get('h_pct') or 0)
+        col = lambda v: '#34d399' if v > 0 else ('#f87171' if v < 0 else '#e5e7eb')
+        better = h - real
+        verdict = (f"ATR안이 <b style='color:#34d399'>{better:+.2f}%p</b> 나음" if better > 0
+                   else f"ATR안이 <b style='color:#f87171'>{better:+.2f}%p</b> 못함")
+        brake = bool(s.get('brake_today'))
+        ma, ma20 = s.get('kospi_ma60'), s.get('kospi_ma60_20ago')
+        brake_txt = ('🔴 켜짐 (비중 절반)' if brake else '🟢 꺼짐 (정상 비중)')
+        ma_txt = f" · 코스피 60일선 {ma:,} / 20일 전 {ma20:,}" if ma and ma20 else ''
+        fe = str(s.get('first_entry') or '')
+        since = f"{fe[4:6]}/{fe[6:8]}" if len(fe) == 8 else ''
+        wr = s.get('win_rate_last20_pct')
+        return f"""
+        <div style="background:rgba(99,102,241,0.08); border:1px solid rgba(99,102,241,0.35); border-left:4px solid #818cf8; border-radius:12px; padding:14px 18px; margin:14px 0 18px; font-size:0.84rem; line-height:1.6;">
+            <div style="font-weight:800; color:#a5b4fc; font-size:0.92rem; margin-bottom:6px;">👻 그림자 H · ATR 비중이었다면? <span style="font-weight:600; color:#94a3b8; font-size:0.75rem;">(실제 주문 아님 · 1/15 적용 판단용)</span></div>
+            <div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:6px;">
+                <div>실제 봇<br><b style="font-size:1.15rem; color:{col(real)};">{real:+.2f}%</b><br><span style="color:#94a3b8; font-size:0.74rem;">평균 비중 {s.get('real_avg_weight_pct')}% · 최악 1건 {s.get('real_worst_pct')}%</span></div>
+                <div>ATR안 (안 A + 브레이크)<br><b style="font-size:1.15rem; color:{col(h)};">{h:+.2f}%</b><br><span style="color:#94a3b8; font-size:0.74rem;">평균 비중 {s.get('h_avg_weight_pct')}% · 최악 1건 {s.get('h_worst_pct')}%</span></div>
+            </div>
+            <div style="color:#e5e7eb;">• {verdict} · {since}부터 {s.get('positions')}건 · 최근 20건 승률 <b>{wr}%</b><br>
+            • 시장 브레이크 {brake_txt}{ma_txt}<br>
+            <span style="color:#94a3b8; font-size:0.74rem;">시드 대비 % (매수 당시 시드 기준 합). 켜는 기준 3개 중 2개: 승률 45%↑ · ATR안이 실제보다 나음 · 브레이크 꺼짐 · 갱신 {s.get('updated','')}</span></div>
+        </div>"""
+    except Exception as e:
+        logger.debug(f"그림자 H 카드 렌더링 생략: {e}")
+        return ""
+
+
 def _live_rule_return_pct(gap_pct: float) -> float:
     """실전 봇 청산 규칙 근사 수익률: 시초갭 +3%↑면 프리장 +3% 지정가 선익절, 아니면 09:00:15 시초가 전량 청산 (비용 0.23% 차감)"""
     g = float(gap_pct)
@@ -738,7 +776,7 @@ def render_monthly_history_html():
             <div class="stat-sub">폭락장 매수 차단 · 현금 100% 보존</div>
         </div>
     </div>
-    """ + live_cmp_html
+    """ + live_cmp_html + render_shadow_h_html()
 
     history_cards_html = ""
     for h in history:
