@@ -1099,7 +1099,7 @@
     {
       "date": "2026-12-10",
       "cond_name": "60일이상추가 1000억",
-      "risk_score": 54,
+      "risk_score": 55,
       "picks": [
         {
           "code": "125490",
@@ -1150,18 +1150,6 @@
           "is_double_confirmed": false
         },
         {
-          "code": "127120",
-          "name": "제이에스링크",
-          "market": "KOSDAQ",
-          "sector": "생명과학도구및서",
-          "close_price": 24150,
-          "change_pct": 20.15,
-          "amount_eok": 537,
-          "marcap_str": "9,182억",
-          "score": 63,
-          "is_double_confirmed": false
-        },
-        {
           "code": "115180",
           "name": "큐리언트",
           "market": "KOSDAQ",
@@ -1174,14 +1162,26 @@
           "is_double_confirmed": false
         },
         {
+          "code": "127120",
+          "name": "제이에스링크",
+          "market": "KOSDAQ",
+          "sector": "생명과학도구및서",
+          "close_price": 24150,
+          "change_pct": 20.15,
+          "amount_eok": 537,
+          "marcap_str": "9,182억",
+          "score": 61,
+          "is_double_confirmed": false
+        },
+        {
           "code": "067290",
           "name": "JW신약",
           "market": "KOSDAQ",
           "sector": "제약/바이오",
-          "close_price": 2442,
-          "change_pct": 5.71,
-          "amount_eok": 541,
-          "marcap_str": "1,367억",
+          "close_price": 2445,
+          "change_pct": 5.84,
+          "amount_eok": 523,
+          "marcap_str": "1,370억",
           "score": 41,
           "is_double_confirmed": false
         },

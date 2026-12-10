@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10 15:18:42",
+  "updated_at": "2026-12-10 15:18:51",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -8,7 +8,7 @@
     "is_friday": false,
     "detected_events": [
       {
-        "event": "근원 소비자물가지수 (MoM)  (11월)",
+        "event": "소비자물가지수(CPI) 전년대비",
         "desc": "미국 소비자물가지수(CPI) 발표",
         "date": "2026-12-10",
         "time": "22:30",
