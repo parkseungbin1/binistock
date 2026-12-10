@@ -510,7 +510,7 @@ def enrich_burn_catalysts_with_ai_and_track(burn_catalysts: list, ref_date: date
 # 4. 야간 거시경제 일정 수집 및 오버나잇 리스크 지수 산출 (Risk Guard — 슬림 정밀판)
 # ---------------------------------------------------------------------------
 # - RED (80점, 매수 전면 차단 · 월 2~3일): 미국 4대 폭탄(FOMC, CPI, Core PCE, 비농업고용 NFP)
-# - YELLOW (50점, 비중 50% 축소): 한국은행 금통위, 미국 GDP, 네 마녀의 날(D-0)
+# - YELLOW (50점, 비중 50% 축소): 연준 의장 연설·증언, 한국은행 금통위, 미국 GDP, 네 마녀의 날(D-0)
 # - GREEN (<50점, 정상 매매 · 정보 참고용): 일반 PMI/ISM, 실업률, GTC 등
 HIGH_IMPACT_MACRO_KEYWORDS = [
     # [RED 80점: 미국 4대 거시 폭탄]
@@ -532,11 +532,22 @@ HIGH_IMPACT_MACRO_KEYWORDS = [
 MINOR_EVENT_KEYWORDS = ("speaks", "speech", "member", "연설", "발언", "adp", "productivity", "노동생산성", "cleveland", "클리블랜드", "gdpnow")
 
 
+def is_chair_speech(name: str) -> bool:
+    """연준 의장(부의장 제외)의 연설·발언·의회 증언"""
+    low = str(name).lower()
+    if "vice chair" in low or "부의장" in low:
+        return False
+    is_chair = "fed chair" in low or re.search(r"(연준|연방준비제도|fomc)[^,]{0,10}의장", low) is not None
+    return is_chair and any(kw in low for kw in ("speaks", "speech", "testif", "연설", "발언", "증언"))
+
+
 def is_minor_event(ev: dict) -> bool:
     """별 3개(High) 미만이거나 연설·보조 지표면 True. impact가 없는 출처(Investing 별3개 필터 등)는 이름으로만 판단"""
     if ev.get("impact") not in (None, "", "High"):
         return True
     name = str(ev.get("event", "")).lower()
+    if is_chair_speech(name):
+        return False
     return any(kw in name for kw in MINOR_EVENT_KEYWORDS)
 
 
@@ -612,7 +623,10 @@ def evaluate_overnight_event_risk(ref_datetime: datetime = None) -> dict:
             country = str(ev.get("country", ""))
             is_us = any(c in country.lower() for c in ("미국", "us", "usd", "usa"))
 
-            for kw_tuple, weight, desc, us_only in HIGH_IMPACT_MACRO_KEYWORDS:
+            keyword_table = HIGH_IMPACT_MACRO_KEYWORDS
+            if is_chair_speech(ev_name):  # 의장 연설은 '주의'(비중 50%)
+                keyword_table = [((ev_name_low,), 50, "미국 연준 의장 연설·의회 증언", True)]
+            for kw_tuple, weight, desc, us_only in keyword_table:
                 if us_only and country and not is_us:
                     continue
                 if any(kw in ev_name_low for kw in kw_tuple):
