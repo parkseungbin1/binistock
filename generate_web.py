@@ -4103,7 +4103,7 @@ def generate_html():
         .nav-big-btn.active .nav-big-cnt {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
         .nav-secondary-row {{
             display: grid;
-            grid-template-columns: repeat(7, minmax(0, 1fr));
+            grid-template-columns: repeat(8, minmax(0, 1fr));
             width: 100%;
             box-sizing: border-box;
             gap: 8px;
@@ -4112,9 +4112,9 @@ def generate_html():
             background: rgba(15, 23, 42, 0.72);
             border: 1px solid rgba(148, 163, 184, 0.14);
         }}
-        @media (max-width: 820px) {{
+        @media (max-width: 1080px) {{
             .nav-secondary-row {{
-                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-columns: repeat(4, minmax(0, 1fr));
             }}
         }}
         .nav-sub-btn {{
@@ -4461,17 +4461,25 @@ def generate_html():
             /* 서브탭을 3열 균등 격자(3x2)로 깔끔하게 정렬 */
             .nav-secondary-row {{
                 display: grid !important;
-                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
                 gap: 6px !important;
                 padding: 6px !important;
                 width: 100% !important;
                 box-sizing: border-box !important;
             }}
+            .nav-sub-btn .nav-cnt {{
+                display: none;
+            }}
+            /* 모바일은 아키텍처가 숨겨져 7개 → 매매공식을 2칸으로 넓혀 4칸 x 2줄 정렬 */
+            .nav-sub-btn[data-track="playbook"] {{
+                grid-column: span 2;
+            }}
             .nav-sub-btn {{
                 width: 100% !important;
                 min-width: 0 !important;
-                padding: 7px 4px !important;
-                font-size: 0.71rem !important;
+                padding: 7px 0 !important;
+                font-size: 0.66rem !important;
+                letter-spacing: -0.5px !important;
                 border-radius: 10px !important;
                 white-space: nowrap !important;
                 overflow: hidden !important;
