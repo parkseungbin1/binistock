@@ -1055,7 +1055,15 @@
           "amount_eok": 1149,
           "marcap_str": "2조 4,639억",
           "score": 88,
-          "is_double_confirmed": true
+          "is_double_confirmed": true,
+          "open_price": 32600,
+          "next_high_price": 34500,
+          "next_low_price": 31100,
+          "gap_pct": 2.19,
+          "high_pct": 8.15,
+          "low_pct": -2.51,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "004310",
@@ -1067,7 +1075,15 @@
           "amount_eok": 1678,
           "marcap_str": "2,682억",
           "score": 82,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 8800,
+          "next_high_price": 8970,
+          "next_low_price": 8050,
+          "gap_pct": 5.01,
+          "high_pct": 7.04,
+          "low_pct": -3.94,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "060720",
@@ -1079,7 +1095,15 @@
           "amount_eok": 1072,
           "marcap_str": "4,061억",
           "score": 59,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 17630,
+          "next_high_price": 18790,
+          "next_low_price": 16800,
+          "gap_pct": 2.8,
+          "high_pct": 9.56,
+          "low_pct": -2.04,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "067920",
@@ -1091,10 +1115,20 @@
           "amount_eok": 922,
           "marcap_str": "1,454억",
           "score": 59,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 12450,
+          "next_high_price": 13690,
+          "next_low_price": 12120,
+          "gap_pct": -5.82,
+          "high_pct": 3.56,
+          "low_pct": -8.32,
+          "is_success": true,
+          "plan_return_pct": -6.05
         }
       ],
-      "evaluated": false
+      "evaluated": true,
+      "success_count": 4,
+      "total_count": 4
     },
     {
       "date": "2026-12-10",

@@ -1364,12 +1364,12 @@
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/316140/total",
           "highest_price": 33900,
-          "lowest_price": 32950,
+          "lowest_price": 32600,
           "max_return_pct": 2.26,
-          "status": "진행중 (1일차)",
+          "status": "진행중 (2일차)",
           "is_blocked_sim": false,
           "completed": false,
-          "holding_days": 1
+          "holding_days": 2
         },
         {
           "code": "042700",
@@ -1452,13 +1452,13 @@
             "실적모멘텀"
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/090430/total",
-          "highest_price": 144000,
-          "lowest_price": 144000,
-          "max_return_pct": 0.0,
-          "status": "🛡️ 리스크 차단 (사후추적)",
+          "highest_price": 147500,
+          "lowest_price": 142900,
+          "max_return_pct": 2.43,
+          "status": "진행중 (1일차)",
           "is_blocked_sim": true,
           "completed": false,
-          "holding_days": 0
+          "holding_days": 1
         }
       ],
       "evaluated": false,

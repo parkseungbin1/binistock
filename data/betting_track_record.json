@@ -1861,7 +1861,16 @@
           "next_resistance": "36,850원 (+15.3%)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/030530/total",
           "status": "🛡️ AI 리스크 차단 (미매수 사후추적)",
-          "risk_score": 72
+          "risk_score": 72,
+          "open_price": 32600,
+          "next_high_price": 34500,
+          "next_low_price": 31100,
+          "gap_pct": 2.03,
+          "high_pct": 7.98,
+          "low_pct": -2.66,
+          "path_whipsaw": true,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "060720",
@@ -1902,12 +1911,23 @@
           "next_resistance": "17,700원 (+2.8%)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/060720/total",
           "status": "🛡️ AI 리스크 차단 (미매수 사후추적)",
-          "risk_score": 72
+          "risk_score": 72,
+          "open_price": 17630,
+          "next_high_price": 18790,
+          "next_low_price": 16800,
+          "gap_pct": 2.62,
+          "high_pct": 9.37,
+          "low_pct": -2.21,
+          "path_whipsaw": true,
+          "is_success": true,
+          "plan_return_pct": 0.77
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": true,
-      "risk_score": 72
+      "risk_score": 72,
+      "success_count": 2,
+      "total_count": 2
     },
     {
       "date": "2026-12-10",
