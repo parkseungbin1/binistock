@@ -411,7 +411,7 @@ def generate_html():
     swing_pf_mdd_html = _build_live_pf_mdd_bar('swing_track_record.json', is_swing=True)
 
     def _build_index_dead_cross_badge() -> str:
-        """KOSPI·KOSDAQ 5/20일선 데드크로스 상태 배지 (매매봇 _is_both_indices_dead_cross()와 동일 공식)"""
+        """스윙 매수 지수 조건 배지 (매매봇 _is_index_below_ma20() · _is_both_indices_dead_cross()와 동일 공식)"""
         try:
             import re as _re
             import requests as _req
@@ -431,15 +431,17 @@ def generate_html():
                     return ""
                 _ma5 = sum(_closes[-5:]) / 5.0
                 _ma20 = sum(_closes[-20:]) / 20.0
-                states[_sym] = (_ma5 < _ma20, _ma5, _ma20)
+                states[_sym] = (_ma5 < _ma20, _closes[-1] < _ma20)
             _both_dc = states['KOSPI'][0] and states['KOSDAQ'][0]
-            _ks_lbl = "데드(5&lt;20)" if states['KOSPI'][0] else "골든(5≥20)"
-            _kq_lbl = "데드(5&lt;20)" if states['KOSDAQ'][0] else "골든(5≥20)"
-            if _both_dc:
+            _below = [_lbl for _sym, _lbl in (('KOSPI', '코스피'), ('KOSDAQ', '코스닥')) if states[_sym][1]]
+            _ks_lbl = "20일선 아래" if states['KOSPI'][1] else "20일선 위"
+            _kq_lbl = "20일선 아래" if states['KOSDAQ'][1] else "20일선 위"
+            if _below or _both_dc:
+                _why = f"{'·'.join(_below)} 20일선 아래" if _below else "양대 지수 5/20 데드크로스"
                 return (
                     '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
                     'background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.45);border-radius:10px;font-size:0.82rem;color:#fecaca;">'
-                    '<b>🔴 양대 지수 5/20 데드크로스 발동</b>'
+                    f'<b>🔴 {_why} — 스윙 쉬는 날</b>'
                     '<span>➔ 매매봇 <b>자동 스윙 신규 매수 일시 중단</b> (종가베팅·기존 보유 관리는 정상)</span>'
                     f'<span style="margin-left:auto;color:#fca5a5;font-size:0.75rem;">KOSPI {_ks_lbl} · KOSDAQ {_kq_lbl}</span>'
                     '</div>'
@@ -447,8 +449,8 @@ def generate_html():
             return (
                 '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
                 'background:rgba(16,185,129,0.10);border:1px solid rgba(52,211,153,0.35);border-radius:10px;font-size:0.82rem;color:#d1fae5;">'
-                '<b>🟢 양대 지수 5/20 추세 정상</b>'
-                '<span>➔ 매매봇 <b>자동 스윙 신규 매수 정상 가동</b> (양대 지수 모두 데드크로스 시 자동 일시 중단)</span>'
+                '<b>🟢 지수 조건 통과 (코스피·코스닥 둘 다 20일선 위)</b>'
+                '<span>➔ 매매봇 <b>자동 스윙 신규 매수 가동</b> (단, 시황 리스크 60점 초과·큰 경제지표 발표 전날 밤에는 쉼)</span>'
                 f'<span style="margin-left:auto;color:#6ee7b7;font-size:0.75rem;">KOSPI {_ks_lbl} · KOSDAQ {_kq_lbl}</span>'
                 '</div>'
             )
@@ -5193,7 +5195,7 @@ def generate_html():
     <div id="rec-swing-container" class="rec-container" style="display: none;">
         <div class="rec-strategy-banner banner-purple">
             <div>
-                <b>🌊 2~5일 스윙 전략 핵심 가이드 ({swing_scan_label} 스캔)</b>: 현재 시장 환경(<b>{swing_regime_label}</b>) 연동 → <b>{swing_regime_summary}</b> (최초 손절 -3%, 최대 5영업일 보유)
+                <b>🌊 2~5일 스윙 전략 핵심 가이드 ({swing_scan_label} 스캔)</b>: 현재 시장 환경(<b>{swing_regime_label}</b>) 연동 → <b>{swing_regime_summary}</b> (손절 -3% · 산 다음 날 하루만 -4%, 최대 5영업일 보유)
             </div>
         </div>
         {swing_dead_cross_badge_html}
@@ -5229,8 +5231,8 @@ def generate_html():
                 <div class="criteria-item">
                     <div class="ci-num num-purple">04</div>
                     <div class="ci-content">
-                        <div class="ci-title">3분할 청산 + 본절 스탑 (+3% / +5% / +9%, 손절 -3%)</div>
-                        <div class="ci-desc">+3%에서 1/3을 먼저 챙기고 잔량 손절선을 본절로 올려 '수익 난 종목이 손실로 끝나는' 상황을 차단, 나머지 2/3로 +5%·+9% 추세를 끝까지 추종</div>
+                        <div class="ci-title">본절 스탑 + 절반 익절 (+3% 본절 / +6% 절반 매도, 손절 -3%)</div>
+                        <div class="ci-desc">+3%를 찍으면 손절선을 본절(+0.3%)로 올려 '수익 난 종목이 손실로 끝나는' 상황을 막고, +6%에서 절반을 판 뒤 나머지는 고점 대비 -8%까지 따라갑니다. 산 다음 날 하루만 손절선이 -4%입니다</div>
                     </div>
                 </div>
             </div>
