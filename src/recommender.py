@@ -718,6 +718,29 @@ def compete_swing_picks(candidates, sector_of, is_eligible=None, limit: int = 3)
             break
     return picked
 
+def load_condition_codes(cache_path=None, now=None) -> set:
+    """키움 조건검색 캐시의 종목코드. 평일 09:30 이후의 전일자 캐시는 무시 (조건식 탭과 같은 규칙)"""
+    import json
+    from pathlib import Path
+    from datetime import timezone
+    try:
+        path = cache_path or Path(__file__).resolve().parent.parent / 'data' / 'kiwoom_condition_cache.json'
+        data = json.loads(path.read_text(encoding='utf-8'))
+        updated = str(data.get('updated_at', ''))
+        now = now or datetime.now(timezone(timedelta(hours=9)))
+        is_stale = now.weekday() < 5 and now.hour * 100 + now.minute >= 930 and updated[:10] < now.strftime('%Y-%m-%d')
+        if not updated or is_stale:
+            return set()
+        return {str(c).strip() for c in data.get('codes') or []}
+    except Exception:
+        return set()
+
+def select_swing_pool(pool, condition_codes, limit: int = 45):
+    """스윙 심사 대상 = 거래대금 상위 limit개 + 순위 밖의 내 조건식 종목 (심사 기준은 동일)"""
+    ranked = pool.sort_values(by='Amount', ascending=False)
+    rest = ranked.iloc[limit:]
+    return pd.concat([ranked.head(limit), rest[rest['Code'].astype(str).isin(condition_codes)]])
+
 def resolve_swing_targets(close_p: int, regime: dict = None, risk_score: int = None, market_context: dict = None) -> dict:
     if risk_score is None and market_context:
         risk_score = market_context.get('ai_risk_score')
@@ -1888,7 +1911,8 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         logger.debug(f"스윙 쿨다운 적용 예외: {_cd_err}")
 
     # 거래대금 상위 45개 정예 후보로 압축 후 ThreadPoolExecutor(6스레드) 병렬 고속 분석 (네이버 fchart + FDR 폴백)
-    swing_pool = swing_pool.sort_values(by='Amount', ascending=False).head(45)
+    # 내 조건식 종목은 순위 밖이어도 같은 심사를 받고, 통과하면 스윙 경합에 참가
+    swing_pool = select_swing_pool(swing_pool, load_condition_codes())
     start_date_swing = (datetime.now() - timedelta(days=90)).strftime('%Y-%m-%d')
 
     def _evaluate_swing_candidate(row_dict: dict):
@@ -2663,7 +2687,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 84.0)
                 _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
                 _reasons.append(f"⚖️{_cap_why}(84점상한)")
-            _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가베팅 매수, 90점 미만 시 관망"
+            _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가베팅 매수 · 스윙 심사 통과 시 스윙 경합 참가"
 
             condition_picks.append({
                 'code': _code,
