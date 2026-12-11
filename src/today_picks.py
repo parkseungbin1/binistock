@@ -1,0 +1,317 @@
+"""첫 화면 '🏆 오늘의 매수 후보' 상자 (화면 전용, 매매 로직과 무관).
+
+매매봇 dashboard_client._assemble_trading_plan 과 같은 순서로 보여 준다.
+- 종가 자리 1개: 종가 카드 + 조건식 카드를 종목코드로 합치고(겹치면 👑더블컨펌, 점수는 큰 쪽)
+  점수 → 수급 등급 순으로 정렬, 점수 컷·필터 관망·섹터 중복을 건너뛴 첫 종목 = 매수 예정, 다음 2개 = 대체
+- 스윙 자리 2개: 웹 스윙 경합 TOP3, 점수 컷·종가 1위와 섹터 중복을 건너뛴 2개 = 매수 예정, 다음 1개 = 대체
+- 쉬는 날(시장 안전·지수·야간 일정·금요일)에도 순위는 흐리게 보여 준다(투명 공개).
+주의: 봇이 읽는 theme-closing/theme-condition/theme-swing·rec-card 클래스와 'AI 리스크 N점' 글자를 쓰지 않는다.
+"""
+import html
+import re
+
+_GENERIC_SECTORS = ('', '주도주', '기타', '미분류', '종가베팅', '스윙 주도주', '우량스윙주')
+_SUP_PRIO = {'S+': 6, 'S': 5, 'A': 4, 'B': 3, 'N': 2, 'C': 1, 'WARN': 0, 'DANGER': -1}
+_BASE_CL, _BASE_SW = 85, 85
+_MAX_ROWS = 5
+
+
+def _cuts(risk):
+    """봇 config.get_effective_min_scores 와 같은 4단계 (종가 컷, 스윙 컷). None = 그 트랙 쉼."""
+    if risk <= 40:
+        return 85, 82
+    if risk <= 60:
+        return 85, 85
+    if risk <= 70:
+        return 95, None
+    return None, None
+
+
+def index_reasons(states):
+    """generate_web._fetch_index_states 결과 → (코스닥 20일선 아래 여부, 스윙 쉼 사유). 실패(None)면 (None, '')
+    스윙 사유 규칙은 generate_web._build_index_badges 와 같음 (20일선 → 60일선 → 쌍데드크로스 순)."""
+    if not states:
+        return None, ''
+    names = (('KOSPI', '코스피'), ('KOSDAQ', '코스닥'))
+    below20 = [n for s_, n in names if states[s_][1]]
+    below60 = [n for s_, n in names if states[s_][2]]
+    if below20:
+        why = f"{'·'.join(below20)} 20일선 아래"
+    elif below60:
+        why = f"{'·'.join(below60)} 60일선 아래"
+    elif states['KOSPI'][0] and states['KOSDAQ'][0]:
+        why = '양대 지수 5/20 데드크로스'
+    else:
+        why = ''
+    return bool(states['KOSDAQ'][1]), why
+
+
+def _sec(p):
+    s = str(p.get('sector') or '').strip()
+    return '' if s in _GENERIC_SECTORS else s
+
+
+def _score(p):
+    try:
+        return int(round(float(p.get('score', 0) or 0)))
+    except (TypeError, ValueError):
+        return 0
+
+
+def _pick_rows(items, need):
+    """매수·대체(need개)는 반드시 넣고, 그 위 순위의 막힌 종목은 남는 칸(최대 5줄)만큼."""
+    elig = [r for r in items if r['kind'] in ('buy', 'alt', 'off')][:need]
+    if not elig:
+        return items[:3]
+    last = elig[-1]['rank']
+    above = [r for r in items if r['kind'] == 'blocked' and r['rank'] < last]
+    keep = {id(r) for r in elig} | {id(r) for r in above[:max(0, _MAX_ROWS - len(elig))]}
+    for r in items:  # 1·2·3위는 항상 보이게 3줄까지 채움
+        if len(keep) >= 3:
+            break
+        keep.add(id(r))
+    return [r for r in items if id(r) in keep]
+
+
+def build_today_plan(closing, condition, swing, risk, kosdaq_below20=None, swing_index_why='',
+                     event=None, weekday=0, closing_ready=True):
+    try:
+        r = int(round(float(risk)))
+    except (TypeError, ValueError):
+        r = 50
+    safety = 100 - r
+    cut_cl, cut_sw = _cuts(r)
+    rank_cut_cl = cut_cl if cut_cl is not None else _BASE_CL
+    rank_cut_sw = cut_sw if cut_sw is not None else _BASE_SW
+    countertrend = 60 < r <= 70
+    ev = event or {}
+    detected = ev.get('detected_events') or []
+
+    closing_off, swing_off, notes = [], [], []
+    if cut_cl is None:
+        closing_off.append(f'시장 안전 {safety}점 (30점 미만은 전면 쉼)')
+        swing_off.append(f'시장 안전 {safety}점 (30점 미만은 전면 쉼)')
+    elif countertrend:
+        notes.append(f'시장 안전 {safety}점: 종가는 95점↑ 1종목만 소액(30%)')
+        swing_off.append(f'시장 안전 {safety}점 (40점 미만은 스윙 쉼)')
+    if kosdaq_below20:
+        closing_off.append('코스닥 20일선 아래')
+    if swing_index_why:
+        swing_off.append(swing_index_why)
+    if weekday in (5, 6):
+        closing_off.append('주말 휴장')
+        swing_off.append('주말 휴장')
+    elif weekday == 4:
+        if detected or ev.get('level') == 'RED':
+            why = f"금요일 · 주요 일정({ev.get('status_message') or '일정 위험'})"
+            closing_off.append(why)
+            swing_off.append(why)
+        elif r > 40:
+            why = f'금요일 · 시장 안전 {safety}점 < 60점'
+            for lst in (closing_off, swing_off):
+                if not any(x.startswith('시장 안전') for x in lst):  # 같은 이유 중복 표시 방지
+                    lst.append(why)
+    elif ev.get('level') == 'RED':
+        why = f"오늘 밤 큰 경제지표 ({ev.get('status_message') or 'CPI·FOMC 등'})"
+        closing_off.append(why)
+        swing_off.append(why)
+    elif ev.get('level') == 'YELLOW':
+        notes.append('오늘 밤 주요 지표 → 투자금 절반')
+
+    # ── 종가 자리: 종가 + 조건식 합침 (봇과 같은 순서: 종가 먼저, 조건식 뒤 → 안정 정렬)
+    merged, order = {}, []
+    for p in (closing or []) if closing_ready else []:
+        c = str(p.get('code', '')).strip()
+        if not c or c in merged:
+            continue
+        d = dict(p)
+        d['_src'] = '🎯AI종가'
+        merged[c] = d
+        order.append(c)
+    for p in (condition or []) if closing_ready else []:
+        c = str(p.get('code', '')).strip()
+        if not c:
+            continue
+        if c in merged:
+            e = merged[c]
+            e['score'] = max(_score(e), _score(p))
+            e['_src'] = '👑더블컨펌'
+            if p.get('gap_d5_block') and not e.get('gap_d5_block'):
+                e['gap_d5_block'] = p['gap_d5_block']
+            if not e.get('supply_grade') and p.get('supply_grade'):
+                e['supply_grade'] = p['supply_grade']
+        else:
+            d = dict(p)
+            d['_src'] = '🎯조건식'
+            merged[c] = d
+            order.append(c)
+    cands = sorted((merged[c] for c in order),
+                   key=lambda x: (_score(x), _SUP_PRIO.get(str(x.get('supply_grade') or 'N'), 2)), reverse=True)
+
+    cl_items, used_sec, n_ok, first_sec = [], set(), 0, ''
+    alt_need = 0 if countertrend else 2
+    for i, p in enumerate(cands, 1):
+        sc, sec = _score(p), _sec(p)
+        row = dict(rank=i, code=p.get('code'), name=p.get('name', ''), score=sc, src=p['_src'], sector=p.get('sector', ''),
+                   change_pct=p.get('change_pct'), kind='blocked', status='')
+        if p.get('gap_d5_block'):
+            row['status'] = '⏸️ 필터 관망'
+            row['detail'] = re.sub(r'\s*\([^)]*\)', '', str(p['gap_d5_block'])).strip()
+        elif sc < rank_cut_cl:
+            row['status'] = f'⏸️ {rank_cut_cl}점 미달'
+        elif p.get('is_sub_threshold'):
+            row['status'] = '⏸️ 관망 (조건 미달)'
+        elif sec and sec in used_sec:
+            row['status'] = f'🛡️ 섹터 중복 ({sec})'
+        elif n_ok > alt_need:
+            row['status'] = '대기'
+        else:
+            if closing_off:
+                row['kind'], row['status'] = 'off', ('💤 쉬는 날 (원래 1위)' if n_ok == 0 else f'💤 쉬는 날 (대체 {n_ok})')
+            elif n_ok == 0:
+                row['kind'], row['status'] = 'buy', '✅ 매수 예정' + (' (소액)' if countertrend else '')
+            else:
+                row['kind'], row['status'] = 'alt', f'대체 {n_ok}순위'
+            if n_ok == 0:
+                first_sec = sec
+            n_ok += 1
+            if sec:
+                used_sec.add(sec)
+        cl_items.append(row)
+    cl_rows = _pick_rows([x for x in cl_items if x['status'] != '대기'], 1 + alt_need)
+
+    # ── 스윙 자리 2개 (웹 경합 TOP3), 종가 1위 섹터와 중복 금지
+    sw_items, n_sw = [], 0
+    sw_sec = {first_sec} - {''}
+    for i, p in enumerate((swing or [])[:3], 1):
+        sc, sec = _score(p), _sec(p)
+        row = dict(rank=i, code=p.get('code'), name=p.get('name', ''), score=sc,
+                   src='📉눌림' if p.get('from_pullback') else '🌊스윙',
+                   sector=p.get('sector', ''), change_pct=p.get('change_pct'), kind='blocked', status='')
+        if sc < rank_cut_sw or p.get('is_sub_threshold'):
+            row['status'] = f'⏸️ {rank_cut_sw}점 미달' if sc < rank_cut_sw else '⏸️ 관망 (조건 미달)'
+        elif sec and sec in sw_sec:
+            row['status'] = f'🛡️ 섹터 중복 ({sec})'
+        else:
+            if swing_off:
+                row['kind'], row['status'] = 'off', '💤 쉬는 날'
+            elif n_sw < 2:
+                row['kind'], row['status'] = 'buy', '✅ 매수 예정'
+            else:
+                row['kind'], row['status'] = 'alt', '대체 1순위'
+            n_sw += 1
+            if sec:
+                sw_sec.add(sec)
+        sw_items.append(row)
+
+    return dict(closing_rows=cl_rows, swing_rows=_pick_rows(sw_items, 3), closing_off=closing_off, swing_off=swing_off,
+                notes=notes, closing_wait=not closing_ready, safety=safety, cut_cl=cut_cl, cut_sw=cut_sw)
+
+
+_KIND_STYLE = {'buy': '#34d399', 'alt': '#93c5fd', 'off': '#94a3b8', 'blocked': '#fbbf24'}
+
+
+def _row_html(r, track):
+    chg = r.get('change_pct')
+    try:
+        chg_s = f" · {float(chg):+.1f}%" if chg not in (None, '') else ''
+    except (TypeError, ValueError):
+        chg_s = ''
+    dim = '' if r['kind'] in ('buy', 'alt') else ' tp-dim'
+    detail = f'<span class="tp-sub tp-why">{html.escape(r["detail"])}</span>' if r.get('detail') else ''
+    sec = html.escape(str(r.get('sector') or ''))
+    return (
+        f'<div class="tp-row{dim}" onclick="tpGo(\'{track}\')">'
+        f'<span class="tp-rank">{r["rank"]}</span>'
+        f'<span class="tp-main"><b>{html.escape(str(r["name"]))}</b> <span class="tp-src">{r["src"]}</span>'
+        f'<span class="tp-sub">{r["score"]}점{chg_s}{" · " + sec if sec else ""}</span>'
+        f'{detail}</span>'
+        f'<span class="tp-st" style="color:{_KIND_STYLE[r["kind"]]};">{html.escape(r["status"])}</span>'
+        '</div>'
+    )
+
+
+def render_today_box_html(plan, ref_label, closing_track='closing'):
+    p = plan
+    cl_off, sw_off = p['closing_off'], p['swing_off']
+    if cl_off and sw_off:
+        head = f'<div class="tp-off">🚫 <b>오늘은 쉬는 날</b> · {html.escape(" · ".join(dict.fromkeys(cl_off + sw_off)))}</div>'
+    else:
+        head = ''
+        if cl_off:
+            head += f'<div class="tp-off">🚫 종가 쉼 · {html.escape(" · ".join(cl_off))}</div>'
+        if sw_off:
+            head += f'<div class="tp-off">🚫 스윙 쉼 · {html.escape(" · ".join(sw_off))}</div>'
+    if p['notes']:
+        head += f'<div class="tp-note-line">⚠️ {html.escape(" · ".join(p["notes"]))}</div>'
+
+    if p['closing_wait']:
+        cl_body = '<div class="tp-empty">⏳ 오늘 종가 후보는 <b>15:10</b>에 확정됩니다</div>'
+    elif p['closing_rows']:
+        cl_body = ''.join(_row_html(r, 'condition' if r['src'] == '🎯조건식' else closing_track) for r in p['closing_rows'])
+    else:
+        cl_body = '<div class="tp-empty">오늘 종가 후보 없음</div>'
+    sw_body = ''.join(_row_html(r, 'swing') for r in p['swing_rows']) if p['swing_rows'] else '<div class="tp-empty">오늘 스윙 후보 없음</div>'
+    any_buy = any(r['kind'] == 'buy' for r in p['closing_rows'] + p['swing_rows'])
+    buys = [r['name'] for r in p['closing_rows'] + p['swing_rows'] if r['kind'] == 'buy']
+    if buys:
+        mini = '· 매수 예정 ' + ', '.join(str(b) for b in buys)
+    elif cl_off and sw_off:
+        mini = '· 오늘은 쉬는 날'
+    else:
+        mini = '· 매수 예정 종목 없음'
+    border = '#34d399' if any_buy else '#fbbf24'
+
+    return f"""
+<style>
+.today-box {{ margin: 10px 0 14px; border: 1px solid {border}; border-radius: 14px; padding: 12px 14px 8px; background: rgba(15,23,42,0.85); }}
+.today-box .tp-title {{ font-weight: 800; font-size: 1.02rem; }}
+.today-box .tp-when {{ font-size: 0.74rem; color: #94a3b8; font-weight: 400; margin-left: 6px; }}
+.today-box .tp-note {{ font-size: 0.74rem; color: #94a3b8; margin: 2px 0 8px; }}
+.today-box .tp-off {{ background: rgba(127,29,29,0.35); border: 1px solid rgba(248,113,113,0.45); color: #fecaca; border-radius: 8px; padding: 6px 9px; font-size: 0.8rem; margin: 4px 0; }}
+.today-box .tp-note-line {{ color: #fde68a; font-size: 0.78rem; margin: 4px 0; }}
+.today-box .tp-cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
+.today-box .tp-sec {{ font-size: 0.8rem; color: #94a3b8; font-weight: 700; margin: 8px 0 4px; }}
+.today-box .tp-row {{ display: flex; align-items: center; gap: 8px; background: rgba(2,6,23,0.55); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 7px 10px; margin: 5px 0; cursor: pointer; }}
+.today-box .tp-row:hover {{ border-color: #60a5fa; }}
+.today-box .tp-dim {{ opacity: 0.55; }}
+.today-box .tp-rank {{ font-weight: 800; color: #fbbf24; width: 18px; text-align: center; }}
+.today-box .tp-main {{ flex: 1; min-width: 0; font-size: 0.86rem; }}
+.today-box .tp-src {{ font-size: 0.72rem; color: #cbd5e1; white-space: nowrap; }}
+.today-box .tp-why {{ color: #fbbf24; }}
+.today-box .tp-mini {{ display: none; font-size: 0.8rem; color: #cbd5e1; font-weight: 600; margin-left: 6px; }}
+.today-box .tp-tog {{ float: right; font-size: 0.74rem; color: #60a5fa; cursor: pointer; font-weight: 600; }}
+.today-box.tp-collapsed .tp-cols, .today-box.tp-collapsed .tp-note, .today-box.tp-collapsed .tp-off, .today-box.tp-collapsed .tp-note-line {{ display: none; }}
+.today-box.tp-collapsed .tp-mini {{ display: inline; }}
+.today-box.tp-collapsed {{ padding-bottom: 10px; }}
+.today-box .tp-sub {{ display: block; font-size: 0.74rem; color: #94a3b8; }}
+.today-box .tp-st {{ font-size: 0.74rem; font-weight: 700; text-align: right; white-space: nowrap; }}
+.today-box .tp-empty {{ font-size: 0.8rem; color: #94a3b8; padding: 6px 2px; }}
+@media (max-width: 760px) {{ .today-box .tp-cols {{ grid-template-columns: 1fr; gap: 0; }} }}
+body.light-mode .today-box {{ background: #fff; }}
+body.light-mode .today-box .tp-row {{ background: #f8fafc; }}
+</style>
+<section class="today-box" id="today-box" aria-label="오늘의 매수 후보">
+  <div class="tp-title">🏆 오늘의 매수 후보<span class="tp-when">{html.escape(ref_label)}</span><span class="tp-mini">{html.escape(mini)}</span><span class="tp-tog" onclick="tpToggle()">접기/펼치기</span></div>
+  <div class="tp-note">매매봇과 같은 순서입니다. 봇은 15:20에 실시간 가격·필터로 한 번 더 확인하고, 막히면 대체 순위로 넘어갑니다.</div>
+  {head}
+  <div class="tp-cols">
+    <div><div class="tp-sec">🎯 종가 자리 1개 (종가 + 조건식 경합)</div>{cl_body}</div>
+    <div><div class="tp-sec">🌊 스윙 자리 2개</div>{sw_body}</div>
+  </div>
+</section>
+<script>
+var TP_MAIN = ['closing', 'swing', 'condition'];
+function tpToggle() {{ var b = document.getElementById('today-box'); if (b) b.classList.toggle('tp-collapsed'); }}
+document.addEventListener('click', function(e) {{
+  var t = e.target.closest ? e.target.closest('[data-track]') : null;
+  var b = document.getElementById('today-box');
+  if (!t || !b || t.closest('#today-box')) return;
+  if (TP_MAIN.indexOf(t.getAttribute('data-track')) >= 0) b.classList.remove('tp-collapsed'); else b.classList.add('tp-collapsed');
+}});
+function tpGo(track) {{
+  var btn = document.querySelector('.nav-big-btn[data-track="' + track + '"]') || document.querySelector('[data-track="' + track + '"]');
+  if (btn && typeof switchRecTrack === 'function') {{ switchRecTrack(track, btn, true); }}
+}}
+</script>
+"""

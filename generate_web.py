@@ -847,6 +847,22 @@ def generate_html():
     for cp in condition_picks:
         cp['rec_date_html'] = f'<div class="rec-date-badge">🎯 조건식 <b>{condition_meta.get("cond_name", "60일이상추가 1000억")}</b> ({cond_src_badge}) · <b>{cond_updated_at}</b> 기준</div>'
     condition_cards_html = "".join([render_rec_card(p, "theme-condition") for p in condition_picks]) if condition_picks else "<div class='empty-card'>현재 조건검색식('60일이상추가 1000억')에 포착된 종목이 없습니다.</div>"
+    # 첫 화면 '🏆 오늘의 매수 후보' (봇 _assemble_trading_plan 과 같은 순서, 화면 전용) (2026-12-11)
+    try:
+        from src.today_picks import build_today_plan, render_today_box_html, index_reasons
+        _tp_kq20, _tp_sw_why = index_reasons(_fetch_index_states())
+        _tp_today = closing_ref_date == today_str_kst
+        _tp_ready = bool(closing_picks) or (is_closing_window and hm_kst >= 1510)
+        _tp_plan = build_today_plan(
+            closing_picks, condition_picks if _tp_today else [], swing_picks, ai_risk_score,
+            kosdaq_below20=_tp_kq20, swing_index_why=_tp_sw_why,
+            event=(event_intel or {}).get('overnight_risk', {}), weekday=now_kst.weekday(), closing_ready=_tp_ready,
+        )
+        _tp_label = f"{closing_ref_date[5:]} 15:10 확정" if (_tp_ready and closing_picks and (not _tp_today or hm_kst >= 1510)) else f"{now_kst.strftime('%m-%d %H:%M')} 갱신"
+        today_box_html = render_today_box_html(_tp_plan, _tp_label)
+    except Exception as _tp_err:
+        print(f"오늘의 매수 후보 상자 생성 실패: {_tp_err}")
+        today_box_html = ""
 
     hot_sectors_items = []
     for idx_s, hs in enumerate(hot_sectors[:3], 1):
@@ -4852,6 +4868,7 @@ def generate_html():
             </div>
         </div>
     </header>
+    {today_box_html}
 
     <!-- 🔝 메인 2계층 내비게이션: 핵심 4대 빅버튼 + 보조 6대 서브탭 -->
     <nav class="top-sticky-nav" aria-label="메인 빠른 탭">
