@@ -3,8 +3,10 @@ import html
 import json
 import logging
 import math
+import re
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from itertools import combinations
 from datetime import datetime, timedelta, timezone
 
 logger = logging.getLogger(__name__)
@@ -12,6 +14,7 @@ KST = timezone(timedelta(hours=9))
 _API = 'https://m.stock.naver.com/api/stocks/theme'
 _UP_COUNT, _DOWN_COUNT = 18, 7
 _MIN_STOCKS = 5  # 종목이 너무 적은 테마는 한 종목에 휘둘려 제외
+_MIN_R, _MIN_FONT = 42, 14  # 작은 원도 휴대폰(약 0.5배 축소)에서 글씨 약 7px 이상 (2026-12-11, 예전 30/9 → 5px)
 
 
 def _fetch_json(url):
@@ -59,7 +62,7 @@ def _load_stocks(theme, fetch):
 def _layout(themes):
     """큰 원부터 나선을 따라가며 겹치지 않는 첫 자리에 배치."""
     for t in themes:
-        t['r'] = 30 + 62 * (min(abs(t['rate']), 5) / 5) ** 1.2
+        t['r'] = _MIN_R + (92 - _MIN_R) * (min(abs(t['rate']), 5) / 5) ** 1.2
     placed = []
     for t in sorted(themes, key=lambda t: -t['r']):
         a = 0.0
@@ -85,24 +88,59 @@ def _colors(rate):
     return '#e4e4e4', '#555'
 
 
+def _em(s):
+    return sum(1.0 if ord(c) > 0x2E80 else 0.62 for c in s)
+
+
+def _wrap(name, n):
+    """공백·'/' 뒤에서 끊어 n줄로 나눔 (한 덩어리가 길면 글자 단위로)."""
+    parts = re.findall(r'[^ /]+[ /]?', name) or [name]
+    if n > len(parts):
+        if len(parts) > 1:
+            return None
+        parts = list(name)
+    best = None
+    for cuts in combinations(range(1, len(parts)), n - 1):
+        idx = (0,) + cuts + (len(parts),)
+        lines = [''.join(parts[idx[k]:idx[k + 1]]).strip() for k in range(n)]
+        w = max(_em(x) for x in lines)
+        if best is None or w < best[0]:
+            best = (w, lines)
+    lines = best[1] if best else [name]
+    return [x for x in lines if x]
+
+
 def _bubble_svg(i, t):
     fill, fg = _colors(t['rate'])
     name = t['name'].split('(')[0].strip() or t['name']
-    if len(name) <= 6:
-        lines = [name]
-    elif ' ' in name:
-        lines = name.split(' ', 1)
-    else:
-        lines = [name[:len(name) // 2], name[len(name) // 2:]]
-    size = max(9, min(t['r'] * 0.36, t['r'] * 1.75 / max(len(s) for s in lines)))
-    top = t['y'] - len(lines) * size * 0.55
+    r = t['r']
+    best = None
+    for n in (1, 2, 3):
+        lines = _wrap(name, n)
+        if not lines:
+            continue
+        size = min(r * 0.36, r * 1.8 / max(_em(s) for s in lines), r * 1.6 / (len(lines) * 1.1 + 0.9))
+        if best is None or (size >= _MIN_FONT, size) > (best[0] >= _MIN_FONT, best[0] * 1.1):
+            best = (size, lines)
+    size, lines = best
+    if size < _MIN_FONT:
+        size = _MIN_FONT
+        cut = []
+        for s in lines:
+            while _em(s) * size > r * 1.95 and len(s) > 1:
+                s = s[:-1]
+            cut.append(s if s in lines else s[:-1] + '…')
+        lines = cut
+    rate_size = max(_MIN_FONT, size * 0.72)
+    top = t['y'] - (len(lines) * size * 1.1 + rate_size) / 2
     text = ''.join(
         f'<text x="{t["x"]:.0f}" y="{top + (k + 0.5) * size * 1.1:.0f}" font-size="{size:.0f}">{html.escape(s)}</text>'
         for k, s in enumerate(lines)
     )
-    text += (f'<text x="{t["x"]:.0f}" y="{top + (len(lines) + 0.5) * size * 1.1:.0f}" '
-             f'font-size="{max(9, size * 0.68):.0f}">{t["rate"]:+.1f}%</text>')
+    text += (f'<text x="{t["x"]:.0f}" y="{top + len(lines) * size * 1.1 + rate_size * 0.55:.0f}" '
+             f'font-size="{rate_size:.0f}">{t["rate"]:+.1f}%</text>')
     return (f'<g class="tb-b" fill="{fg}" onclick="tbShow({i})">'
+            f'<title>{html.escape(t["name"])} {t["rate"]:+.2f}%</title>'
             f'<circle cx="{t["x"]:.0f}" cy="{t["y"]:.0f}" r="{t["r"]:.0f}" fill="{fill}"/>{text}</g>')
 
 
@@ -139,6 +177,7 @@ def build_theme_bubble_tab_html(fetch=_fetch_json):
 .tb-b:hover circle {{ stroke: #888; stroke-width: 3; }}
 .tb-note {{ font-size: 0.8rem; opacity: 0.7; margin-bottom: 8px; }}
 .tb-detail {{ border: 1px solid rgba(148,163,184,0.35); border-radius: 10px; padding: 12px; margin-top: 10px; }}
+.tb-detail ul {{ margin: 6px 0 0; padding-left: 1.3em; list-style-position: outside; }}
 .tb-detail li {{ margin: 4px 0; }}
 </style>
 <div class="tb-wrap">
