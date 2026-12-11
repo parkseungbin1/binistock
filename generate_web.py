@@ -288,6 +288,18 @@ def generate_html():
         kalman_rr = kelly_rr
         kalman_mom = "⚖️ 정상 중립"
 
+    # 고정 투입률 표시 (2026-12-11: 봇이 칼만 대신 고정 투입률 사용, 봇 config.INVEST_PCT_FIXED 와 같은 값). 시장 안전 차단(리스크 >60 → 0%)은 그대로
+    kalman_ref_pct = recommended_invest_pct
+    fixed_invest_pct = float(os.getenv('INVEST_PCT_FIXED', '60') or 0)
+    if fixed_invest_pct > 0 and ai_risk_score <= 60:
+        recommended_invest_pct = int(round(fixed_invest_pct))
+    if fixed_invest_pct <= 0:
+        invest_mode_note = "🤖 칼만 적응형 투입률"
+    elif ai_risk_score > 60:
+        invest_mode_note = f"🚨 시장 안전 차단으로 오늘 0% (평소 고정 {int(round(fixed_invest_pct))}%)"
+    else:
+        invest_mode_note = f"📌 고정 투입률 {int(round(fixed_invest_pct))}% (손실 브레이크 걸리면 40%) · 칼만 참고값 {kalman_ref_pct}%"
+
     # 종가베팅(15:10)은 익일 09:00~09:20 시초가 대응 전략이므로:
     # - 15:00~15:45 정규장 마감 구간: 당일 실시간 선별 종목 표시
     # - 이전 거래일 종목: 익일 시초가 검증 완료(closing_evaluated) 또는 09:25 이후 장중에는 메인 탭 초기화 (성과 탭에만 보존)
@@ -5132,6 +5144,7 @@ def generate_html():
             <div style="background:rgba(0,0,0,0.3); padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
                 <div style="color:#9ca3af; font-size:0.74rem;">🎯 오늘 권장 총 투입 비중 ({recommended_invest_pct}%)</div>
                 <div id="kelly-total-invest" style="font-family:'JetBrains Mono',monospace; font-size:1.05rem; font-weight:800; color:#34d399; margin-top:2px;">-</div>
+                <div style="color:#9ca3af; font-size:0.68rem; margin-top:2px;">{invest_mode_note}</div>
             </div>
             <div style="background:rgba(0,0,0,0.3); padding:10px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.06);">
                 <div style="color:#9ca3af; font-size:0.74rem;">🛡️ 의무 현금 보유액 ({100 - recommended_invest_pct}%)</div>
