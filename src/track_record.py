@@ -661,6 +661,47 @@ def render_shadow_h_html() -> str:
         return ""
 
 
+def render_shadow_gi_html() -> str:
+    """그림자 G(금요일도 평일처럼)·I(종가 40분 하락·5일선 타기, 스윙 거래대금 2배 태그) — %·건수만.
+    data/shadow_g_summary.json · shadow_i_summary.json 은 로컬 shadow_sync.py 가 매일 16시 GitHub API로 올린다."""
+    def _f(v, unit='%'):
+        return '—' if v is None else f"{float(v):+.2f}{unit}"
+    def _st(d):
+        d = d or {}
+        return f"{_f(d.get('mean') if 'mean' in d else d.get('avg_pct'))} <span style='color:#94a3b8;'>({d.get('n', 0)}건)</span>"
+    box = ("<div style=\"background:rgba(99,102,241,0.06); border:1px solid rgba(99,102,241,0.30); border-left:4px solid #818cf8; "
+           "border-radius:12px; padding:12px 18px; margin:10px 0 14px; font-size:0.82rem; line-height:1.6;\">")
+    out = ''
+    try:
+        p = STATE_DIR / 'shadow_g_summary.json'
+        if p.exists():
+            g = json.loads(p.read_text(encoding='utf-8'))
+            sm = g.get('summary') or {}
+            fri, wk = sm.get('금요일') or {}, sm.get('월~목') or {}
+            out += (box + "<div style='font-weight:800; color:#a5b4fc;'>👻 그림자 G · 금요일에도 평일처럼 샀다면? "
+                    "<span style='font-weight:600; color:#94a3b8; font-size:0.74rem;'>(실제 주문 아님)</span></div>"
+                    f"<div>• 금요일 종가 {_st(fri.get('closing'))} · 스윙 {_st(fri.get('swing'))}<br>"
+                    f"• 월~목 종가 {_st(wk.get('closing'))} · 스윙 {_st(wk.get('swing'))}<br>"
+                    f"<span style='color:#94a3b8; font-size:0.74rem;'>1건 평균 수익률 · 기록 {g.get('days', 0)}일 · 갱신 {g.get('updated', '')}</span></div></div>")
+    except Exception as e:
+        logger.debug(f"그림자 G 카드 렌더링 생략: {e}")
+    try:
+        p = STATE_DIR / 'shadow_i_summary.json'
+        if p.exists():
+            s = json.loads(p.read_text(encoding='utf-8'))
+            sz = s.get('live_size') or {}
+            out += (box + "<div style='font-weight:800; color:#a5b4fc;'>👻 그림자 I · 종가 규칙 비교 + 강의 태그 "
+                    "<span style='font-weight:600; color:#94a3b8; font-size:0.74rem;'>(실제 주문 아님 · 실전 30건 뒤 판단, T-001·T-002)</span></div>"
+                    f"<div>• 종가 실전 규칙 {_st(s.get('live'))} vs <b>15:20 직전 40분 하락이면 패스</b> {_st(s.get('live_down40'))} · 다른 종목 고른 날 {s.get('live_diff_days', 0)}일<br>"
+                    f"• 종가 <b>5일선 타기</b> {_st(s.get('live_ride5'))} vs 아님 {_st(s.get('live_not_ride5'))} · "
+                    f"타기면 1.5배였다면 합계 {_f(sz.get('base_total'), '%p')} → {_f(sz.get('ride15_total'), '%p')}<br>"
+                    f"• 스윙 <b>거래대금 20일 평균 2배</b> {_st(s.get('sw_cand_vsurge'))} vs 아님 {_st(s.get('sw_cand_not_vsurge'))} · 상위 2 픽 {_st(s.get('sw_picks'))}<br>"
+                    f"<span style='color:#94a3b8; font-size:0.74rem;'>종가 = 다음 날 시가 매도(비용 0.3%) · 스윙 = 백테스트와 같은 일봉 청산 · 기록 {s.get('days', 0)}일 · 갱신 {s.get('updated', '')}</span></div></div>")
+    except Exception as e:
+        logger.debug(f"그림자 I 카드 렌더링 생략: {e}")
+    return out
+
+
 def _live_rule_return_pct(gap_pct: float) -> float:
     """실전 봇 청산 규칙 근사 수익률: 시초갭 +3%↑면 프리장 +3% 지정가 선익절, 아니면 09:00:15 시초가 전량 청산 (비용 0.23% 차감)"""
     g = float(gap_pct)
@@ -785,7 +826,7 @@ def render_monthly_history_html():
             <div class="stat-sub">폭락장 매수 차단 · 현금 100% 보존</div>
         </div>
     </div>
-    """ + live_cmp_html + render_shadow_h_html()
+    """ + live_cmp_html + render_shadow_h_html() + render_shadow_gi_html()
 
     history_cards_html = ""
     for h in history:
