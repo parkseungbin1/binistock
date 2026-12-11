@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 12:12:43",
+  "updated_at": "2026-12-11 12:13:45",
   "overnight_risk": {
     "score": 20,
     "level": "YELLOW",
@@ -183,7 +183,7 @@
     "total": 9,
     "wins": 7,
     "win_rate": 77.8,
-    "avg_ret": 2.95,
+    "avg_ret": 2.94,
     "avg_mfe": 6.06
   },
   "stock_boost_map": {
