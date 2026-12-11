@@ -21,6 +21,14 @@ STATE_DIR = Path(__file__).resolve().parent.parent / "data"
 RECORD_FILE = STATE_DIR / "betting_track_record.json"
 
 
+def _market_safety(risk):
+    """표기용 시장 안전점수 = 100 − AI 리스크 (높을수록 안전)"""
+    try:
+        return max(0, min(100, 100 - int(round(float(risk)))))
+    except Exception:
+        return risk
+
+
 def _ensure_dir():
     STATE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -803,8 +811,8 @@ def render_monthly_history_html():
             if p_blocked or p_watch:
                 risk_pt = p.get('risk_score', h.get('risk_score', 65))
                 if p_blocked:
-                    badge = '<span class="res-badge shield" style="background:#065f46; color:#34d399; border:1px solid #059669; font-weight:700;">🛡️ AI 리스크 차단 (미매수)</span>'
-                    prefix_txt = f"AI 리스크 <b>{risk_pt}점</b> 매수차단"
+                    badge = '<span class="res-badge shield" style="background:#065f46; color:#34d399; border:1px solid #059669; font-weight:700;">🛡️ 시장 위험 차단 (미매수)</span>'
+                    prefix_txt = f"시장 안전 <b>{_market_safety(risk_pt)}점</b> 매수차단"
                 else:
                     badge = '<span class="res-badge wait">⏸️ 관망 (미매수)</span>'
                     prefix_txt = f"관망(AI {p.get('score', 0)}점)"

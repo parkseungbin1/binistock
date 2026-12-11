@@ -26,6 +26,14 @@ EARLY_BE_PCT, BE_LOCK_PCT = 3.0, 0.3
 MAX_HOLD_DAYS = 5
 
 
+def _market_safety(risk):
+    """표기용 시장 안전점수 = 100 − AI 리스크 (높을수록 안전)"""
+    try:
+        return max(0, min(100, 100 - int(round(float(risk)))))
+    except Exception:
+        return risk
+
+
 def _ensure_dir():
     STATE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -495,11 +503,11 @@ def render_monthly_swing_history_html():
 
             if p_blocked:
                 risk_pt = p.get('risk_score', h.get('risk_score', 65))
-                badge = '<span class="res-badge shield" style="background:#065f46; color:#34d399; border:1px solid #059669; font-weight:700;">🛡️ AI 리스크 차단 (미매수)</span>'
+                badge = '<span class="res-badge shield" style="background:#065f46; color:#34d399; border:1px solid #059669; font-weight:700;">🛡️ 시장 위험 차단 (미매수)</span>'
                 if completed or h_days > 0:
-                    res_str = f"AI 리스크 <b>{risk_pt}점</b> 매수차단 ➔ <b>[사후 {h_days}일 검증]</b> 기준가 {entry_p:,}원 → 최고 <b>{high_p:,}원</b> (<span class='{'up' if max_ret>0 else 'down'}'>{max_ret:+.2f}%</span>) · 최저 {min_ret:+.2f}% ({status}) {badge}"
+                    res_str = f"시장 안전 <b>{_market_safety(risk_pt)}점</b> 매수차단 ➔ <b>[사후 {h_days}일 검증]</b> 기준가 {entry_p:,}원 → 최고 <b>{high_p:,}원</b> (<span class='{'up' if max_ret>0 else 'down'}'>{max_ret:+.2f}%</span>) · 최저 {min_ret:+.2f}% ({status}) {badge}"
                 else:
-                    res_str = f"AI 리스크 <b>{risk_pt}점</b> 매수차단 · 기준가 <b>{entry_p:,}원</b> ➔ <i>향후 2~5일 사후 주가 검증 대기</i> {badge}"
+                    res_str = f"시장 안전 <b>{_market_safety(risk_pt)}점</b> 매수차단 · 기준가 <b>{entry_p:,}원</b> ➔ <i>향후 2~5일 사후 주가 검증 대기</i> {badge}"
             elif is_sub_score:
                 badge = '<span class="res-badge wait" style="background:#1e293b; color:#94a3b8; border:1px solid #475569; font-weight:700;">⏸️ 85점 미만 관망 (미매수)</span>'
                 if completed or h_days > 0:

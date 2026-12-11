@@ -128,6 +128,14 @@ def fetch_us10y():
     return None, 0.0
 
 
+def market_safety(ai_risk_val):
+    """표기용 시장 안전점수 = 100 − AI 리스크 (높을수록 안전, 대시보드 배너·봇 알림과 같은 숫자)"""
+    try:
+        return max(0, min(100, 100 - int(round(float(ai_risk_val)))))
+    except Exception:
+        return 50
+
+
 def make_gauge_bar(score, total_blocks=10):
     """0~100점 점수를 게이지 바로 변환"""
     filled = min(max(round(score / (100 / total_blocks)), 0), total_blocks)
@@ -179,14 +187,14 @@ def compute_unified_ai_risk(breadth_pct: float = 50.0):
         ai_risk_val = compute_risk_score(risk_ctx)
         assess = get_risk_assessment(ai_risk_val)
         if ai_risk_val <= 40:
-            badge = f"🟢 {assess['grade']} · ≤40점 강세 완화 (종가 85점↑ · 스윙 82점↑)"
+            badge = f"🟢 {assess['grade']} · 안전 60점↑ 강세 완화 (종가 85점↑ · 스윙 82점↑)"
         elif ai_risk_val <= 60:
-            badge = f"🟡 {assess['grade']} · 41~60점 표준 (종가 85점↑ · 스윙 85점↑)"
+            badge = f"🟡 {assess['grade']} · 안전 40~59점 표준 (종가 85점↑ · 스윙 85점↑)"
         elif ai_risk_val <= 70:
-            badge = f"🟠 {assess['grade']} · 61~70점 역추세 S+(95점↑) 소액 예외만 허용"
+            badge = f"🟠 {assess['grade']} · 안전 30~39점 역추세 S+(95점↑) 소액 예외만 허용"
         else:
-            badge = f"🚨 {assess['grade']} · 70점 초과 자동매매 전면 차단"
-        line = f"🛡️ <b>AI 시황 리스크 (대시보드·봇 동일)</b>: <b>{ai_risk_val}점</b> ({badge})\n"
+            badge = f"🚨 {assess['grade']} · 안전 30점 미만 자동매매 전면 차단"
+        line = f"🛡️ <b>AI 시장 안전점수 (높을수록 안전 · 대시보드·봇 동일)</b>: <b>{market_safety(ai_risk_val)}점</b> ({badge})\n"
         return ai_risk_val, assess, line
     except Exception as e:
         logger.warning(f"통합 AI 시황 리스크 계산 실패: {e}")
@@ -430,17 +438,17 @@ def get_closing_betting_guide():
     breadth_val = rec.get('breadth_pct', 50.0) if isinstance(rec, dict) else 50.0
     ai_risk_val, _, ai_risk_line = compute_unified_ai_risk(breadth_pct=breadth_val)
     if ai_risk_val is not None and ai_risk_val > 70:
-        core_action = f"🔴 AI 리스크 {ai_risk_val}점(70점 초과) — 자동매매 전면 차단 (현금 100% 보존)"
-        betting_label = "[AI 리스크 패닉 차단 | 현금 100%]"
+        core_action = f"🔴 시장 안전 {market_safety(ai_risk_val)}점(30점 미만) — 자동매매 전면 차단 (현금 100% 보존)"
+        betting_label = "[시장 안전 패닉 차단 | 현금 100%]"
         guide = (
-            f"• <b>전략</b>: 9대 복합 AI 리스크가 {ai_risk_val}점으로 패닉 차단 구간(>70점)입니다. 정규장 신규 진입을 전면 보류합니다.\n"
+            f"• <b>전략</b>: 시장 안전점수가 {market_safety(ai_risk_val)}점으로 패닉 차단 구간(30점 미만)입니다. 정규장 신규 진입을 전면 보류합니다.\n"
             "• <b>원칙</b>: 현금 100%를 보존하고 19:40 NXT 야간 리스크 변화를 점검하세요."
         )
     elif ai_risk_val is not None and ai_risk_val > 60:
-        core_action = f"🟠 AI 리스크 {ai_risk_val}점(61~70점) — 역추세 S+(95점↑) 소액 예외 외 관망"
+        core_action = f"🟠 시장 안전 {market_safety(ai_risk_val)}점(30~39점) — 역추세 S+(95점↑) 소액 예외 외 관망"
         betting_label = "[약세장 경계 | 역추세 95점↑ 소액 예외]"
         guide = (
-            f"• <b>전략</b>: AI 리스크 {ai_risk_val}점 경계 구간(61~70점)입니다. 스윙은 전면 차단되며, 종가는 AI 95점+ 역추세 S+ 예외(소액 30%) 외 현금 관망합니다.\n"
+            f"• <b>전략</b>: 시장 안전 {market_safety(ai_risk_val)}점 경계 구간(30~39점)입니다. 스윙은 전면 차단되며, 종가는 AI 95점+ 역추세 S+ 예외(소액 30%) 외 현금 관망합니다.\n"
             "• <b>원칙</b>: 약세장 추격 매수를 자제하고 확실한 방어 비중을 유지하세요."
         )
 
@@ -644,17 +652,17 @@ def get_evening_betting_guide():
     breadth_val = rec.get('breadth_pct', 50.0) if isinstance(rec, dict) else 50.0
     ai_risk_val, _, ai_risk_line = compute_unified_ai_risk(breadth_pct=breadth_val)
     if ai_risk_val is not None and ai_risk_val > 70:
-        core_action = f"🔴 AI 리스크 {ai_risk_val}점(70점 초과) — 자동매매 전면 차단 (현금 100% 보존)"
-        betting_label = "[AI 리스크 패닉 차단 | 현금 100%]"
+        core_action = f"🔴 시장 안전 {market_safety(ai_risk_val)}점(30점 미만) — 자동매매 전면 차단 (현금 100% 보존)"
+        betting_label = "[시장 안전 패닉 차단 | 현금 100%]"
         guide = (
-            f"• <b>전략</b>: 9대 복합 AI 리스크가 {ai_risk_val}점으로 패닉 차단 구간(>70점)입니다. 정규장 신규 진입을 전면 보류합니다.\n"
+            f"• <b>전략</b>: 시장 안전점수가 {market_safety(ai_risk_val)}점으로 패닉 차단 구간(30점 미만)입니다. 정규장 신규 진입을 전면 보류합니다.\n"
             "• <b>원칙</b>: 현금 100%를 보존하고 19:40 NXT 야간 리스크 변화를 점검하세요."
         )
     elif ai_risk_val is not None and ai_risk_val > 60:
-        core_action = f"🟠 AI 리스크 {ai_risk_val}점(61~70점) — 역추세 S+(95점↑) 소액 예외 외 관망"
+        core_action = f"🟠 시장 안전 {market_safety(ai_risk_val)}점(30~39점) — 역추세 S+(95점↑) 소액 예외 외 관망"
         betting_label = "[약세장 경계 | 역추세 95점↑ 소액 예외]"
         guide = (
-            f"• <b>전략</b>: AI 리스크 {ai_risk_val}점 경계 구간(61~70점)입니다. 스윙은 전면 차단되며, 종가는 AI 95점+ 역추세 S+ 예외(소액 30%) 외 현금 관망합니다.\n"
+            f"• <b>전략</b>: 시장 안전 {market_safety(ai_risk_val)}점 경계 구간(30~39점)입니다. 스윙은 전면 차단되며, 종가는 AI 95점+ 역추세 S+ 예외(소액 30%) 외 현금 관망합니다.\n"
             "• <b>원칙</b>: 약세장 추격 매수를 자제하고 확실한 방어 비중을 유지하세요."
         )
 
