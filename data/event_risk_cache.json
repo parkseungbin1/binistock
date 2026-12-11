@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 12:43:30",
+  "updated_at": "2026-12-11 12:45:43",
   "overnight_risk": {
     "score": 20,
     "level": "YELLOW",
@@ -127,7 +127,7 @@
       "ai_verdict": "🟡 관망",
       "price": 5740,
       "day_chg_pct": -1.88,
-      "val_eok": 20.7,
+      "val_eok": 20.8,
       "disp20_pct": 14.3,
       "first_seen_date": "2026-12-10",
       "cum_ret_pct": -1.71,
@@ -148,7 +148,7 @@
       "ai_verdict": "🟡 관망",
       "price": 5400,
       "day_chg_pct": 1.89,
-      "val_eok": 5.1,
+      "val_eok": 5.2,
       "disp20_pct": 7.4,
       "first_seen_date": "2026-12-07",
       "cum_ret_pct": 5.26,
