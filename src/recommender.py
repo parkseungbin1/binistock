@@ -11,10 +11,31 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 import pandas as pd
-try:
-    from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
-except ImportError:  # src 폴더를 경로로 직접 불러올 때
-    from closing_filters import MIN_SCORE as CLOSING_MIN_SCORE
+def _load_dashboard_module(name: str, marker: str):
+    """같은 폴더(대시보드 src)의 모듈. 매매봇 폴더에서 불릴 때 이름이 같은 봇 src 모듈을 잡지 않도록 marker 속성으로 확인."""
+    import importlib
+    import importlib.util
+    import os as _os
+    import sys as _sys
+    try:
+        m = importlib.import_module(f'src.{name}')
+        if hasattr(m, marker):
+            return m
+    except ImportError:
+        pass
+    key = f'dashboard_{name}'
+    if key in _sys.modules:
+        return _sys.modules[key]
+    spec = importlib.util.spec_from_file_location(key, _os.path.join(_os.path.dirname(_os.path.abspath(__file__)), f'{name}.py'))
+    m = importlib.util.module_from_spec(spec)
+    _sys.modules[key] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+_dash_cf = _load_dashboard_module('closing_filters', 'MIN_SCORE')            # 대시보드 종가 필터
+_dash_sf = _load_dashboard_module('swing_filters', 'EARNINGS_BLOCK_DAYS')   # 대시보드 스윙 필터
+CLOSING_MIN_SCORE = _dash_cf.MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
 
 logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
@@ -1808,10 +1829,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             gap_d5_block = ''
             if not is_sub_cl:
                 try:
-                    try:
-                        from src.closing_filters import evaluate as _cf_eval
-                    except ImportError:
-                        from closing_filters import evaluate as _cf_eval
+                    _cf_eval = _dash_cf.evaluate
                     _cf = _cf_eval(code, close_p)
                     if _cf.get('status') == 'block':
                         gap_d5_block = _cf.get('reason', '')
@@ -2410,10 +2428,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             return False
         # [스윙 필터 2026-12-11] 상승끼 120일 · 1년 고점 -20% 이내 · 실적 5거래일 전 (매매봇 15:20 관문과 같은 계산)
         try:
-            try:
-                from src.swing_filters import evaluate as _sf_eval
-            except ImportError:
-                from swing_filters import evaluate as _sf_eval
+            _sf_eval = _dash_sf.evaluate
             _sf = _sf_eval(c['code'], c.get('price', 0))
             if _sf.get('earn_error'):
                 logger.warning(f"[스윙 실적 일정 확인 실패 — 실적 조건 없이 판단] {c.get('name', '')}({c['code']}): {_sf.get('earn_error')}")

@@ -9,10 +9,27 @@ import threading
 import urllib.parse
 from datetime import datetime, timedelta
 
-try:
-    from src import closing_filters
-except ImportError:  # pragma: no cover
-    import closing_filters
+def _load_dashboard_closing_filters():
+    """같은 폴더의 대시보드 closing_filters. 매매봇 폴더에서 불릴 때 이름이 같은 봇 src/closing_filters 를 잡지 않게 확인."""
+    try:
+        from src import closing_filters as m
+        if hasattr(m, 'MIN_SCORE'):
+            return m
+    except ImportError:
+        pass
+    import importlib.util
+    import sys
+    if 'dashboard_closing_filters' in sys.modules:
+        return sys.modules['dashboard_closing_filters']
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'closing_filters.py')
+    spec = importlib.util.spec_from_file_location('dashboard_closing_filters', path)
+    m = importlib.util.module_from_spec(spec)
+    sys.modules['dashboard_closing_filters'] = m
+    spec.loader.exec_module(m)
+    return m
+
+
+closing_filters = _load_dashboard_closing_filters()
 
 ENABLED = os.getenv('SWING_FILTER_ENABLED', 'true').lower() == 'true'
 GAP_LOOKBACK_DAYS = int(os.getenv('SWING_GAP_LOOKBACK_DAYS', '120'))
