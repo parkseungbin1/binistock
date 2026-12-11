@@ -1,0 +1,35 @@
+{
+ "updated": "2026-12-10T16:12+09:00",
+ "days": 23,
+ "first_day": "2026-11-10",
+ "summary": {
+  "금요일": {
+   "closing": {
+    "avg_pct": null,
+    "n": 0,
+    "win_pct": null,
+    "worst_pct": null
+   },
+   "swing": {
+    "avg_pct": null,
+    "n": 0,
+    "win_pct": null,
+    "worst_pct": null
+   }
+  },
+  "월~목": {
+   "closing": {
+    "avg_pct": -0.61,
+    "n": 3,
+    "win_pct": 33,
+    "worst_pct": -1.64
+   },
+   "swing": {
+    "avg_pct": null,
+    "n": 0,
+    "win_pct": null,
+    "worst_pct": null
+   }
+  }
+ }
+}
