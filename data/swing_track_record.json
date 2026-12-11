@@ -1,56 +1,6 @@
 {
   "history": [
     {
-      "date": "2026-11-06",
-      "picks": [
-        {
-          "code": "064400",
-          "name": "LG씨엔에스",
-          "market": "KOSPI",
-          "sector": "AI/로봇",
-          "catalyst": "[공시] 엘지씨엔에스 단일판매ㆍ공급계약체결",
-          "catalyst_url": "https://m.stock.naver.com/domestic/stock/064400/disclosure",
-          "catalyst_source": "DART 전자공시",
-          "entry_price": 73700,
-          "price": 73700,
-          "change_pct": 1.52,
-          "amount_eok": 790,
-          "marcap": 7140494367600,
-          "marcap_str": "7조 1,405억",
-          "target_1": 78122,
-          "target_1_pct": "+6.0%",
-          "target_2": 80333,
-          "target_2_pct": "+9.0%",
-          "stop_loss": 71489,
-          "stop_loss_pct": "-3.0%",
-          "rule_v": 4,
-          "score": 83,
-          "reason": "20일선(71,500원) 눌림목 지지 · 이격도 3.0% 안정 구간",
-          "holding_period": "2~5영업일 3분할 매도",
-          "tags": [
-            "20일선눌림목",
-            "추세우상향",
-            "안정적손익비"
-          ],
-          "chart_url": "https://m.stock.naver.com/domestic/stock/064400/total",
-          "highest_price": 80400,
-          "lowest_price": 71200,
-          "max_return_pct": 9.09,
-          "status": "2차 전량 달성",
-          "completed": true,
-          "holding_days": 1,
-          "is_success": true,
-          "risk_score": 56,
-          "final_return_pct": 9.09,
-          "is_blocked_sim": true
-        }
-      ],
-      "evaluated": true,
-      "blocked": true,
-      "risk_score": 56,
-      "block_reason": "AI 리스크 56점 [DANGER] 고위험 차단으로 스윙 신규 매수 전면 차단 (100% 현금 보존)"
-    },
-    {
       "date": "2026-11-09",
       "picks": [
         {
