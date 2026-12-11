@@ -121,8 +121,9 @@ def record_closing_picks(picks, risk_score=None, is_blocked=False):
         logger.info(f"[{date_str}] 15:30 매수 마감 이후 빌드 ➔ 당일 종가베팅 기록 보존")
         return
     if existing and existing[0].get('picks'):
-        prev_has_90 = any(int(x.get('score', 0)) >= CLOSING_MIN_SCORE for x in existing[0].get('picks', []))
-        new_has_90 = any(int(x.get('score', 0)) >= CLOSING_MIN_SCORE for x in picks)
+        _is_official = lambda x: int(x.get('score', 0)) >= CLOSING_MIN_SCORE and not x.get('is_sub_threshold') and not x.get('gap_d5_block') and '관망' not in str(x.get('status', ''))  # 필터 관망 제외
+        prev_has_90 = any(_is_official(x) for x in existing[0].get('picks', []))
+        new_has_90 = any(_is_official(x) for x in picks)
         if existing[0].get('evaluated') or prev_has_90 or not new_has_90:
             logger.info(f"[{date_str}] 이미 성과 검증 완료되었거나 기준점수+ 공식 기록이므로 보존")
             return
@@ -166,6 +167,8 @@ def record_closing_picks(picks, risk_score=None, is_blocked=False):
         if is_blocked:
             item['status'] = '🛡️ AI 리스크 차단 (미매수 사후추적)'
             item['risk_score'] = int(risk_score) if risk_score is not None else 65
+        elif p.get('gap_d5_block'):
+            item['status'] = f"⏸️ 필터 관망 ({p.get('gap_d5_block')}) · AI {p.get('score', 0)}점 · 사후추적"
         elif p.get('is_sub_threshold') or int(p.get('score', 92)) < CLOSING_MIN_SCORE:
             item['status'] = f"⏸️ {CLOSING_MIN_SCORE}점 미달 관망 (AI {p.get('score', 0)}점 · 사후추적)"
         pick_items.append(item)

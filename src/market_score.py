@@ -344,7 +344,8 @@ def get_morning_sell_guide(time_label="07:40", is_nxt=True):
         msg += f"• {vix_str}\n"
     msg += f"• 🧭 CNN 심리: <b>{cnn_score:.0f}점</b> ({cnn_rating.upper()})\n\n"
 
-    msg += f"💡 <b>오늘의 실전 매매 액션 플랜</b>\n{guide}\n\n"
+    msg += f"💡 <b>오늘의 실전 매매 액션 플랜</b>\n{guide}\n"
+    msg += "• 🤖 <b>봇 종가 보유분</b>: 08:00~08:49 NXT +3% 지정가 선익절, 미체결 시 09:00:15 전량 시장가 (위 타이밍은 수동 대응 참고)\n\n"
 
     # [아이디어 1] 직전 종가베팅 보유 종목의 NXT 프리마켓/시간외 실시간 체결 시세 및 개별 대응 가이드
     try:
@@ -357,7 +358,7 @@ def get_morning_sell_guide(time_label="07:40", is_nxt=True):
                 nxt = fetch_nxt_over_market_info(p['code'])
                 if nxt and nxt.get('price'):
                     r_val = nxt.get('ratio', 0.0)
-                    act = "🔥보유 시 NXT 50% 분할익절 참고" if r_val >= 2.5 else ("🟢보유 시 09:00 정규장 흐름 관찰" if r_val >= 0 else "⚖️전일종가 지지 여부 확인")
+                    act = "🔥+3%↑ 봇 NXT 선익절 구간" if r_val >= 3.0 else ("🟢봇은 09:00:15 전량 청산 예정" if r_val >= 0 else "⚖️갭하락 우려 · 봇은 09:00:15 전량 청산")
                     nxt_lines.append(f"• <b>{p['name']}</b>: {nxt['session']} <b>{nxt['price']:,}원</b> ({r_val:+.2f}%) → <i>{act}</i>")
             if nxt_lines:
                 msg += "⚡ <b>[전일 AI 추적 후보 NXT 실시간 시세 (보유 시 대응 참고)]</b>\n" + "\n".join(nxt_lines) + "\n\n"

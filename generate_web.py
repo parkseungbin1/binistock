@@ -44,13 +44,13 @@ def _bot_gate_badge(score, card_theme: str, risk) -> str:
         if r <= 40:
             cut = 82 if is_swing else 85
         elif r <= 60:
-            cut = 85 if is_swing else 90
+            cut = 85 if is_swing else CLOSING_MIN_SCORE  # 봇 표준장 종가 컷 85 (2026-12-11)
         elif r <= 70:
             cut = None if is_swing else 95
         else:
             cut = None
         if cut is None:
-            txt, col = f'🚫 리스크 {r}점 봇 매수 차단', '#f87171'
+            txt, col = f'🚫 시장 안전 {100 - r}점 봇 매수 차단', '#f87171'
         elif float(score) < cut:
             txt, col = f'⏸️ 관망 (봇 컷 {cut}점 미달)', '#fbbf24'
         else:
@@ -315,8 +315,9 @@ def generate_html():
     elif is_closing_window and hm_kst > 1545 and latest_record and latest_record.get('date') == today_str_kst and latest_record.get('picks'):
         # 15:45 이후 재빌드 시: 당일 15:10 기록에 90점+ 공식 추천주가 있으면 퇴보 방지 보존,
         # 반대로 15:10 기록이 90점 미만 관망이었는데 최신 스캔에서 90점+ 종목이 나왔으면 최신 결과 반영
-        saved_has_90 = any(int(p.get('score', 0)) >= CLOSING_MIN_SCORE for p in latest_record['picks'])
-        live_has_90 = any(int(p.get('score', 0)) >= CLOSING_MIN_SCORE for p in (closing_picks or []))
+        _is_official = lambda p: int(p.get('score', 0)) >= CLOSING_MIN_SCORE and not p.get('is_sub_threshold') and not p.get('gap_d5_block') and '관망' not in str(p.get('status', ''))  # 필터 관망 제외
+        saved_has_90 = any(_is_official(p) for p in latest_record['picks'])
+        live_has_90 = any(_is_official(p) for p in (closing_picks or []))
         closing_ref_date = today_str_kst
         closing_evaluated = bool(latest_record.get('evaluated', False))
         if saved_has_90 or not live_has_90:
@@ -408,11 +409,11 @@ def generate_html():
                 '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 12px 0;padding:10px 14px;'
                 'background:rgba(15,23,42,0.75);border:1px solid rgba(96,165,250,0.28);border-radius:10px;font-size:0.82rem;color:#e2e8f0;">'
                 f'<span title="PF(Profit Factor, 수익 지수) = 총 번 돈 ÷ 총 잃은 돈. 1.0 이상이면 흑자, 클수록 좋습니다." style="cursor:help;">'
-                f'📈 <b>실전 PF (수익지수)</b> <b style="color:{_pf_col};font-size:0.92rem;">{_pf_str}</b> '
+                f'📈 <b>추천 기록 PF (수익지수)</b> <b style="color:{_pf_col};font-size:0.92rem;">{_pf_str}</b> '
                 '<span style="color:#94a3b8;font-size:0.74rem;">(1.0↑ 흑자 · 번돈÷잃은돈)</span></span>'
                 '<span style="color:#475569;">|</span>'
                 f'<span title="MDD(Maximum Drawdown, 최대 낙폭) = 최고점 대비 가장 크게 빠졌던 하락 폭. 숫자가 작을수록 안전합니다." style="cursor:help;">'
-                f'🛡️ <b>실전 MDD (최대낙폭)</b> <b style="color:{_mdd_col};font-size:0.92rem;">{_mdd:.1f}%</b> '
+                f'🛡️ <b>추천 기록 MDD (최대낙폭)</b> <b style="color:{_mdd_col};font-size:0.92rem;">{_mdd:.1f}%</b> '
                 '<span style="color:#94a3b8;font-size:0.74rem;">(작을수록 안전 · 최대하락폭)</span></span>'
                 f'<span style="margin-left:auto;color:#94a3b8;font-size:0.74rem;">최근 30일 검증 {len(_rets)}건 기준</span>'
                 '</div>'
@@ -547,7 +548,7 @@ def generate_html():
                         <tbody><tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>1월</b></td><td>22 (16/6)</td><td>50%</td><td><span style="color:#34d399;"><b>+18.0%</b></span></td><td><span style="color:#34d399;">+18.0%</span></td><td style="border-left:1px solid #334155;"><b>7월</b></td><td>0 (0/0)</td><td>-</td><td><span style="color:#94a3b8;"><b>+0.0%</b></span></td><td><span style="color:#34d399;">+18.8%</span></td></tr><tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>2월</b></td><td>16 (10/6)</td><td>44%</td><td><span style="color:#34d399;"><b>+1.1%</b></span></td><td><span style="color:#34d399;">+19.3%</span></td><td style="border-left:1px solid #334155;"><b>8월</b></td><td>4 (4/0)</td><td>50%</td><td><span style="color:#f87171;"><b>-1.1%</b></span></td><td><span style="color:#34d399;">+17.5%</span></td></tr><tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>3월</b></td><td>7 (7/0)</td><td>14%</td><td><span style="color:#f87171;"><b>-5.8%</b></span></td><td><span style="color:#34d399;">+12.4%</span></td><td style="border-left:1px solid #334155;"><b>9월</b></td><td>4 (1/3)</td><td>50%</td><td><span style="color:#34d399;"><b>+0.3%</b></span></td><td><span style="color:#34d399;">+17.8%</span></td></tr><tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>4월</b></td><td>11 (8/3)</td><td>64%</td><td><span style="color:#34d399;"><b>+2.5%</b></span></td><td><span style="color:#34d399;">+15.1%</span></td><td style="border-left:1px solid #334155;"><b>10월</b></td><td>3 (2/1)</td><td>33%</td><td><span style="color:#34d399;"><b>+6.3%</b></span></td><td><span style="color:#34d399;">+25.2%</span></td></tr><tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>5월</b></td><td>7 (3/4)</td><td>57%</td><td><span style="color:#34d399;"><b>+3.2%</b></span></td><td><span style="color:#34d399;">+18.8%</span></td><td style="border-left:1px solid #334155;"><b>11월</b></td><td>0 (0/0)</td><td>-</td><td><span style="color:#94a3b8;"><b>+0.0%</b></span></td><td><span style="color:#34d399;">+25.2%</span></td></tr><tr style="border-bottom:1px solid rgba(51,65,85,0.4);"><td><b>6월</b></td><td>0 (0/0)</td><td>-</td><td><span style="color:#94a3b8;"><b>+0.0%</b></span></td><td><span style="color:#34d399;">+18.8%</span></td><td style="border-left:1px solid #334155;"><b>12월</b></td><td>1 (1/0)</td><td>0%</td><td><span style="color:#f87171;"><b>-0.3%</b></span></td><td><span style="color:#34d399;">+24.8%</span></td></tr></tbody>
                     </table>
                 </div>
-                <div style="margin-top:6px; font-size:0.73rem; color:#94a3b8;">※ <b>투입률 80% 가정</b>(종가 1종목 = 계좌의 40%, 스윙 1종목 = 28% × 점수 가중 · 빚 없이 현금 안에서)일 때 신버전은 2023~2026 4년 누적 <span style="color:#34d399;">+226.1%</span> (구버전 <span style="color:#34d399;">+34.7%</span>), PF 1.22 → 2.19, MDD 25.7% → 10.4%, 연평균 약 +35%. <b>*MDD는 보유 중인 스윙을 매일 종가로 평가한 값</b>입니다. <b>지금 실전 봇은 칼만 투입률 25%</b>(종가 12.5%, 스윙 약 8.75%)로 운용 중이라 같은 기간 기대치는 <span style="color:#34d399;">+45.8%</span>, MDD 3.5% 수준이며, 80%는 2027-01-15 비중 결정(실전 30건 확인 후 단계적)에서 정할 목표치입니다. 80%면 종가 1종목이 계좌의 40%라 하한가 한 번에 계좌 -12%까지 갈 수 있습니다. 해마다 플러스였지만 <b>하락장(2026-06·07·11월)에는 거의 매매하지 않습니다</b> — 코스닥 20일선·1년 고점·120일선 조건이 쉬게 만들기 때문이며 정상입니다. 백테스트는 실전보다 좋게 나오는 경향이 있고(15:20 급등·급락 건너뛰기, 수급 확인, 나스닥 선물 절반, 위험점수는 미포함), 종가는 09:00 시초가 전량 청산 기준입니다. 실전 30건이 쌓이면 다시 비교합니다.</div>
+                <div style="margin-top:6px; font-size:0.73rem; color:#94a3b8;">※ <b>투입률 80% 가정</b>(종가 1종목 = 계좌의 40%, 스윙 1종목 = 28% × 점수 가중 · 빚 없이 현금 안에서)일 때 신버전은 2023~2026 4년 누적 <span style="color:#34d399;">+226.1%</span> (구버전 <span style="color:#34d399;">+34.7%</span>), PF 1.22 → 2.19, MDD 25.7% → 10.4%, 연평균 약 +35%. <b>*MDD는 보유 중인 스윙을 매일 종가로 평가한 값</b>입니다. <b>지금 실전 봇은 고정 투입률 60%</b>(손실 브레이크: 계좌 낙폭 -10% 또는 첫 15건 합계 손실이면 40%)로 운용 중이며, 80%로 올릴지는 2026-12-28에 다시 봅니다. 80%면 종가 1종목이 계좌의 40%라 하한가 한 번에 계좌 -12%까지 갈 수 있습니다. 해마다 플러스였지만 <b>하락장(2026-06·07·11월)에는 거의 매매하지 않습니다</b> — 코스닥 20일선·1년 고점·120일선 조건이 쉬게 만들기 때문이며 정상입니다. 백테스트는 실전보다 좋게 나오는 경향이 있고(15:20 급등·급락 건너뛰기, 수급 확인, 나스닥 선물 절반, 위험점수는 미포함), 종가는 09:00 시초가 전량 청산 기준입니다. 실전 30건이 쌓이면 다시 비교합니다.</div>
             </div>
         </details>
     """
@@ -585,6 +586,11 @@ def generate_html():
                     <div class="t-val">{t3:,}원</div>
                 </div>''' if t3 else ''
         target_box_cls = 'rec-target-box four-col' if t3 else 'rec-target-box'
+        t1_label, t2_label, t2_val = f'1차 목표가 ({t1_pct})', f'2차 목표가 ({t2_pct})', f'{t2:,}원'
+        if card_theme in ('theme-closing', 'theme-condition') and price:
+            # 실전 봇 종가 청산 규칙과 같게 표시 (2026-12-11): NXT +3% 선익절 / 09:00:15 전량
+            t1, t1_label = int(round(price * 1.03)), 'NXT 선익절 (+3%)'
+            t2_label, t2_val = '미체결 시 전량', '09:00:15 시장가'
         rec_date_html = pick.get('rec_date_html', '')
 
         reason = pick.get('reason', '오후 15:10 메이저 수급 집중 및 익일 갭상승 확률 극대화 종목')
@@ -735,12 +741,12 @@ def generate_html():
 
             <div class="{target_box_cls}">
                 <div class="target-col col-t1">
-                    <div class="t-label">1차 목표가 ({t1_pct})</div>
+                    <div class="t-label">{t1_label}</div>
                     <div class="t-val">{t1:,}원</div>
                 </div>
                 <div class="target-col col-t2">
-                    <div class="t-label">2차 목표가 ({t2_pct})</div>
-                    <div class="t-val">{t2:,}원</div>
+                    <div class="t-label">{t2_label}</div>
+                    <div class="t-val">{t2_val}</div>
                 </div>{t3_col}
                 <div class="target-col col-sl">
                     <div class="t-label">손절 기준 ({sl_pct})</div>
@@ -5213,8 +5219,8 @@ def generate_html():
                 <div class="criteria-item">
                     <div class="ci-num">04</div>
                     <div class="ci-content">
-                        <div class="ci-title">익일 시초가 기계적 익절 (+3%~+5%)</div>
-                        <div class="ci-desc">익일 아침 09:00~09:20 시초가 갭상승 파동에서 욕심 없이 전량 분할 매도하는 오버나잇 단기 승부 원칙</div>
+                        <div class="ci-title">익일 아침 기계적 청산 (NXT +3% / 09:00:15)</div>
+                        <div class="ci-desc">익일 08:00~08:49 NXT 프리마켓 +3% 지정가 선익절, 미체결이면 09:00:15 전량 시장가로 끝내는 오버나잇 단기 승부 원칙</div>
                     </div>
                 </div>
             </div>
@@ -5258,8 +5264,8 @@ def generate_html():
                 <div class="criteria-item">
                     <div class="ci-num num-purple">03</div>
                     <div class="ci-content">
-                        <div class="ci-title">시총 4천억 ~ 10조원 알짜 중형주</div>
-                        <div class="ci-desc">초대형 지수주(10조 초과)의 무거운 둔화와 소형주(4천억 미만)의 급락 리스크를 모두 피하고, 2~5일 파동 탄력이 가장 뛰어난 알짜 중형 우량주만 선별</div>
+                        <div class="ci-title">시총 3천억 ~ 30조원 중대형 우량주</div>
+                        <div class="ci-desc">초대형 지수주(30조 초과)의 무거운 움직임과 소형주(3천억 미만)의 급락 리스크를 피하고, 2~5일 파동 탄력이 있는 우량주만 선별</div>
                     </div>
                 </div>
                 <div class="criteria-item">
@@ -5411,7 +5417,7 @@ def generate_html():
     <div id="rec-swing-history-container" class="rec-container" style="display: none;">
         <div class="rec-strategy-banner banner-purple">
             <div>
-                <b>📊 최근 30일(1개월) 2~5일 스윙 실전 성과 히스토리</b>: 20일선 눌림목 반등 추천 종목의 2~5영업일간 최고가 도달 수익률(+3% 조기 본절 잠금 / 1차 +6% 40% 분할익절 / 2차 +9% 초밀착 트레일링) 및 손절가(-3%) 이탈 여부를 정밀 추적·누적 검증합니다.
+                <b>📊 최근 30일(1개월) 2~5일 스윙 실전 성과 히스토리</b>: 20일선 눌림목 반등 추천 종목을 실제 봇 청산 규칙(+3% 본절 잠금 / +6% 절반 익절 / 남은 절반 +9% · 비용 0.3%)으로 계산한 실현 수익률과 손절가(-3%, 매수 다음 날 -4%) 이탈 여부를 추적합니다. 웹 추천 기록 기준이며 실제 계좌 매매와 다를 수 있습니다.
             </div>
         </div>
         {swing_pf_mdd_html}
