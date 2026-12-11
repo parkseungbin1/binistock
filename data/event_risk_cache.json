@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 19:58:21",
+  "updated_at": "2026-12-11 20:10:44",
   "overnight_risk": {
     "score": 20,
     "level": "YELLOW",
@@ -95,6 +95,27 @@
   ],
   "burn_catalysts": [
     {
+      "corp_name": "SIMPAC",
+      "ratio_pct": 5.26,
+      "burn_date": "2026-12-17",
+      "d_day": 6,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.26% 소각 예정 (D-6)",
+      "code": "009160",
+      "ai_score": 87,
+      "ai_verdict": "🟢 진입유효",
+      "price": 5710,
+      "day_chg_pct": -0.17,
+      "val_eok": 19.0,
+      "disp20_pct": 5.1,
+      "first_seen_date": "2026-12-11",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.88,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "제일연마",
       "ratio_pct": 6.46,
       "burn_date": "2026-12-29",
@@ -125,34 +146,13 @@
       "code": "123410",
       "ai_score": 79,
       "ai_verdict": "🟡 관망",
-      "price": 5700,
-      "day_chg_pct": -2.56,
-      "val_eok": 24.3,
-      "disp20_pct": 13.6,
+      "price": 5720,
+      "day_chg_pct": -2.22,
+      "val_eok": 24.4,
+      "disp20_pct": 13.9,
       "first_seen_date": "2026-12-10",
-      "cum_ret_pct": -2.4,
+      "cum_ret_pct": -2.05,
       "max_ret_pct": 0.17,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
-      "is_golden_burn": false
-    },
-    {
-      "corp_name": "SIMPAC",
-      "ratio_pct": 5.26,
-      "burn_date": "2026-12-17",
-      "d_day": 6,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-6)",
-      "code": "009160",
-      "ai_score": 77,
-      "ai_verdict": "🟡 관망",
-      "price": 5630,
-      "day_chg_pct": -1.57,
-      "val_eok": 18.7,
-      "disp20_pct": 3.7,
-      "first_seen_date": "2026-12-11",
-      "cum_ret_pct": -1.4,
-      "max_ret_pct": 0.88,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
@@ -167,12 +167,12 @@
       "code": "013990",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
-      "price": 5380,
-      "day_chg_pct": 1.51,
-      "val_eok": 13.1,
-      "disp20_pct": 7.1,
+      "price": 5410,
+      "day_chg_pct": 2.08,
+      "val_eok": 13.3,
+      "disp20_pct": 7.6,
       "first_seen_date": "2026-12-07",
-      "cum_ret_pct": 4.87,
+      "cum_ret_pct": 5.46,
       "max_ret_pct": 11.7,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -204,10 +204,15 @@
     "total": 10,
     "wins": 7,
     "win_rate": 70.0,
-    "avg_ret": 2.63,
+    "avg_ret": 2.86,
     "avg_mfe": 5.54
   },
   "stock_boost_map": {
+    "SIMPAC": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.26% 소각 예정 (D-6)",
+      "reason": "자사주 시총 5.26% 영구소각 호재"
+    },
     "제일연마": {
       "boost_score": 7,
       "tag": "🔥 시총 6.46% 소각 예정 (D-18)",
@@ -217,11 +222,6 @@
       "boost_score": 7,
       "tag": "🔥 시총 5.89% 소각 예정 (D-6)",
       "reason": "자사주 시총 5.89% 영구소각 호재"
-    },
-    "SIMPAC": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-6)",
-      "reason": "자사주 시총 5.26% 영구소각 호재"
     },
     "아가방컴퍼니": {
       "boost_score": 10,
