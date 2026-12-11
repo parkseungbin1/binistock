@@ -9,6 +9,10 @@ import functools
 import logging
 from datetime import datetime, timezone, timedelta
 import requests
+try:
+    from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
+except Exception:
+    CLOSING_MIN_SCORE = 85
 
 logger = logging.getLogger(__name__)
 
@@ -201,7 +205,7 @@ def compute_unified_ai_risk(breadth_pct: float = 50.0):
         return None, None, ""
 
 
-def _format_ai_score_tag(stock: dict, min_score: int = 90, ai_risk_val=None) -> str:
+def _format_ai_score_tag(stock: dict, min_score: int = 90, ai_risk_val=None, is_swing: bool = None) -> str:
     """텔레그램 추천 후보 종목 옆에 AI 종목 점수와 4단계 시황 연동 기준 통과 여부를 표시합니다."""
     raw_sc = stock.get('score')
     if raw_sc is None:
@@ -211,7 +215,8 @@ def _format_ai_score_tag(stock: dict, min_score: int = 90, ai_risk_val=None) -> 
     except Exception:
         return ""
 
-    is_swing = (min_score <= 85)
+    if is_swing is None:
+        is_swing = (min_score <= 85)
     eff_min = min_score
     if ai_risk_val is not None and ai_risk_val <= 40:
         eff_min = 82 if is_swing else 85
@@ -220,6 +225,8 @@ def _format_ai_score_tag(stock: dict, min_score: int = 90, ai_risk_val=None) -> 
         status = "시황차단·참고후보"
     elif ai_risk_val is not None and ai_risk_val > 60:
         status = "역추세95↑예외" if (not is_swing and sc >= 95) else "시황주의·참고후보"
+    elif sc >= eff_min and not is_swing and (stock.get('gap_d5_block') or stock.get('is_sub_threshold')):
+        status = "⏸️필터 관망·자동매수 제외" if stock.get('gap_d5_block') else "⏸️관망·자동매수 제외"
     elif sc >= eff_min:
         if ai_risk_val is not None and ai_risk_val <= 40 and sc < min_score:
             status = f"강세완화 {eff_min}점↑ 통과"
@@ -228,6 +235,11 @@ def _format_ai_score_tag(stock: dict, min_score: int = 90, ai_risk_val=None) -> 
     else:
         status = f"{eff_min}점 미달·참고후보"
     return f" | 🎯 <b>AI {sc}점</b> ({status})"
+
+
+def _order_closing_for_telegram(picks: list) -> list:
+    """텔레그램 종가 TOP 목록: 실제로 살 수 있는 종목(필터·기준 관망 아님)을 먼저, 그 안에서 점수순"""
+    return sorted(picks, key=lambda x: (not (x.get('gap_d5_block') or x.get('is_sub_threshold')), float(x.get('score', 0) or 0)), reverse=True)
 
 
 # ==========================================================
@@ -489,7 +501,7 @@ def get_closing_betting_guide():
             _cp['_from_condition'] = True
             if _cd not in merged_map or float(_cp.get('score', 0) or 0) > float(merged_map[_cd].get('score', 0) or 0):
                 merged_map[_cd] = _cp
-        closing_picks = sorted(merged_map.values(), key=lambda x: float(x.get('score', 0) or 0), reverse=True)
+        closing_picks = _order_closing_for_telegram(list(merged_map.values()))
         if closing_picks:
             msg += "\n🔥 <b>오늘의 AI 종가베팅+조건식 통합 후보 TOP 3 (실전 봇 동일 기준)</b>\n"
             for idx, s in enumerate(closing_picks[:3], 1):
@@ -507,7 +519,7 @@ def get_closing_betting_guide():
                 if to_val <= 0 and s.get('marcap') and s.get('amount_eok'):
                     to_val = round((float(s['amount_eok']) / (float(s['marcap']) / 1e8)) * 100.0, 2)
                 to_part = f" | 🔄 회전율: <b>{to_val:.2f}%</b>" if to_val > 0 else ""
-                ai_tag = _format_ai_score_tag(s, min_score=90, ai_risk_val=ai_risk_val)
+                ai_tag = _format_ai_score_tag(s, min_score=CLOSING_MIN_SCORE, ai_risk_val=ai_risk_val, is_swing=False)
                 cond_badge = " <code>[🎯조건식]</code>" if s.get('_from_condition') else ""
 
                 msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{cond_badge}{ai_tag}\n"
@@ -718,7 +730,7 @@ def get_evening_betting_guide():
                 if to_val <= 0 and s.get('marcap') and s.get('amount_eok'):
                     to_val = round((float(s['amount_eok']) / (float(s['marcap']) / 1e8)) * 100.0, 2)
                 to_part = f" | 🔄 회전율: <b>{to_val:.2f}%</b>" if to_val > 0 else ""
-                ai_tag = _format_ai_score_tag(s, min_score=90, ai_risk_val=ai_risk_val)
+                ai_tag = _format_ai_score_tag(s, min_score=CLOSING_MIN_SCORE, ai_risk_val=ai_risk_val, is_swing=False)
 
                 msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{ai_tag}\n"
                 msg += f"   ├ 💰 거래대금: <b>{s['amount_eok']:,}억</b>{marcap_part}{to_part} (종가: {s['price']:,}원)\n"
@@ -912,7 +924,7 @@ def get_preclosing_guide():
         for idx, s in enumerate(closing_picks[:3], 1):
             chart_url = s.get('chart_url', f"https://m.stock.naver.com/domestic/stock/{s['code']}/total")
             sec = s.get('sector', '주도주')
-            ai_tag = _format_ai_score_tag(s, min_score=90, ai_risk_val=pre_ai_risk)
+            ai_tag = _format_ai_score_tag(s, min_score=CLOSING_MIN_SCORE, ai_risk_val=pre_ai_risk, is_swing=False)
             msg += f"{idx}. <a href=\"{chart_url}\"><b>{s['name']}</b></a> (<b>{s['change_pct']:+.2f}%</b>) 🏷️ <code>[{sec}]</code>{ai_tag} | 💰 거래대금: <b>{s['amount_eok']:,}억</b>\n"
 
     try:
@@ -999,7 +1011,7 @@ def get_market_close_guide():
             msg += "\n🎯 <b>2. 오늘 AI 종가베팅 후보 최종 종가 (참고용 · 실매수 아님)</b>\n"
             for idx, s in enumerate(closing_picks[:2], 1):
                 chart_url = s.get('chart_url', f"https://m.stock.naver.com/domestic/stock/{s['code']}/total")
-                ai_tag = _format_ai_score_tag(s, min_score=90, ai_risk_val=close_ai_risk)
+                ai_tag = _format_ai_score_tag(s, min_score=CLOSING_MIN_SCORE, ai_risk_val=close_ai_risk, is_swing=False)
                 msg += f"• {idx}등: <a href=\"{chart_url}\"><b>{s['name']}</b></a> ({s.get('change_pct', 0.0):+.2f}%){ai_tag} — 마감가 <b>{s.get('price', 0):,}원</b>\n"
                 msg += f"  ↳ 참고 1차 목표: {s.get('target_1', 0):,}원 (+2~3%) | 참고 손절선: {s.get('stop_loss', 0):,}원 (-2%)\n"
 
