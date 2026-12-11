@@ -1838,9 +1838,11 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                         is_sub_cl = True
                         logger.info(f"[종가 필터 관망] {name}({code}): {gap_d5_block}")
                     elif _cf.get('status') == 'error':
-                        logger.warning(f"[종가 필터 확인 실패 — 표시 없이 통과] {name}({code}): {_cf.get('reason')}")
+                        reasons.append("⚠️필터 확인 실패(봇 15:20 재확인, 또 실패하면 안 삼)")   # 봇은 FILTER_FAIL_SKIP으로 15:20 재조회 실패 시 안 삼 → 화면에도 표시
+                        logger.warning(f"[종가 필터 확인 실패 — 표시만] {name}({code}): {_cf.get('reason')}")
                 except Exception as _cf_e:
-                    logger.warning(f"[종가 필터 예외 — 표시 없이 통과] {name}({code}): {_cf_e}")
+                    reasons.append("⚠️필터 확인 실패(봇 15:20 재확인, 또 실패하면 안 삼)")
+                    logger.warning(f"[종가 필터 예외 — 표시만] {name}({code}): {_cf_e}")
             cand_item = {
                 'code': code,
                 'name': name,
@@ -2758,9 +2760,11 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                         _hp_str = f"⏸️ AI {int(round(_score))}점 · {_cond_gap_d5_block} — 종가 필터 관망 · 자동매수 안 함(봇 15:20에 다시 판단)"
                         logger.info(f"[조건식 종가 필터 관망] {_name}({_code}): {_cond_gap_d5_block}")
                     elif _cfr.get('status') == 'error':
-                        logger.warning(f"[조건식 종가 필터 확인 실패 — 표시 없이 통과] {_name}({_code}): {_cfr.get('reason')}")
+                        _reasons.append("⚠️필터 확인 실패(봇 15:20 재확인, 또 실패하면 안 삼)")
+                        logger.warning(f"[조건식 종가 필터 확인 실패 — 표시만] {_name}({_code}): {_cfr.get('reason')}")
                 except Exception as _cfe:
-                    logger.warning(f"[조건식 종가 필터 예외 — 표시 없이 통과] {_name}({_code}): {_cfe}")
+                    _reasons.append("⚠️필터 확인 실패(봇 15:20 재확인, 또 실패하면 안 삼)")
+                    logger.warning(f"[조건식 종가 필터 예외 — 표시만] {_name}({_code}): {_cfe}")
 
             condition_picks.append({
                 'code': _code,
