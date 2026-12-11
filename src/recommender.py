@@ -2424,6 +2424,11 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             })
             pb_entries.append(pb_sw)
 
+    def _mark_filter_unchecked(c):
+        _w = "⚠️필터 확인 실패(봇 15:20 재확인, 또 실패하면 안 삼)"
+        if _w not in str(c.get('reason') or ''):
+            c['reason'] = f"{c['reason']} · {_w}" if c.get('reason') else _w
+
     def _swing_eligible(c):
         # 눌림 후보도 일반 스윙과 동일하게 영업이익 흑자 기업만 허용 (일반 스윙은 평가 단계에서 이미 확인)
         if c.get('from_pullback') and not is_swing_operating_profit_positive(c['code']):
@@ -2439,9 +2444,11 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 logger.info(f"[스윙 필터 제외] {c.get('name', '')}({c['code']}): {_sf.get('reason')}")
                 return False
             if _sf.get('status') == 'error':
-                logger.warning(f"[스윙 필터 확인 실패 — 표시 없이 통과] {c.get('name', '')}({c['code']}): {_sf.get('reason')}")
+                _mark_filter_unchecked(c)   # 봇은 FILTER_FAIL_SKIP으로 15:20 재조회 실패 시 안 삼 → 화면에도 표시
+                logger.warning(f"[스윙 필터 확인 실패 — 표시만] {c.get('name', '')}({c['code']}): {_sf.get('reason')}")
         except Exception as _sf_e:
-            logger.warning(f"[스윙 필터 예외 — 표시 없이 통과] {c.get('name', '')}({c['code']}): {_sf_e}")
+            _mark_filter_unchecked(c)
+            logger.warning(f"[스윙 필터 예외 — 표시만] {c.get('name', '')}({c['code']}): {_sf_e}")
         return True
 
     swing_picks = compete_swing_picks(
