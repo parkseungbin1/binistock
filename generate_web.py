@@ -5428,7 +5428,7 @@ def generate_html():
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#c084fc;">리스크 패리티 (스윙 0.70)</b>: 손절폭이 넓은 스윙(-3%)은 종가(-2%) 대비 비중을 70%로 줄여 1회 최대 손실 금액을 똑같이 맞춥니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#c084fc;">하프 켈리 &amp; 칼만 필터</b>: 최근 실전 승률과 손익비를 학습해 계좌 파산 없이 복리를 극대화하는 투자 비중(%)을 자동 계산합니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#f472b6;">S1 / S2 (캘린더 표기)</b>: S1은 15:20 종가베팅(오버나잇), S2는 2~5일 추세 스윙 전략을 의미합니다.</div>
-                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#f472b6;">AI 시장 안전점수 (0~100점)</b>: 점수가 높을수록 강세·안전장(60↑), 30점 미만은 패닉장으로 자동매수를 전면 차단합니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#f472b6;">AI 시장 안전점수 (0~100점)</b>: 점수가 높을수록 강세·안전장(60↑), 30점 미만은 패닉장으로 자동매수를 전면 차단합니다. 봇 로그·텔레그램의 'AI 리스크 점수'는 반대 방향(= 100 − 안전점수)이라 리스크 92점 = 안전 8점입니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">Sharpe (샤프 지수)</b>: 흔들림 대비 수익 효율. 같은 20%를 벌어도 꾸준히 오른 쪽이 높습니다. 1↑ 좋음, 2↑ 아주 좋음. 비중을 키워도 Sharpe가 그대로면 실력이 아니라 판돈만 커진 것입니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">Calmar (칼마 비율)</b>: 수익 ÷ MDD. 최대로 빠졌던 폭 대비 얼마나 벌었는지 (예: 수익 30%, MDD 10% → 3).</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">승률</b>: 이긴 거래의 비율 (10번 중 6번 이익 = 60%). 승률이 낮아도 PF가 높으면 흑자일 수 있습니다.</div>
@@ -5462,7 +5462,7 @@ def generate_html():
                     <div style="color:#fbbf24; font-weight:700; font-size:0.8rem; margin-bottom:4px;">👀 대시보드 어디를 보나?</div>
                     <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">최상단 <b>[🛡️ AI 실시간 시장 리스크 스코어]</b>와 <b>[💰 하프 켈리 실전 시드머니 계산기]</b>의 오늘 권장 총 투입 비중(%)</div>
                     <div style="color:#34d399; font-weight:700; font-size:0.8rem; margin-bottom:4px;">⚡ 실전 매매 공식 (Action Rule)</div>
-                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• <b>4단계 시황 연동 컷오프</b>: <code>≤40점</code>(강세 완화: 종가85↑/스윙82↑) · <code>41~60점</code>(표준: 종가90↑/스윙85↑) · <code>61~70점</code>(약세 역추세 예외: 종가 <b>95점↑ 1종목·30% 소액</b> / 스윙 차단) · <code>&gt;70점</code>(패닉장 <b>전면 차단 0%</b>).<br>• 스윙 종목은 손절폭(-3%)을 감안해 종가(-2%) 대비 <b><code>0.70</code> 리스크 패리티 비중</b>으로 자동 배분됩니다.</div>
+                    <div style="color:var(--text-main); font-size:0.82rem; margin-bottom:8px;">• <b>4단계 시황 연동 컷오프</b> (봇 기준 AI 리스크 점수 = 100 − 화면의 시장 안전점수): <code>리스크 ≤40</code>(안전 60↑ · 강세 완화: 종가85↑/스윙82↑) · <code>41~60</code>(안전 40~59 · 표준: 종가85↑/스윙85↑) · <code>61~70</code>(안전 30~39 · 약세 역추세 예외: 종가 <b>95점↑ 1종목·30% 소액</b> / 스윙 차단) · <code>&gt;70</code>(안전 30 미만 · 패닉장 <b>전면 차단 0%</b>).<br>• 스윙 종목은 손절폭(-3%)을 감안해 종가(-2%) 대비 <b><code>0.70</code> 리스크 패리티 비중</b>으로 자동 배분됩니다.</div>
                     <div style="color:#a78bfa; font-weight:700; font-size:0.78rem;">💡 왜 통하는가?: 하락장에서 계좌가 녹는 유일한 이유는 상승장과 똑같은 비중으로 베팅하기 때문입니다.</div>
                 </div>
             </div>
