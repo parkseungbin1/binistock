@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 KST = timezone(timedelta(hours=9))
 UA = {'User-Agent': 'Mozilla/5.0'}
 ENABLED = os.getenv('CLOSING_FILTER_GAP_D5', 'true').lower() == 'true'
+MIN_SCORE = int(os.getenv('CLOSING_MIN_SCORE', '85'))   # 종가 카드 기준 점수 (2026-12-11 90→85: 필터 강화 후 85점이 매년 더 좋음)
 D5_MAX_PCT = float(os.getenv('CLOSING_D5_MAX_PCT', '6.0'))
 D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '4.0'))
 BEAR_R60_PCT = float(os.getenv('CLOSING_BEAR_R60_PCT', '-5.0'))

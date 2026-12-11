@@ -181,7 +181,7 @@ def compute_unified_ai_risk(breadth_pct: float = 50.0):
         if ai_risk_val <= 40:
             badge = f"🟢 {assess['grade']} · ≤40점 강세 완화 (종가 85점↑ · 스윙 82점↑)"
         elif ai_risk_val <= 60:
-            badge = f"🟡 {assess['grade']} · 41~60점 표준 (종가 90점↑ · 스윙 85점↑)"
+            badge = f"🟡 {assess['grade']} · 41~60점 표준 (종가 85점↑ · 스윙 85점↑)"
         elif ai_risk_val <= 70:
             badge = f"🟠 {assess['grade']} · 61~70점 역추세 S+(95점↑) 소액 예외만 허용"
         else:

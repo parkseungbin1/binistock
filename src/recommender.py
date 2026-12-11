@@ -11,6 +11,10 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 import pandas as pd
+try:
+    from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
+except ImportError:  # src 폴더를 경로로 직접 불러올 때
+    from closing_filters import MIN_SCORE as CLOSING_MIN_SCORE
 
 logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
@@ -1799,7 +1803,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 score = max(0.0, score - 6.0)
                 reasons.append("⚖️시총10조+저회전대형주(-6점)")
             final_cl_score = int(round(score))
-            is_sub_cl = (final_cl_score < 90) or bool(filter_fail_reasons)
+            is_sub_cl = (final_cl_score < CLOSING_MIN_SCORE) or bool(filter_fail_reasons)
             # [종가 필터 2026-12-11] 상승끼 부족 / 5일선 이격 과다 → 관망 (매매봇 15:20 관문과 같은 계산)
             gap_d5_block = ''
             if not is_sub_cl:
@@ -1859,23 +1863,23 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             all_closing_evaluated.append(cand_item)
             if is_sub_cl:
                 if not gap_d5_block:
-                    logger.info(f"[종가베팅 90점 미달(관망 후보 보존)] {name}({code}): AI 점수 {score:.1f}점 < 기준 90점 (재료등급: {cat_tier})")
+                    logger.info(f"[종가베팅 {CLOSING_MIN_SCORE}점 미달(관망 후보 보존)] {name}({code}): AI 점수 {score:.1f}점 < 기준 {CLOSING_MIN_SCORE}점 (재료등급: {cat_tier})")
                 continue
 
             closing_picks.append(cand_item)
 
     if not closing_picks and all_closing_evaluated:
-        # 90점 이상 종목이 0개인 날에도 상위 2개 차순위 후보의 점수를 숨기지 않고 화면에 투명하게 공개 (단, 자동매수는 차단)
+        # 기준 점수 이상 종목이 0개인 날에도 상위 2개 차순위 후보의 점수를 숨기지 않고 화면에 투명하게 공개 (단, 자동매수는 차단)
         all_closing_evaluated.sort(key=lambda x: x['score'], reverse=True)
         for sub_p in all_closing_evaluated[:2]:
             if sub_p.get('gap_d5_block'):
                 sub_p['holding_period'] = f"⏸️ AI {sub_p['score']}점 · {sub_p['gap_d5_block']} — 종가 필터 관망 · 자동매수 안 함"
             else:
-                sub_p['holding_period'] = f"⏸️ AI {sub_p['score']}점 (<90점 기준 미달) — 화면 점수 공개용 · 자동매수 관망"
+                sub_p['holding_period'] = f"⏸️ AI {sub_p['score']}점 (<{CLOSING_MIN_SCORE}점 기준 미달) — 화면 점수 공개용 · 자동매수 관망"
             closing_picks.append(sub_p)
 
     closing_picks.sort(key=lambda x: x['score'], reverse=True)
-    # [동일 섹터 쏠림 분산] 1·2등이 같은 섹터에 몰릴 경우 90점+ 타 섹터 최고점 후보를 2번 슬롯에 우선 배치
+    # [동일 섹터 쏠림 분산] 1·2등이 같은 섹터에 몰릴 경우 기준점수+ 타 섹터 최고점 후보를 2번 슬롯에 우선 배치
     if len(closing_picks) >= 3:
         top_sec = closing_picks[0].get('sector', '')
         second_sec = closing_picks[1].get('sector', '')
@@ -2726,7 +2730,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 84.0)
                 _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
                 _reasons.append(f"⚖️{_cap_why}(84점상한)")
-            _hp_str = "HTS 조건식 포착 → AI 90점+ 시 종가베팅 매수 · 스윙 심사 통과 시 스윙 경합 참가"
+            _hp_str = f"HTS 조건식 포착 → AI {CLOSING_MIN_SCORE}점+ 시 종가베팅 매수 · 스윙 심사 통과 시 스윙 경합 참가"
 
             condition_picks.append({
                 'code': _code,

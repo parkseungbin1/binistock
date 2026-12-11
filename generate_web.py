@@ -29,6 +29,7 @@ from src.market_score import (
     get_market_score_message,
 )
 from src import recommender
+from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
 
 KST = timezone(timedelta(hours=9))
 
@@ -220,9 +221,9 @@ def generate_html():
         risk_color = assessment['color']
         risk_badge_class = assessment['badge_class']
         if ai_risk_score <= 40:
-            regime_cutoff_badge = "🟢 강세·안정장 자동 완화 (종가 85점↑ · 스윙 82점↑)"
+            regime_cutoff_badge = f"🟢 강세·안정장 자동 완화 (종가 {CLOSING_MIN_SCORE}점↑ · 스윙 82점↑)"
         elif ai_risk_score <= 60:
-            regime_cutoff_badge = "🟡 표준 기준 (종가 90점↑ · 스윙 85점↑)"
+            regime_cutoff_badge = f"🟡 표준 기준 (종가 {CLOSING_MIN_SCORE}점↑ · 스윙 85점↑)"
         elif ai_risk_score <= 70:
             regime_cutoff_badge = "🟠 약세 역추세 예외 (종가 95점↑ 소액30% · 스윙 차단)"
         else:
@@ -302,8 +303,8 @@ def generate_html():
     elif is_closing_window and hm_kst > 1545 and latest_record and latest_record.get('date') == today_str_kst and latest_record.get('picks'):
         # 15:45 이후 재빌드 시: 당일 15:10 기록에 90점+ 공식 추천주가 있으면 퇴보 방지 보존,
         # 반대로 15:10 기록이 90점 미만 관망이었는데 최신 스캔에서 90점+ 종목이 나왔으면 최신 결과 반영
-        saved_has_90 = any(int(p.get('score', 0)) >= 90 for p in latest_record['picks'])
-        live_has_90 = any(int(p.get('score', 0)) >= 90 for p in (closing_picks or []))
+        saved_has_90 = any(int(p.get('score', 0)) >= CLOSING_MIN_SCORE for p in latest_record['picks'])
+        live_has_90 = any(int(p.get('score', 0)) >= CLOSING_MIN_SCORE for p in (closing_picks or []))
         closing_ref_date = today_str_kst
         closing_evaluated = bool(latest_record.get('evaluated', False))
         if saved_has_90 or not live_has_90:
@@ -778,7 +779,7 @@ def generate_html():
     else:
         closing_cards_html = (
             "<div class='empty-card'>"
-            f"🛡️ 오늘(<b>{closing_ref_date}</b>) 엄격한 S급 기준(시총·거래대금·회전율·상단매물·AI 90점 이상)을 모두 통과한 종가베팅 종목이 없어 무포지션 현금 보존을 권장합니다."
+            f"🛡️ 오늘(<b>{closing_ref_date}</b>) 엄격한 S급 기준(시총·거래대금·회전율·상단매물·AI {CLOSING_MIN_SCORE}점 이상)을 모두 통과한 종가베팅 종목이 없어 무포지션 현금 보존을 권장합니다."
             "</div>"
         )
     # 시장 환경 연동 스윙 레짐 요약
@@ -5333,7 +5334,7 @@ def generate_html():
     <div id="rec-condition-container" class="rec-container" style="display: none;">
         <div class="rec-strategy-banner banner-cyan">
             <div>
-                <b>🎯 내 조건식 ('60일이상추가 1000억') 실시간 AI 정밀 채점</b> ({cond_src_badge} · 갱신 <b>{cond_updated_at}</b>): 키움 HTS 조건검색 포착 종목을 종가베팅과 100% 동일한 AI 퀀트 알고리즘(수급·VWAP·윗꼬리·지지저항·DART 공시)으로 채점하여 90점+ S급 타점만 선별합니다.
+                <b>🎯 내 조건식 ('60일이상추가 1000억') 실시간 AI 정밀 채점</b> ({cond_src_badge} · 갱신 <b>{cond_updated_at}</b>): 키움 HTS 조건검색 포착 종목을 종가베팅과 100% 동일한 AI 퀀트 알고리즘(수급·VWAP·윗꼬리·지지저항·DART 공시)으로 채점하여 {CLOSING_MIN_SCORE}점+ 타점만 선별합니다.
             </div>
         </div>
 

@@ -11,6 +11,7 @@ from datetime import datetime, timezone, timedelta
 from pathlib import Path
 import FinanceDataReader as fdr
 from src.config import is_krx_holiday
+from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
 
 logger = logging.getLogger(__name__)
 KST = timezone(timedelta(hours=9))
@@ -112,12 +113,12 @@ def record_closing_picks(picks, risk_score=None, is_blocked=False):
         logger.info(f"[{date_str}] 15:30 매수 마감 이후 빌드 ➔ 당일 종가베팅 기록 보존")
         return
     if existing and existing[0].get('picks'):
-        prev_has_90 = any(int(x.get('score', 0)) >= 90 for x in existing[0].get('picks', []))
-        new_has_90 = any(int(x.get('score', 0)) >= 90 for x in picks)
+        prev_has_90 = any(int(x.get('score', 0)) >= CLOSING_MIN_SCORE for x in existing[0].get('picks', []))
+        new_has_90 = any(int(x.get('score', 0)) >= CLOSING_MIN_SCORE for x in picks)
         if existing[0].get('evaluated') or prev_has_90 or not new_has_90:
-            logger.info(f"[{date_str}] 이미 성과 검증 완료되었거나 90점+ 공식 기록이므로 보존")
+            logger.info(f"[{date_str}] 이미 성과 검증 완료되었거나 기준점수+ 공식 기록이므로 보존")
             return
-        logger.info(f"[{date_str}] 기존 90점 미만 관망 기록을 최신 90점+ 공식 종목으로 업그레이드 갱신")
+        logger.info(f"[{date_str}] 기존 기준점수 미만 관망 기록을 최신 기준점수+ 공식 종목으로 업그레이드 갱신")
     pick_items = []
     for p in picks:
         close_p = p.get('price', p.get('close_price', 0))
@@ -157,8 +158,8 @@ def record_closing_picks(picks, risk_score=None, is_blocked=False):
         if is_blocked:
             item['status'] = '🛡️ AI 리스크 차단 (미매수 사후추적)'
             item['risk_score'] = int(risk_score) if risk_score is not None else 65
-        elif p.get('is_sub_threshold') or int(p.get('score', 92)) < 90:
-            item['status'] = f"⏸️ 90점 미달 관망 (AI {p.get('score', 0)}점 · 사후추적)"
+        elif p.get('is_sub_threshold') or int(p.get('score', 92)) < CLOSING_MIN_SCORE:
+            item['status'] = f"⏸️ {CLOSING_MIN_SCORE}점 미달 관망 (AI {p.get('score', 0)}점 · 사후추적)"
         pick_items.append(item)
 
     if existing:
@@ -805,8 +806,8 @@ def render_monthly_history_html():
                     badge = '<span class="res-badge shield" style="background:#065f46; color:#34d399; border:1px solid #059669; font-weight:700;">🛡️ AI 리스크 차단 (미매수)</span>'
                     prefix_txt = f"AI 리스크 <b>{risk_pt}점</b> 매수차단"
                 else:
-                    badge = '<span class="res-badge wait">⏸️ 90점 미달 관망 (미매수)</span>'
-                    prefix_txt = f"90점 미달 관망(AI {p.get('score', 0)}점)"
+                    badge = '<span class="res-badge wait">⏸️ 관망 (미매수)</span>'
+                    prefix_txt = f"관망(AI {p.get('score', 0)}점)"
                 if gap is not None and open_p is not None:
                     gap_class = "up" if gap > 0 else "down"
                     high_p = p.get('next_high_price')
@@ -840,7 +841,7 @@ def render_monthly_history_html():
                 sc_i = int(round(float(raw_sc)))
                 sc_style = (
                     "background:#78350f; color:#fde68a; border:1px solid #d97706;"
-                    if sc_i >= 90 else
+                    if sc_i >= CLOSING_MIN_SCORE else
                     "background:#1e293b; color:#94a3b8; border:1px solid #334155;"
                 )
                 score_tag = f" <span class='hist-marcap' style='{sc_style} font-weight:700;'>⭐ AI {sc_i}점</span>"
