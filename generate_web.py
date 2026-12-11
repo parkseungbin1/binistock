@@ -450,7 +450,7 @@ def generate_html():
         )
 
     def _build_index_badges() -> tuple:
-        """(스윙 배지, 종가베팅 배지). 스윙 = 둘 다 20일선·60일선 위 + 쌍데드크로스 아님, 종가 = 둘 다 20일선 위"""
+        """(스윙 배지, 종가베팅 배지). 스윙 = 둘 다 20일선·60일선 위 + 쌍데드크로스 아님, 종가 = 코스닥 20일선 위"""
         st_ = _fetch_index_states()
         if not st_:
             return "", ""
@@ -472,10 +472,11 @@ def generate_html():
             swing = _index_badge(False, f"🔴 {sw_why} — 스윙 쉬는 날", "매매봇 <b>자동 스윙 신규 매수 일시 중단</b> (기존 보유 관리는 정상)", detail)
         else:
             swing = _index_badge(True, "🟢 지수 조건 통과 (코스피·코스닥 둘 다 20일선·60일선 위)", "매매봇 <b>자동 스윙 신규 매수 가동</b> (단, 시황 리스크 60점 초과·큰 경제지표 발표 전날 밤에는 쉼)", detail)
-        if below20:
-            closing = _index_badge(False, f"🔴 {'·'.join(below20)} 20일선 아래 — 종가베팅 쉬는 날", "매매봇 <b>자동 종가베팅 매수 일시 중단</b>", detail)
+        # 종가베팅 = 코스닥만 20일선 위 (2026-12-11~, 매매봇 CLOSING_INDEX_MA20_MODE='kosdaq'와 같은 기준)
+        if st_['KOSDAQ'][1]:
+            closing = _index_badge(False, "🔴 코스닥 20일선 아래 — 종가베팅 쉬는 날", "매매봇 <b>자동 종가베팅 매수 일시 중단</b>", detail)
         else:
-            closing = _index_badge(True, "🟢 지수 조건 통과 (코스피·코스닥 둘 다 20일선 위)", "매매봇 <b>자동 종가베팅 가동</b> (나스닥 선물 하락일·의장 연설일은 절반, 큰 경제지표 전날 밤은 쉼)", detail)
+            closing = _index_badge(True, "🟢 지수 조건 통과 (코스닥 20일선 위)", "매매봇 <b>자동 종가베팅 가동</b> (나스닥 선물 하락일·의장 연설일은 절반, 큰 경제지표 전날 밤은 쉼)", detail)
         return swing, closing
 
     swing_dead_cross_badge_html, closing_index_badge_html = _build_index_badges()
