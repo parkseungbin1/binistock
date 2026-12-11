@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10 16:47",
+ "updated": "2026-12-11 16:01",
  "positions": 19,
  "first_entry": "20261109",
  "last_exit": "20261209",
@@ -11,6 +11,6 @@
  "h_worst_pct": -0.38,
  "win_rate_last20_pct": 47.4,
  "brake_today": true,
- "kospi_ma60": 5786,
- "kospi_ma60_20ago": 6356
+ "kospi_ma60": 5759,
+ "kospi_ma60_20ago": 6328
 }
