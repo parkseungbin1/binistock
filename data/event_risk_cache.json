@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 19:39:45",
+  "updated_at": "2026-12-11 19:42:16",
   "overnight_risk": {
     "score": 20,
     "level": "YELLOW",
@@ -146,12 +146,12 @@
       "code": "123410",
       "ai_score": 79,
       "ai_verdict": "🟡 관망",
-      "price": 5720,
-      "day_chg_pct": -2.22,
+      "price": 5700,
+      "day_chg_pct": -2.56,
       "val_eok": 24.2,
-      "disp20_pct": 13.9,
+      "disp20_pct": 13.6,
       "first_seen_date": "2026-12-10",
-      "cum_ret_pct": -2.05,
+      "cum_ret_pct": -2.4,
       "max_ret_pct": 0.17,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -204,7 +204,7 @@
     "total": 10,
     "wins": 7,
     "win_rate": 70.0,
-    "avg_ret": 2.93,
+    "avg_ret": 2.89,
     "avg_mfe": 5.54
   },
   "stock_boost_map": {
