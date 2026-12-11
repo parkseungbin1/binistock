@@ -1,7 +1,8 @@
 """종가베팅 필터: 상승끼 제외 + 5일선 이격 (2026-12-11, 매매봇 src/closing_filters.py 와 같은 계산)
 
-- 상승끼 부족: 과거 120거래일 동안 +5% 이상 오른 날의 다음 날 시가 갭 평균이 마이너스 (그런 날 2번 이상)
+- 상승끼 부족: 과거 224거래일 동안 +5% 이상 오른 날의 다음 날 시가 갭 평균이 마이너스 (그런 날 2번 이상)
 - 5일선 이격: 현재가 / (직전 4거래일 종가 + 현재가)/5 - 1 > 6% (하락장 = 코스피 60일 등락 < -5% 이면 4%)
+- 추세 (2026-12-11 추가): 현재가가 5일선 아래이거나 120일선 아래면 제외 (85점 1건 +0.52% → +0.70%, 4개 연도 모두 개선)
 
 일봉은 야후 정규장을 먼저 쓰고, 막히면 네이버 일봉으로 대신 계산. 둘 다 실패하면 status='error'(표시 없이 통과, 최종 판단은 매매봇 15:20 관문).
 끄기: 환경변수 CLOSING_FILTER_GAP_D5=false
@@ -19,6 +20,9 @@ ENABLED = os.getenv('CLOSING_FILTER_GAP_D5', 'true').lower() == 'true'
 D5_MAX_PCT = float(os.getenv('CLOSING_D5_MAX_PCT', '6.0'))
 D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '4.0'))
 BEAR_R60_PCT = float(os.getenv('CLOSING_BEAR_R60_PCT', '-5.0'))
+GAP_LOOKBACK_DAYS = int(os.getenv('CLOSING_GAP_LOOKBACK_DAYS', '224'))
+REQUIRE_MA5 = os.getenv('CLOSING_REQUIRE_MA5', 'true').lower() == 'true'
+REQUIRE_MA120 = os.getenv('CLOSING_REQUIRE_MA120', 'true').lower() == 'true'
 _lock = threading.Lock()
 _daily_cache: dict = {}
 _r60_cache: dict = {}
@@ -31,7 +35,7 @@ def _get(url: str, timeout: float = 6.0) -> bytes:
 def yahoo_daily(code: str) -> list:
     for sfx in ('.KS', '.KQ'):
         try:
-            j = json.loads(_get(f'https://query1.finance.yahoo.com/v8/finance/chart/{code}{sfx}?range=1y&interval=1d'))['chart']['result'][0]
+            j = json.loads(_get(f'https://query1.finance.yahoo.com/v8/finance/chart/{code}{sfx}?range=2y&interval=1d'))['chart']['result'][0]
             q = j['indicators']['quote'][0]
             rows = [
                 ((datetime.utcfromtimestamp(t) + timedelta(hours=9)).strftime('%Y%m%d'), q['open'][i], q['high'][i], q['low'][i], q['close'][i])
@@ -48,7 +52,7 @@ def yahoo_daily(code: str) -> list:
 def naver_daily(code: str) -> list:
     """대체용 네이버 일봉 (2025-03 이후 종가는 시간외 포함 가격일 수 있음)."""
     try:
-        t = _get(f'https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=260&requestType=0').decode('euc-kr', 'ignore')
+        t = _get(f'https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe=day&count=300&requestType=0').decode('euc-kr', 'ignore')
         rows = []
         for r in re.findall(r'data="([^"]+)"', t):
             p = r.split('|')
@@ -94,14 +98,21 @@ def _r60(today: str) -> float:
     return v
 
 
-def gap_stats(rows: list) -> tuple:
-    win = rows[-121:]
+def gap_stats(rows: list, lookback: int = 224) -> tuple:
+    win = rows[-(lookback + 1):]
     gaps = []
     for k in range(1, len(win) - 1):
         if win[k - 1][4] and win[k][4] / win[k - 1][4] - 1 >= 0.05:
             gaps.append(win[k + 1][1] / win[k][4] - 1)
     avg = sum(gaps) / len(gaps) if gaps else 0.0
     return (len(gaps) >= 2 and avg < 0), round(avg * 100, 2), len(gaps)
+
+
+def ma_now(rows: list, now_price: float, n: int):
+    """현재가를 오늘 종가 자리에 넣은 n일 이동평균. 자료가 모자라면 None."""
+    if len(rows) < n - 1:
+        return None
+    return (sum(r[4] for r in rows[-(n - 1):]) + now_price) / n
 
 
 def d5_pct(rows: list, now_price: float) -> float:
@@ -123,12 +134,21 @@ def evaluate(code: str, now_price: float, today: str = None) -> dict:
         return dict(status='error', reason=f'조회 실패: {e}')
     bear = r60 < BEAR_R60_PCT
     lim = D5_MAX_PCT_BEAR if bear else D5_MAX_PCT
-    gapbad, gap_avg, n_gaps = gap_stats(rows)
+    lookback, need_ma5, need_ma120 = GAP_LOOKBACK_DAYS, REQUIRE_MA5, REQUIRE_MA120
+    gapbad, gap_avg, n_gaps = gap_stats(rows, lookback)
     d5 = d5_pct(rows, float(now_price))
+    ma120 = ma_now(rows, float(now_price), 120)
+    below120 = need_ma120 and (ma120 is None or float(now_price) < ma120)
+    below5 = need_ma5 and d5 < 0
     reasons = []
     if gapbad:
         reasons.append(f'상승끼 부족(+5% 다음 날 갭 평균 {gap_avg:+.2f}%, {n_gaps}회)')
     if d5 > lim:
         reasons.append(f"5일선 이격 {d5:.1f}% > {lim:g}%{'(하락장)' if bear else ''}")
+    if below5:
+        reasons.append(f'5일선 아래({d5:+.1f}%)')
+    if below120:
+        reasons.append('120일선 아래' if ma120 is not None else '120일선 계산 자료 부족(신규 상장 등)')
     return dict(status='block' if reasons else 'pass', reason=' · '.join(reasons) or f'통과 (이격 {d5:.1f}% ≤ {lim:g}%)',
-                d5=d5, limit=lim, bear=bear, kospi_r60=round(r60, 2), gapbad=gapbad, gap_avg=gap_avg, n_gaps=n_gaps, src=src)
+                d5=d5, limit=lim, bear=bear, kospi_r60=round(r60, 2), gapbad=gapbad, gap_avg=gap_avg, n_gaps=n_gaps, src=src,
+                ma120=round(ma120, 2) if ma120 else None, below5=below5, below120=below120)
