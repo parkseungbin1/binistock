@@ -1,0 +1,25 @@
+name: Date Reminders (Telegram)
+
+on:
+  schedule:
+    - cron: '0 0 * * *'   # 매일 09:00 KST (GitHub 지연으로 조금 늦을 수 있음)
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '시험용 날짜 YYYY-MM-DD (비우면 오늘)'
+        required: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Send today's reminders
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          REMIND_DATE: ${{ github.event.inputs.date }}
+        run: python scripts/send_reminders.py
