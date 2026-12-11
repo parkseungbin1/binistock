@@ -493,7 +493,22 @@ def generate_html():
                     • <b>PF (수익 지수)</b> = 총 번 돈 ÷ 총 잃은 돈 → <b style="color:#34d399;">1.0 넘으면 흑자, 클수록 좋음</b> <i>(예: PF 2.19 = 100원 잃을 때 219원 벌음)</i><br>
                     • <b>MDD (최대 낙폭)</b> = 최고점에서 가장 크게 빠졌던 폭 → <b style="color:#34d399;">작을수록 안전</b> <i>(예: MDD 3.0% = 한때 고점 대비 최대 -3.0% 하락)</i>
                 </div>
-                <div style="font-weight: 700; color: #f8fafc; margin: 8px 0 4px;">1) 구버전 → 신버전 (정규장 일봉 · 비용 0.3% 차감 · 종가 1건 자산의 20%, 스윙 1건 10% · 종가 1자리 + 스윙 2자리 · 복리)</div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 8px 0 4px;">💰 1천만원 · 1억원으로 2023-01에 시작했다면 (가상 · 연말 잔고 · 복리)</div>
+                <div style="overflow-x: auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.76rem; text-align:center;">
+                        <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
+                            <th style="padding:5px; text-align:left;">시작 금액</th><th style="padding:5px;">버전</th><th style="padding:5px;">2023말</th><th style="padding:5px;">2024말</th><th style="padding:5px;">2025말</th><th style="padding:5px;">2026-12-11</th><th style="padding:5px;">번 돈</th>
+                        </tr></thead>
+                        <tbody>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5);"><td rowspan="2" style="padding:5px; text-align:left;"><b>1천만원</b></td><td>구버전</td><td>1,112만</td><td>1,127만</td><td>1,155만</td><td><b>1,133만</b></td><td><span style="color:#34d399;">+133만 (+13.3%)</span></td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5); background:rgba(250,204,21,0.12);"><td><b>🏆 신버전</b></td><td>1,124만</td><td>1,190만</td><td>1,524만</td><td><b>1,711만</b></td><td><span style="color:#34d399;"><b>+711만 (+71.1%)</b></span></td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5);"><td rowspan="2" style="padding:5px; text-align:left;"><b>1억원</b></td><td>구버전</td><td>1억 1,124만</td><td>1억 1,271만</td><td>1억 1,552만</td><td><b>1억 1,332만</b></td><td><span style="color:#34d399;">+1,332만 (+13.3%)</span></td></tr>
+                            <tr style="border-bottom:1px solid rgba(51,65,85,0.5); background:rgba(250,204,21,0.12);"><td><b>🏆 신버전</b></td><td>1억 1,245만</td><td>1억 1,898만</td><td>1억 5,242만</td><td><b>1억 7,109만</b></td><td><span style="color:#34d399;"><b>+7,109만 (+71.1%)</b></span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top:4px; font-size:0.72rem; color:#94a3b8;">※ 1억도 수익률이 같게 나오는 건 백테스트가 호가 물량(슬리피지)을 따로 반영하지 않기 때문입니다. 1억이면 종가 1건이 약 2천만원이라, 거래대금이 작은 종목은 실제로는 조금 덜 나올 수 있습니다.</div>
+                <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">1) 구버전 → 신버전 (정규장 일봉 · 비용 0.3% 차감 · 종가 1건 자산의 20%, 스윙 1건 10% · 종가 1자리 + 스윙 2자리 · 복리)</div>
                 <div style="overflow-x: auto;">
                     <table style="width:100%; border-collapse:collapse; font-size:0.76rem; text-align:center;">
                         <thead><tr style="border-bottom:1px solid #334155; color:#94a3b8;">
