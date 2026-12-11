@@ -1800,6 +1800,24 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 reasons.append("⚖️시총10조+저회전대형주(-6점)")
             final_cl_score = int(round(score))
             is_sub_cl = (final_cl_score < 90) or bool(filter_fail_reasons)
+            # [종가 필터 2026-12-11] 상승끼 부족 / 5일선 이격 과다 → 관망 (매매봇 15:20 관문과 같은 계산)
+            gap_d5_block = ''
+            if not is_sub_cl:
+                try:
+                    try:
+                        from src.closing_filters import evaluate as _cf_eval
+                    except ImportError:
+                        from closing_filters import evaluate as _cf_eval
+                    _cf = _cf_eval(code, close_p)
+                    if _cf.get('status') == 'block':
+                        gap_d5_block = _cf.get('reason', '')
+                        reasons.append(f"⏸️{gap_d5_block}")
+                        is_sub_cl = True
+                        logger.info(f"[종가 필터 관망] {name}({code}): {gap_d5_block}")
+                    elif _cf.get('status') == 'error':
+                        logger.warning(f"[종가 필터 확인 실패 — 표시 없이 통과] {name}({code}): {_cf.get('reason')}")
+                except Exception as _cf_e:
+                    logger.warning(f"[종가 필터 예외 — 표시 없이 통과] {name}({code}): {_cf_e}")
             cand_item = {
                 'code': code,
                 'name': name,
@@ -1833,13 +1851,15 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'closing_auction_diff': micro.get('closing_auction_diff', 0.0) if micro else 0.0,
                 'is_breakout': sr.get('is_20_breakout', False) or sr.get('is_60_breakout', False) if sr else False,
                 'is_sub_threshold': is_sub_cl,
+                'gap_d5_block': gap_d5_block,
                 'supply_grade': sup_eval['grade'],
                 'supply_tag': sup_eval['tag'],
                 'supply_intensity_pct': sup_eval['intensity_pct'],
             }
             all_closing_evaluated.append(cand_item)
             if is_sub_cl:
-                logger.info(f"[종가베팅 90점 미달(관망 후보 보존)] {name}({code}): AI 점수 {score:.1f}점 < 기준 90점 (재료등급: {cat_tier})")
+                if not gap_d5_block:
+                    logger.info(f"[종가베팅 90점 미달(관망 후보 보존)] {name}({code}): AI 점수 {score:.1f}점 < 기준 90점 (재료등급: {cat_tier})")
                 continue
 
             closing_picks.append(cand_item)
@@ -1848,7 +1868,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         # 90점 이상 종목이 0개인 날에도 상위 2개 차순위 후보의 점수를 숨기지 않고 화면에 투명하게 공개 (단, 자동매수는 차단)
         all_closing_evaluated.sort(key=lambda x: x['score'], reverse=True)
         for sub_p in all_closing_evaluated[:2]:
-            sub_p['holding_period'] = f"⏸️ AI {sub_p['score']}점 (<90점 기준 미달) — 화면 점수 공개용 · 자동매수 관망"
+            if sub_p.get('gap_d5_block'):
+                sub_p['holding_period'] = f"⏸️ AI {sub_p['score']}점 · {sub_p['gap_d5_block']} — 종가 필터 관망 · 자동매수 안 함"
+            else:
+                sub_p['holding_period'] = f"⏸️ AI {sub_p['score']}점 (<90점 기준 미달) — 화면 점수 공개용 · 자동매수 관망"
             closing_picks.append(sub_p)
 
     closing_picks.sort(key=lambda x: x['score'], reverse=True)
