@@ -692,7 +692,7 @@ def build_architecture_document_html() -> str:
                 <text x="668" y="311" font-size="12" fill="var(--muted)">  61~70(종가95·30%) · &gt;70(차단)</text>
                 <text x="668" y="331" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙×0.70, 125%스킵)</text>
                 <text x="668" y="351" font-size="12" fill="var(--muted)">• is_non_stock_instrument() 2중차단</text>
-                <text x="668" y="371" font-size="12" fill="var(--muted)">• src/swing_scanner.py · kalman_kelly</text>
+                <text x="668" y="371" font-size="12" fill="var(--muted)">• src/swing_filters.py · kalman_kelly</text>
               </g>
               <g class="arch-node" data-id="app-b-pm" onclick="selectNode('app-b-pm')">
                 <rect class="node-bg" x="942" y="174" width="274" height="248" rx="10" fill="var(--card)" stroke="var(--error)" stroke-width="1.8"/>
@@ -862,10 +862,10 @@ def build_architecture_document_html() -> str:
       <div class="card-head"><h3 class="card-title">🗺️ 다음 단계 (순서대로)</h3><span class="mono" style="font-size:12px;color:var(--muted);">2026-12-11 기준</span></div>
       <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
         <div class="next-item"><div class="when">다음 1 · 바로</div><b>봇 재시작 후 첫 매매일 확인</b><div style="font-size:12px;color:var(--muted);">15:10 필터 미리 받기 로그 · 15:20 [종가 필터]/[스윙 필터] 텔레그램 · 예산 다시 나누기 로그</div></div>
-        <div class="next-item"><div class="when">다음 2 · 4단계</div><b>대시보드 수익률을 새 조합으로 다시 계산</b><div style="font-size:12px;color:var(--muted);">종가·스윙 성과 표·시뮬레이션을 신버전 규칙 기준으로 교체</div></div>
-        <div class="next-item"><div class="when">다음 3</div><b>"내 조건식" 카드에 필터 결과 표시</b><div style="font-size:12px;color:var(--muted);">지금은 봇 15:20 관문만 적용, 화면에는 표시 안 함</div></div>
-        <div class="next-item"><div class="when">다음 4</div><b>그림자 I에 "15:20 직전 40분 하락" 태그</b><div style="font-size:12px;color:var(--muted);">강의 후보 ① — 표본이 적어 보류, 실전 기록으로 쌓기</div></div>
-        <div class="next-item"><div class="when">다음 5</div><b>옛 명령줄 경로 정리 (main.py · swing_scanner)</b><div style="font-size:12px;color:var(--muted);">실전 GUI는 안 씀. 이름 겹침 같은 문제가 생기기 쉬운 곳</div></div>
+        <div class="next-item"><div class="when" style="color:var(--success,#34d399);">✅ 완료 12/11</div><b>대시보드 수익률을 새 조합으로 다시 계산</b><div style="font-size:12px;color:var(--muted);">신버전 백테스트 성적표 + 1천만·1억 잔고 비교(2024-01 시작)</div></div>
+        <div class="next-item"><div class="when" style="color:var(--success,#34d399);">✅ 완료 12/11</div><b>"내 조건식" 카드에 필터 결과 표시</b><div style="font-size:12px;color:var(--muted);">85점 이상이면 종가 필터 결과를 카드에 표시(⏸️ 사유)</div></div>
+        <div class="next-item"><div class="when" style="color:var(--success,#34d399);">✅ 완료 12/11</div><b>그림자 I에 "15:20 직전 40분 하락" 태그</b><div style="font-size:12px;color:var(--muted);">실전 규칙 vs 40분 하락 패스를 매일 기록 — 실전 30건 뒤 판단</div></div>
+        <div class="next-item"><div class="when" style="color:var(--success,#34d399);">✅ 완료 12/11</div><b>옛 명령줄 경로 정리 (main.py · swing_scanner)</b><div style="font-size:12px;color:var(--muted);">legacy/ 폴더로 보관 — 실행 경로는 GUI 하나만 남김</div></div>
         <div class="next-item"><div class="when">다음 6 · 2027-01-15</div><b>매수 비중 결정 (ATR 비중 · 공격 비중)</b><div style="font-size:12px;color:var(--muted);">그림자 H·I 결과와 함께 판단</div></div>
         <div class="next-item"><div class="when">다음 7 · 실전 30건 후</div><b>신버전 실전 vs 백테스트 점검</b><div style="font-size:12px;color:var(--muted);">맞지 않으면 해당 설정만 되돌림 (모든 새 조건은 설정으로 끌 수 있음)</div></div>
       </div>
