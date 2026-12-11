@@ -6,6 +6,7 @@
 import html
 import json
 import logging
+import os
 import re
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
