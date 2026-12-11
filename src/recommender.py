@@ -1929,7 +1929,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     # 2) 당일 거래대금 100억 이상 (소외주/잡주 원천 차단)
     # 3) 당일 양봉 필수 (ChagesRatio >= 0.0 & Close >= Open, 음봉 절대 매수 금지)
     # 4) 20일선 위 5% 이내 눌림목 지지 & 5일선-20일선 정배열
-    # 5) AI 종합 점수 90점 이상 엄격 컷오프 (미달 시 추천 없음: 100% 현금 보존)
+    # 5) AI 종합 점수 85점 이상 엄격 컷오프 (미달 시 추천 없음: 100% 현금 보존)
     closing_picked_codes = {cp['code'] for cp in closing_picks}
     swing_pool = common[
         (common['Marcap'] >= 3000 * 1e8) &     # 시총 3,000억 이상

@@ -5419,7 +5419,7 @@ def generate_html():
         <!-- 📖 퀀트 & 매매 용어 미니 사전 (접이식) -->
         <details style="margin-bottom: 14px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 10px; padding: 10px 14px;">
             <summary style="cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #93c5fd; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-                <span>📖 퀀트 &amp; 실전 매매 용어 미니 사전 (TP·SL·VWAP·RVOL·MFE·Sharpe·부트스트랩 등 23선)</span>
+                <span>📖 퀀트 &amp; 실전 매매 용어 미니 사전 (TP·SL·VWAP·RVOL·MFE·Sharpe·부트스트랩 등 22선)</span>
                 <span style="font-size: 0.76rem; color: #94a3b8; font-weight: 600;">▼ 클릭해서 펼치기</span>
             </summary>
             <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; font-size: 0.8rem; color: #cbd5e1; line-height: 1.45;">
@@ -5432,7 +5432,6 @@ def generate_html():
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#60a5fa;">시총회전율</b>: 당일 거래대금 ÷ 시가총액(%). 대형주(5조+)는 2% 이상, 중소형주는 5~25%가 탄력 있는 수급 구간입니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#60a5fa;">이격도 (20일 이격)</b>: 현재가가 20일 이동평균선에서 얼마나 멀리 떨어져 있는지(%). 너무 높으면(+18%↑) 단기 과열·되돌림 주의.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#fbbf24;">MFE / MAE (최고수익 / 최대물림)</b>: MFE는 보유 중 찍은 최고 수익률(익절 기회), MAE는 보유 중 가장 크게 빠진 폭(손절 참고치)입니다.</div>
-                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#fbbf24;">MDD (최대 낙폭)</b>: 계좌(또는 종목)가 고점 대비 가장 크게 하락한 비율. MDD가 작을수록 안전한 전략입니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#c084fc;">리스크 패리티 (스윙 0.70)</b>: 손절폭이 넓은 스윙(-3%)은 종가(-2%) 대비 비중을 70%로 줄여 1회 최대 손실 금액을 똑같이 맞춥니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#c084fc;">하프 켈리 &amp; 칼만 필터</b>: 최근 실전 승률과 손익비를 학습해 계좌 파산 없이 복리를 극대화하는 투자 비중(%)을 자동 계산합니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#f472b6;">S1 / S2 (캘린더 표기)</b>: S1은 15:20 종가베팅(오버나잇), S2는 2~5일 추세 스윙 전략을 의미합니다.</div>
