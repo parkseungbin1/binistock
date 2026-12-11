@@ -2404,6 +2404,22 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         if c.get('from_pullback') and not is_swing_operating_profit_positive(c['code']):
             logger.info(f"[스윙 경합 적자 기업 제외] {c.get('name', '')}({c['code']}): 최신 공시 영업이익 적자")
             return False
+        # [스윙 필터 2026-12-11] 상승끼 120일 · 1년 고점 -20% 이내 · 실적 5거래일 전 (매매봇 15:20 관문과 같은 계산)
+        try:
+            try:
+                from src.swing_filters import evaluate as _sf_eval
+            except ImportError:
+                from swing_filters import evaluate as _sf_eval
+            _sf = _sf_eval(c['code'], c.get('price', 0))
+            if _sf.get('earn_error'):
+                logger.warning(f"[스윙 실적 일정 확인 실패 — 실적 조건 없이 판단] {c.get('name', '')}({c['code']}): {_sf.get('earn_error')}")
+            if _sf.get('status') == 'block':
+                logger.info(f"[스윙 필터 제외] {c.get('name', '')}({c['code']}): {_sf.get('reason')}")
+                return False
+            if _sf.get('status') == 'error':
+                logger.warning(f"[스윙 필터 확인 실패 — 표시 없이 통과] {c.get('name', '')}({c['code']}): {_sf.get('reason')}")
+        except Exception as _sf_e:
+            logger.warning(f"[스윙 필터 예외 — 표시 없이 통과] {c.get('name', '')}({c['code']}): {_sf_e}")
         return True
 
     swing_picks = compete_swing_picks(
