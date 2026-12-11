@@ -507,7 +507,7 @@ def generate_html():
                         </tbody>
                     </table>
                 </div>
-                <div style="margin-top:4px; font-size:0.72rem; color:#94a3b8;">※ 1억도 수익률이 같게 나오는 건 백테스트가 호가 물량(슬리피지)을 따로 반영하지 않기 때문입니다. 1억이면 종가 1건이 약 2천만원이라, 거래대금이 작은 종목은 실제로는 조금 덜 나올 수 있습니다.</div>
+                <div style="margin-top:4px; font-size:0.72rem; color:#94a3b8;">※ 1억도 수익률이 같게 나오는 건 백테스트가 호가 물량(슬리피지)을 따로 반영하지 않기 때문입니다. 1억이면 종가 1건이 약 2천만원이라, 거래대금이 작은 종목은 실제로는 조금 덜 나올 수 있습니다. 아래 2023~2026 표의 종가베팅은 후보 기록이 있는 <b>2023-04-06부터</b> 계산했습니다.</div>
                 <div style="font-weight: 700; color: #f8fafc; margin: 10px 0 4px;">1) 구버전 → 신버전 (정규장 일봉 · 비용 0.3% 차감 · 종가 1건 자산의 20%, 스윙 1건 10% · 종가 1자리 + 스윙 2자리 · 복리)</div>
                 <div style="overflow-x: auto;">
                     <table style="width:100%; border-collapse:collapse; font-size:0.76rem; text-align:center;">
