@@ -61,5 +61,40 @@
   "mean": null,
   "total": 0
  },
- "updated": "2026-12-11 14:23"
+ "cand_side_d5_5to6": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "cand_side_d5_lt5": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "live_side_d5_5to6": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "live_bot_bought": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "live_bot_skipped": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "live_bot_skipped_dayblock": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "sw_bot_skipped": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "updated": "2026-12-11 16:01"
 }
