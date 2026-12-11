@@ -2746,6 +2746,20 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
                 _reasons.append(f"⚖️{_cap_why}(84점상한)")
             _hp_str = f"HTS 조건식 포착 → AI {CLOSING_MIN_SCORE}점+ 시 종가베팅 매수 · 스윙 심사 통과 시 스윙 경합 참가"
+            # [종가 필터 표시 2026-12-11] 기준점수 이상 조건식 종목도 종가 카드와 같은 필터 결과를 화면에 표시 (최종 판단은 매매봇 15:20 관문)
+            _cond_gap_d5_block = ''
+            if int(round(_score)) >= CLOSING_MIN_SCORE:
+                try:
+                    _cfr = _dash_cf.evaluate(_code, _close_p)
+                    if _cfr.get('status') == 'block':
+                        _cond_gap_d5_block = _cfr.get('reason', '')
+                        _reasons.append(f"⏸️{_cond_gap_d5_block}")
+                        _hp_str = f"⏸️ AI {int(round(_score))}점 · {_cond_gap_d5_block} — 종가 필터 관망 · 자동매수 안 함(봇 15:20에 다시 판단)"
+                        logger.info(f"[조건식 종가 필터 관망] {_name}({_code}): {_cond_gap_d5_block}")
+                    elif _cfr.get('status') == 'error':
+                        logger.warning(f"[조건식 종가 필터 확인 실패 — 표시 없이 통과] {_name}({_code}): {_cfr.get('reason')}")
+                except Exception as _cfe:
+                    logger.warning(f"[조건식 종가 필터 예외 — 표시 없이 통과] {_name}({_code}): {_cfe}")
 
             condition_picks.append({
                 'code': _code,
@@ -2782,6 +2796,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 'peak_time': _micro.get('peak_time', '15:15') if _micro else '15:15',
                 'closing_auction_diff': _micro.get('closing_auction_diff', 0.0) if _micro else 0.0,
                 'is_breakout': bool(_sr and (_sr.get('is_20_breakout') or _sr.get('is_60_breakout'))),
+                'gap_d5_block': _cond_gap_d5_block,
             })
 
         condition_picks.sort(key=lambda x: x['score'], reverse=True)
