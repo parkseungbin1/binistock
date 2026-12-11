@@ -5411,7 +5411,7 @@ def generate_html():
         <!-- 📖 퀀트 & 매매 용어 미니 사전 (접이식) -->
         <details style="margin-bottom: 14px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(96, 165, 250, 0.3); border-radius: 10px; padding: 10px 14px;">
             <summary style="cursor: pointer; font-weight: 800; font-size: 0.88rem; color: #93c5fd; list-style: none; display: flex; justify-content: space-between; align-items: center;">
-                <span>📖 퀀트 &amp; 실전 매매 용어 미니 사전 (TP·SL·VWAP·RVOL·MFE·리스크패리티 등 12선)</span>
+                <span>📖 퀀트 &amp; 실전 매매 용어 미니 사전 (TP·SL·VWAP·RVOL·MFE·Sharpe·부트스트랩 등 23선)</span>
                 <span style="font-size: 0.76rem; color: #94a3b8; font-weight: 600;">▼ 클릭해서 펼치기</span>
             </summary>
             <div style="margin-top: 10px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 8px; font-size: 0.8rem; color: #cbd5e1; line-height: 1.45;">
@@ -5429,6 +5429,15 @@ def generate_html():
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#c084fc;">하프 켈리 &amp; 칼만 필터</b>: 최근 실전 승률과 손익비를 학습해 계좌 파산 없이 복리를 극대화하는 투자 비중(%)을 자동 계산합니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#f472b6;">S1 / S2 (캘린더 표기)</b>: S1은 15:20 종가베팅(오버나잇), S2는 2~5일 추세 스윙 전략을 의미합니다.</div>
                 <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#f472b6;">AI 시장 안전점수 (0~100점)</b>: 점수가 높을수록 강세·안전장(60↑), 30점 미만은 패닉장으로 자동매수를 전면 차단합니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">Sharpe (샤프 지수)</b>: 흔들림 대비 수익 효율. 같은 20%를 벌어도 꾸준히 오른 쪽이 높습니다. 1↑ 좋음, 2↑ 아주 좋음. 비중을 키워도 Sharpe가 그대로면 실력이 아니라 판돈만 커진 것입니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">Calmar (칼마 비율)</b>: 수익 ÷ MDD. 최대로 빠졌던 폭 대비 얼마나 벌었는지 (예: 수익 30%, MDD 10% → 3).</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#34d399;">승률</b>: 이긴 거래의 비율 (10번 중 6번 이익 = 60%). 승률이 낮아도 PF가 높으면 흑자일 수 있습니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#60a5fa;">노출 · 배수 (총 투입 비중)</b>: 계좌 중 실제로 주식에 들어간 비율. 배수 2 = 종목당 비중을 2배로. 수익과 MDD가 거의 같이 커집니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#60a5fa;">종목점수 비중 가중</b>: AI 종목점수에 따라 살 금액을 깎는 장치(85~89점 80%, 90~94점 90%). 종가는 점수와 수익이 무관해 2026-12-11부터 꺼서 전부 100%, 스윙은 유지. 시장 리스크 점수로 정하는 총 투입률과는 별개입니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#fbbf24;">p값 · 순위상관</b>: 순위상관(-1~+1)은 점수가 높을수록 수익도 높은 경향이 있는지, p값은 그 결과가 우연일 확률. p가 0.05보다 작아야 진짜 관계로 봅니다.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#fbbf24;">신뢰구간 95%</b>: 진짜 평균이 들어 있을 가능성이 높은 범위. 아래쪽 끝도 플러스면 믿을 만한 수익입니다 (예: 스윙 97점↑ +1.5~6.2%).</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#fbbf24;">부트스트랩 · 워크포워드</b>: 부트스트랩: 지난 날들을 무작위로 섞어 가상 경로를 수천 번 만들어 운이 나빴을 때를 봄. 워크포워드: 앞 기간(2023~24)으로 규칙을 정하고 안 본 뒤 기간(2025~26)으로 시험.</div>
+                <div style="background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 7px;"><b style="color:#c084fc;">신용 · 미수 · 반대매매</b>: 빌린 돈으로 사는 방법. 미수는 증거금 40%로 최대 2.5배, 이틀 뒤(D+2)까지 못 갚으면 다음날 아침 하한가로 강제 매도(반대매매). 이 봇은 사용하지 않습니다.</div>
             </div>
         </details>
 
