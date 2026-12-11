@@ -3917,7 +3917,7 @@ def generate_html():
         .dpnl-mbtn.active {{ background: #10b981; color: #052e16; border-color: #34d399; }}
         .dpnl-dow {{
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(5, minmax(0, 1fr));  /* 긴 🔧 기록이 칸을 밀어내지 않게 (2026-12-11) */
             gap: 8px;
             text-align: center;
             font-size: 0.74rem;
@@ -3927,13 +3927,14 @@ def generate_html():
         }}
         .dpnl-grid {{
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat(5, minmax(0, 1fr));  /* 긴 🔧 기록이 칸을 밀어내지 않게 (2026-12-11) */
             gap: 8px;
         }}
         .dpnl-cell {{
             border-radius: 10px;
             padding: 9px 10px;
             min-height: 92px;
+            min-width: 0;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
