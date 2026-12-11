@@ -221,7 +221,7 @@ def _row_html(r, track):
     detail = f'<span class="tp-sub tp-why">{html.escape(r["detail"])}</span>' if r.get('detail') else ''
     sec = html.escape(str(r.get('sector') or ''))
     return (
-        f'<div class="tp-row{dim}" onclick="tpGo(\'{track}\')">'
+        f'<div class="tp-row{dim}" data-tpcode="{html.escape(str(r.get("code") or ""))}" onclick="tpGo(\'{track}\')">'
         f'<span class="tp-rank">{r["rank"]}</span>'
         f'<span class="tp-main"><b>{html.escape(str(r["name"]))}</b> <span class="tp-src">{r["src"]}</span>'
         f'<span class="tp-sub">{r["score"]}점{chg_s}{" · " + sec if sec else ""}</span>'
@@ -231,7 +231,7 @@ def _row_html(r, track):
     )
 
 
-def render_today_box_html(plan, ref_label, closing_track='closing'):
+def render_today_box_html(plan, ref_label, closing_track='closing', today=''):
     p = plan
     cl_off, sw_off = p['closing_off'], p['swing_off']
     if cl_off and sw_off:
@@ -287,11 +287,17 @@ def render_today_box_html(plan, ref_label, closing_track='closing'):
 .today-box .tp-sub {{ display: block; font-size: 0.74rem; color: #94a3b8; }}
 .today-box .tp-st {{ font-size: 0.74rem; font-weight: 700; text-align: right; white-space: nowrap; }}
 .today-box .tp-empty {{ font-size: 0.8rem; color: #94a3b8; padding: 6px 2px; }}
+.today-box .tp-realbar {{ font-size: 0.76rem; color: #94a3b8; margin: 6px 0 2px; }}
+.today-box .tp-realbtn {{ color: #60a5fa; cursor: pointer; font-weight: 700; margin-right: 8px; }}
+.today-box .tp-realform {{ display: none; margin-top: 4px; }}
+.today-box .tp-realform input[type=password] {{ padding: 4px 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.8rem; width: 150px; }}
+.today-box .tp-real {{ display: inline-block; margin-left: 6px; font-size: 0.7rem; font-weight: 800; color: #052e16; background: #34d399; border-radius: 6px; padding: 1px 6px; }}
+.today-box.tp-collapsed .tp-realbar {{ display: none; }}
 @media (max-width: 760px) {{ .today-box .tp-cols {{ grid-template-columns: 1fr; gap: 0; }} }}
 body.light-mode .today-box {{ background: #fff; }}
 body.light-mode .today-box .tp-row {{ background: #f8fafc; }}
 </style>
-<section class="today-box" id="today-box" aria-label="오늘의 매수 후보">
+<section class="today-box" id="today-box" data-today="{html.escape(today)}" aria-label="오늘의 매수 후보">
   <div class="tp-title">🏆 오늘의 매수 후보<span class="tp-when">{html.escape(ref_label)}</span><span class="tp-mini">{html.escape(mini)}</span><span class="tp-tog" onclick="tpToggle()">접기/펼치기</span></div>
   <div class="tp-note">매매봇과 같은 순서입니다. 봇은 15:20에 실시간 가격·필터로 한 번 더 확인하고, 막히면 대체 순위로 넘어갑니다.</div>
   {head}
@@ -299,6 +305,10 @@ body.light-mode .today-box .tp-row {{ background: #f8fafc; }}
     <div><div class="tp-sec">🎯 종가 자리 1개 (종가 + 조건식 경합)</div>{cl_body}</div>
     <div><div class="tp-sec">🌊 스윙 자리 2개</div>{sw_body}</div>
   </div>
+  <div class="tp-realbar"><span class="tp-realbtn" onclick="tpRealAsk()">🔒 실제 체결 보기</span><span id="tp-real-msg"></span>
+    <div class="tp-realform" id="tp-real-form"><input id="tp-real-pw" type="password" placeholder="손익 캘린더 비밀번호" onkeydown="if(event.key==='Enter') tpRealLoad();" />
+      <label style="margin-left:6px;"><input id="tp-real-rem" type="checkbox" checked /> 이 기기에서 기억</label>
+      <span class="tp-realbtn" style="margin-left:6px;" onclick="tpRealLoad()">확인</span></div></div>
 </section>
 <script>
 var TP_MAIN = ['closing', 'swing', 'condition'];
@@ -308,6 +318,65 @@ document.addEventListener('click', function(e) {{
   var b = document.getElementById('today-box');
   if (!t || !b || t.closest('#today-box')) return;
   if (TP_MAIN.indexOf(t.getAttribute('data-track')) >= 0) b.classList.remove('tp-collapsed'); else b.classList.add('tp-collapsed');
+}});
+var TP_RAW = 'https://raw.githubusercontent.com/parkseungbin1/binistock/main/data/live_buys.json';
+async function tpDecrypt(b64, pw) {{
+  if (!window.crypto || !window.crypto.subtle) throw new Error('HTTPS 환경에서만 볼 수 있습니다.');
+  var bin = atob(b64), raw = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+  var salt = raw.slice(0, 16), nonce = raw.slice(16, 32), tag = raw.slice(32, 64), ct = raw.slice(64);
+  var km = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+  var dk = new Uint8Array(await crypto.subtle.deriveBits({{name: 'PBKDF2', salt: salt, iterations: 100000, hash: 'SHA-256'}}, km, 512));
+  var mk = await crypto.subtle.importKey('raw', dk.slice(32, 64), {{name: 'HMAC', hash: 'SHA-256'}}, false, ['verify']);
+  var mi = new Uint8Array(32 + ct.length); mi.set(salt, 0); mi.set(nonce, 16); mi.set(ct, 32);
+  if (!(await crypto.subtle.verify('HMAC', mk, tag, mi))) throw new Error('비밀번호가 일치하지 않습니다.');
+  var pt = new Uint8Array(ct.length), bi = new Uint8Array(52); bi.set(dk.slice(0, 32), 0); bi.set(nonce, 32);
+  var dv = new DataView(bi.buffer);
+  for (var off = 0, c = 0; off < ct.length; off += 32, c++) {{
+    dv.setUint32(48, c, false);
+    var blk = new Uint8Array(await crypto.subtle.digest('SHA-256', bi));
+    for (var j = 0; j < 32 && off + j < ct.length; j++) pt[off + j] = ct[off + j] ^ blk[j];
+  }}
+  return new TextDecoder('utf-8').decode(pt);
+}}
+function tpRealMsg(t) {{ var m = document.getElementById('tp-real-msg'); if (m) m.textContent = t; }}
+function tpApplyReal(o) {{
+  var b = document.getElementById('today-box'); if (!b) return;
+  b.querySelectorAll('.tp-real').forEach(function(e) {{ e.remove(); }});
+  var today = b.getAttribute('data-today') || '';
+  var when = (o.updated_at || '').slice(11, 16);
+  if (!o.date || (today && o.date !== today)) {{ tpRealMsg('🤖 오늘 봇 체결 기록 아직 없음 (마지막 ' + String(o.date || '-').slice(5) + ')'); return; }}
+  var buys = o.buys || [], extra = [];
+  buys.forEach(function(x) {{
+    var rows = b.querySelectorAll('.tp-row[data-tpcode="' + x.code + '"]');
+    if (!rows.length) {{ extra.push(x.name + (x.track === 'SWING_TREND' ? '(스윙)' : '(종가)')); return; }}
+    rows.forEach(function(r) {{ var s = document.createElement('span'); s.className = 'tp-real'; s.textContent = '🤖 실제 체결'; var m = r.querySelector('.tp-main b'); (m || r).after(s); }});
+  }});
+  if (!buys.length) tpRealMsg('🤖 오늘 봇 체결 없음 (' + when + ' 기준)');
+  else tpRealMsg('🤖 오늘 봇 체결 ' + buys.length + '종목 (' + when + ' 기준)' + (extra.length ? ' · 후보 밖: ' + extra.join(', ') : ''));
+  var f = document.getElementById('tp-real-form'); if (f) f.style.display = 'none';
+}}
+function tpRealAsk() {{ var f = document.getElementById('tp-real-form'); if (f) {{ f.style.display = 'block'; var i = document.getElementById('tp-real-pw'); if (i) i.focus(); }} }}
+async function tpRealLoad(saved) {{
+  var auto = typeof saved === 'string';
+  var inp = document.getElementById('tp-real-pw');
+  var pw = auto ? saved : (inp ? inp.value.trim() : '');
+  if (!pw) {{ tpRealMsg('비밀번호를 입력해 주세요.'); return; }}
+  tpRealMsg('확인 중...');
+  try {{
+    var r = await fetch(TP_RAW + '?t=' + Date.now(), {{cache: 'no-store'}});
+    if (!r.ok) {{ tpRealMsg('🤖 봇 체결 기록 파일이 아직 없습니다.'); return; }}
+    var j = JSON.parse(await r.text());
+    var o = JSON.parse(await tpDecrypt(j.payload, pw));
+    if (!auto) {{ var rem = document.getElementById('tp-real-rem'); if (rem && rem.checked) {{ try {{ localStorage.setItem('binistock_pnl_pw', pw); }} catch (e) {{}} }} }}
+    tpApplyReal(o);
+  }} catch (e) {{
+    if (auto) {{ try {{ localStorage.removeItem('binistock_pnl_pw'); }} catch (_) {{}} tpRealMsg(''); }}
+    else tpRealMsg('❌ ' + (e.message || '확인 실패'));
+  }}
+}}
+document.addEventListener('DOMContentLoaded', function() {{
+  try {{ var sp = localStorage.getItem('binistock_pnl_pw'); if (sp) tpRealLoad(sp); }} catch (e) {{}}
 }});
 function tpGo(track) {{
   var btn = document.querySelector('.nav-big-btn[data-track="' + track + '"]') || document.querySelector('[data-track="' + track + '"]');

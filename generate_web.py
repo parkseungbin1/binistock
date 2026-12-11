@@ -590,7 +590,7 @@ def generate_html():
         if card_theme in ('theme-closing', 'theme-condition') and price:
             # 실전 봇 종가 청산 규칙과 같게 표시 (2026-12-11): NXT +3% 선익절 / 09:00:15 전량
             t1, t1_label = int(round(price * 1.03)), 'NXT 선익절 (+3%)'
-            t2_label, t2_val = '미체결 시 전량', '09:00:15 시장가'
+            t2_label, t2_val = '미체결 시 전량', '09:00:15'  # 휴대폰 3칸에서 넘치지 않게 시각만 (시장가는 카드 아래 줄에 표기)
         rec_date_html = pick.get('rec_date_html', '')
 
         reason = pick.get('reason', '오후 15:10 메이저 수급 집중 및 익일 갭상승 확률 극대화 종목')
@@ -859,7 +859,7 @@ def generate_html():
             event=(event_intel or {}).get('overnight_risk', {}), weekday=now_kst.weekday(), closing_ready=_tp_ready,
         )
         _tp_label = f"{closing_ref_date[5:]} 15:10 확정" if (_tp_ready and closing_picks and (not _tp_today or hm_kst >= 1510)) else f"{now_kst.strftime('%m-%d %H:%M')} 갱신"
-        today_box_html = render_today_box_html(_tp_plan, _tp_label)
+        today_box_html = render_today_box_html(_tp_plan, _tp_label, today=closing_ref_date or today_str_kst)  # 🔒 실제 체결 대조 날짜
     except Exception as _tp_err:
         print(f"오늘의 매수 후보 상자 생성 실패: {_tp_err}")
         today_box_html = ""
