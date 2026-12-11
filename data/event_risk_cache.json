@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11 15:40:19",
+  "updated_at": "2026-12-11 15:46:39",
   "overnight_risk": {
     "score": 20,
     "level": "YELLOW",
@@ -95,6 +95,27 @@
   ],
   "burn_catalysts": [
     {
+      "corp_name": "SIMPAC",
+      "ratio_pct": 5.26,
+      "burn_date": "2026-12-17",
+      "d_day": 6,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.26% 소각 예정 (D-6)",
+      "code": "009160",
+      "ai_score": 87,
+      "ai_verdict": "🟢 진입유효",
+      "price": 5710,
+      "day_chg_pct": -0.17,
+      "val_eok": 17.3,
+      "disp20_pct": 5.1,
+      "first_seen_date": "2026-12-11",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "제일연마",
       "ratio_pct": 6.46,
       "burn_date": "2026-12-29",
@@ -148,7 +169,7 @@
       "ai_verdict": "🟡 관망",
       "price": 5440,
       "day_chg_pct": 2.64,
-      "val_eok": 12.2,
+      "val_eok": 12.3,
       "disp20_pct": 8.2,
       "first_seen_date": "2026-12-07",
       "cum_ret_pct": 6.04,
@@ -180,13 +201,18 @@
     }
   ],
   "burn_track_summary": {
-    "total": 9,
+    "total": 10,
     "wins": 8,
-    "win_rate": 88.9,
-    "avg_ret": 3.57,
-    "avg_mfe": 6.06
+    "win_rate": 80.0,
+    "avg_ret": 3.21,
+    "avg_mfe": 5.46
   },
   "stock_boost_map": {
+    "SIMPAC": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.26% 소각 예정 (D-6)",
+      "reason": "자사주 시총 5.26% 영구소각 호재"
+    },
     "제일연마": {
       "boost_score": 7,
       "tag": "🔥 시총 6.46% 소각 예정 (D-18)",

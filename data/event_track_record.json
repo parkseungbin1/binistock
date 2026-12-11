@@ -133,5 +133,20 @@
     "cum_ret_pct": -1.71,
     "max_ret_pct": 0.17,
     "status": "TRACKING"
+  },
+  "SIMPAC_2026-12-17": {
+    "corp_name": "SIMPAC",
+    "code": "009160",
+    "burn_date": "2026-12-17",
+    "ratio_pct": 5.26,
+    "first_seen_date": "2026-12-11",
+    "first_seen_price": 5710,
+    "initial_ai_score": 87,
+    "latest_date": "2026-12-11",
+    "latest_price": 5710,
+    "latest_ai_score": 87,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
+    "status": "TRACKING"
   }
 }
