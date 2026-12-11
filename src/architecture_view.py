@@ -10,7 +10,7 @@ import os
 
 
 def build_architecture_document_html() -> str:
-    """독립 iframe srcdoc용 순수 CSS/JS 4탭 인터랙티브 아키텍처 문서 생성"""
+    """독립 iframe srcdoc용 순수 CSS/JS 5탭(④ 버전 비교·다음 단계 포함) 인터랙티브 아키텍처 문서 생성"""
     return r"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -82,6 +82,15 @@ def build_architecture_document_html() -> str:
     border: 1px solid var(--border); background: var(--card); color: var(--fg); transition: 0.15s;
   }
   .tab-btn:hover { border-color: var(--primary); }
+  .ver-table { width:100%; border-collapse:collapse; font-size:13px; }
+  .ver-table th, .ver-table td { border:1px solid var(--border); padding:7px 9px; vertical-align:top; text-align:left; }
+  .ver-table th { background:var(--bg); font-weight:800; }
+  .ver-table td.old { color:var(--muted); }
+  .ver-table td.new { color:var(--fg); font-weight:600; }
+  .ver-table tr.grp td { background:var(--bg); font-weight:800; color:var(--primary); }
+  .ver-tag { display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; border:1px solid var(--border); margin-left:4px; }
+  .next-item { border:1px solid var(--border); border-radius:10px; padding:10px 12px; background:var(--card); }
+  .next-item .when { font-size:11px; color:var(--warning); font-weight:700; }
   .tab-btn.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
   .grid-main { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 16px; align-items: start; }
   @media (max-width: 1100px) { .grid-main { grid-template-columns: 1fr; } }
@@ -140,6 +149,7 @@ def build_architecture_document_html() -> str:
         <span class="badge badge-primary">DEV ONLY · CODE-VERIFIED</span>
         <span class="badge mono">Stock-News-and-Schedule ↔ kiwoom-auto-trader</span>
         <span class="badge badge-ok mono">15 Kiwoom TRs · 15 JSON · 5-Track · 10-Stage SM</span>
+        <span class="badge badge-primary mono">v2026-12-11 · 종가·스윙 필터</span>
       </div>
       <h1>BiniStock 통합 시스템 아키텍처 구성도</h1>
       <p class="sub">각 다이어그램의 노드를 클릭하면 우측 인스펙터에서 실제 TR 코드·파일 경로·락·안전장치 스펙을 확인할 수 있습니다.</p>
@@ -149,6 +159,7 @@ def build_architecture_document_html() -> str:
       <button id="tab-infra" class="tab-btn" onclick="switchTab('infra')">① 인프라 구성도</button>
       <button id="tab-data" class="tab-btn" onclick="switchTab('data')">② 데이터 구성도</button>
       <button id="tab-app" class="tab-btn" onclick="switchTab('app')">③ 어플리케이션 구성도</button>
+      <button id="tab-version" class="tab-btn" onclick="switchTab('version')">④ 버전 비교 · 다음 단계</button>
       <button class="zbtn" onclick="document.body.classList.toggle('light')" title="다크/라이트 전환">🌓 테마</button>
     </div>
   </div>
@@ -578,6 +589,33 @@ def build_architecture_document_html() -> str:
             </svg>
           </div>
 
+
+          <!-- 4. VERSION (구 → 신) -->
+          <div id="view-version" class="hidden" style="min-width:920px;padding:6px 4px;">
+            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">기준일 <b style="color:var(--fg);">2026-12-11</b> · 구버전 = 2026-12-10까지 · 신버전 = 오늘 반영(봇 재시작 후 적용). 숫자는 2023-04~2026-12 정규장 일봉 백테스트, 비용 0.3% 포함.</p>
+            <table class="ver-table">
+              <tr><th style="width:17%;">항목</th><th style="width:27%;">구버전</th><th style="width:33%;">신버전</th><th>파일 · 설정</th></tr>
+              <tr class="grp"><td colspan="4">🎯 종가베팅 (15:20 매수 → 다음 날 09:00 매도)</td></tr>
+              <tr><td>지수 조건</td><td class="old">코스피·코스닥 <b>둘 다</b> 20일선 위</td><td class="new">코스닥만 20일선 위</td><td class="mono">CLOSING_INDEX_MA20_MODE=kosdaq</td></tr>
+              <tr><td>점수 기준</td><td class="old">90점 (완화장 85점, 실제로는 대시보드 90점 고정)</td><td class="new">항상 85점</td><td class="mono">MIN_CLOSING_AI_SCORE · CLOSING_MIN_SCORE</td></tr>
+              <tr><td>상승끼 제외</td><td class="old">없음</td><td class="new">과거 224거래일 +5% 다음 날 시가 갭 평균이 마이너스(2회↑)면 제외</td><td class="mono">closing_filters · CLOSING_GAP_LOOKBACK_DAYS</td></tr>
+              <tr><td>과열 방지</td><td class="old">없음</td><td class="new">5일선 이격 6% 이하 (코스피 60일 -5%↓ 하락장이면 4%)</td><td class="mono">CLOSING_D5_MAX_PCT(_BEAR)</td></tr>
+              <tr><td>추세 조건</td><td class="old">없음</td><td class="new">15:20 현재가가 5일선 위 + 120일선 위</td><td class="mono">CLOSING_REQUIRE_MA5 / MA120</td></tr>
+              <tr><td>걸렸을 때</td><td class="old">-</td><td class="new">대시보드: 관망 표시 후 다음 통과 종목을 카드로 · 봇: 대체 후보(최대 3) 심사, 없으면 자리 비움 · 조회 실패는 알리고 진행</td><td class="mono">recommender · position_manager</td></tr>
+              <tr><td>성과 (1건 평균)</td><td class="old">-0.02% · PF 0.98 · 4년 402건</td><td class="new">+0.77% · PF 2.66 · 4년 218건 · 하락장 +1.50%</td><td class="mono">docs/reports/종가베팅_현재상태_재점검</td></tr>
+              <tr class="grp"><td colspan="4">🚀 스윙 (15:20 매수 → 최대 5일)</td></tr>
+              <tr><td>지수 조건</td><td class="old">두 지수 20·60일선 위</td><td class="new">그대로</td><td class="mono">SWING_REQUIRE_INDEX_MA20/60</td></tr>
+              <tr><td>상승끼 제외</td><td class="old">없음</td><td class="new">과거 120거래일 기준 (224일은 2022 검증에서 나빠서 안 씀)</td><td class="mono">swing_filters · SWING_GAP_LOOKBACK_DAYS</td></tr>
+              <tr><td>1년 고점 위치</td><td class="old">없음</td><td class="new">1년(250일) 최고가 대비 -20% 이내만</td><td class="mono">SWING_NEAR_HIGH_PCT=20</td></tr>
+              <tr><td>실적 발표</td><td class="old">없음</td><td class="new">작년 같은 시기 기준 5거래일 안에 잠정실적 예상이면 신규 매수 안 함 (DART I002)</td><td class="mono">SWING_EARNINGS_BLOCK_DAYS=5</td></tr>
+              <tr><td>성과 (1건 평균)</td><td class="old">+0.47% · PF 1.29 · 2022 검증 -0.94%</td><td class="new">+0.97% · PF 1.68 · 2022 검증 +0.35%</td><td class="mono">docs/reports/2단계_스윙개선</td></tr>
+              <tr class="grp"><td colspan="4">💰 자금 배분</td></tr>
+              <tr><td>종목당 금액</td><td class="old">총 투입금 ÷ (보유+당일 통과 종목 수, 최소 2·최대 3) · 스윙 ×0.70 — 15:10에 고정</td><td class="new">15:20에 종가 자리가 지수·필터로 비고 대체도 없으면 남은 종목 금액을 다시 나눔 (예: ÷3 → ÷2, 상한 총투입금 절반)</td><td class="mono">alloc_divisor · REALLOC_ON_FILTER_SKIP</td></tr>
+              <tr class="grp"><td colspan="4">🧩 종가와 스윙은 맞는 조건이 다름</td></tr>
+              <tr><td>추세 조건</td><td class="old" colspan="2">종가 = <b>120일선 위 + 5일선 위</b> (1년 고점 근처는 하룻밤 보유에 오히려 나쁨) · 스윙 = <b>1년 고점 -20% 이내</b> (강한 종목의 눌림)</td><td class="mono">-</td></tr>
+            </table>
+          </div>
+
           <!-- 3. APPLICATION -->
           <div id="view-app" class="hidden" style="min-width:1060px;">
             <svg viewBox="0 0 1240 760" style="width:100%;height:auto;" xmlns="http://www.w3.org/2000/svg">
@@ -650,7 +688,7 @@ def build_architecture_document_html() -> str:
                 <text x="668" y="235" font-size="12" fill="var(--muted)">  - 25s 폴링 → 15:19 재채점 → 15:27 폴백</text>
                 <text x="668" y="253" font-size="12" fill="var(--muted)">  - 누락 HTS 45s 초고속 채점</text>
                 <text x="668" y="275" font-size="12" fill="var(--warning)">• 4단계 리스크 컷오프</text>
-                <text x="668" y="293" font-size="12" fill="var(--muted)">  ≤40(85/82) · 41~60(90/85)</text>
+                <text x="668" y="293" font-size="12" fill="var(--muted)">  ≤40(85/82) · 41~60(85/85)</text>
                 <text x="668" y="311" font-size="12" fill="var(--muted)">  61~70(종가95·30%) · &gt;70(차단)</text>
                 <text x="668" y="331" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙×0.70, 125%스킵)</text>
                 <text x="668" y="351" font-size="12" fill="var(--muted)">• is_non_stock_instrument() 2중차단</text>
@@ -662,12 +700,12 @@ def build_architecture_document_html() -> str:
                 <text x="954" y="217" font-size="12" fill="var(--muted)">• src/position_manager.py (RLock)</text>
                 <text x="954" y="235" font-size="12" fill="var(--muted)">• 슬롯: 종가 1 + 스윙 2 = 총 3</text>
                 <text x="954" y="253" font-size="12" fill="var(--muted)">• 시드 감응: &lt;1천만(일괄) / ≥1천만(분할)</text>
-                <text x="954" y="275" font-size="12" fill="var(--error)">• 진입 게이트: 위험종목 차단 · 수급 등</text>
+                <text x="954" y="275" font-size="12" fill="var(--error)">• 진입 게이트: 위험종목·종가/스윙 필터·수급</text>
                 <text x="954" y="295" font-size="12" fill="var(--muted)">• 청산: 08:00 NXT(+3%)·09:00:15</text>
                 <text x="954" y="313" font-size="12" fill="var(--muted)">  스윙 러너C: +6% 50% → -8% 트레일(60일)·조기BE</text>
                 <text x="954" y="335" font-size="12" fill="var(--warning)">• 가드: 09:00~05 휩소유예·15초확정</text>
                 <text x="954" y="355" font-size="12" fill="var(--muted)">  비상손절(-3.5%/-4.5%) 즉시우회</text>
-                <text x="954" y="375" font-size="12" fill="var(--error)">• 지수조건: 스윙 20·60일선 · 종가 20일선</text>
+                <text x="954" y="375" font-size="12" fill="var(--error)">• 지수: 스윙 두지수 20·60일선 · 종가 코스닥 20일선</text>
                 <text x="954" y="395" font-size="12" fill="var(--warning)">• 종가: 나스닥선물 하락일 비중 50%</text>
               </g>
               <g class="arch-node" data-id="app-b-api" onclick="selectNode('app-b-api')">
@@ -819,6 +857,21 @@ def build_architecture_document_html() -> str:
     </div>
   </div>
 
+  <div id="panel-version" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+    <div class="card" style="padding:14px 16px;">
+      <div class="card-head"><h3 class="card-title">🗺️ 다음 단계 (순서대로)</h3><span class="mono" style="font-size:12px;color:var(--muted);">2026-12-11 기준</span></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
+        <div class="next-item"><div class="when">다음 1 · 바로</div><b>봇 재시작 후 첫 매매일 확인</b><div style="font-size:12px;color:var(--muted);">15:10 필터 미리 받기 로그 · 15:20 [종가 필터]/[스윙 필터] 텔레그램 · 예산 다시 나누기 로그</div></div>
+        <div class="next-item"><div class="when">다음 2 · 4단계</div><b>대시보드 수익률을 새 조합으로 다시 계산</b><div style="font-size:12px;color:var(--muted);">종가·스윙 성과 표·시뮬레이션을 신버전 규칙 기준으로 교체</div></div>
+        <div class="next-item"><div class="when">다음 3</div><b>"내 조건식" 카드에 필터 결과 표시</b><div style="font-size:12px;color:var(--muted);">지금은 봇 15:20 관문만 적용, 화면에는 표시 안 함</div></div>
+        <div class="next-item"><div class="when">다음 4</div><b>그림자 I에 "15:20 직전 40분 하락" 태그</b><div style="font-size:12px;color:var(--muted);">강의 후보 ① — 표본이 적어 보류, 실전 기록으로 쌓기</div></div>
+        <div class="next-item"><div class="when">다음 5</div><b>옛 명령줄 경로 정리 (main.py · swing_scanner)</b><div style="font-size:12px;color:var(--muted);">실전 GUI는 안 씀. 이름 겹침 같은 문제가 생기기 쉬운 곳</div></div>
+        <div class="next-item"><div class="when">다음 6 · 2027-01-15</div><b>매수 비중 결정 (ATR 비중 · 공격 비중)</b><div style="font-size:12px;color:var(--muted);">그림자 H·I 결과와 함께 판단</div></div>
+        <div class="next-item"><div class="when">다음 7 · 실전 30건 후</div><b>신버전 실전 vs 백테스트 점검</b><div style="font-size:12px;color:var(--muted);">맞지 않으면 해당 설정만 되돌림 (모든 새 조건은 설정으로 끌 수 있음)</div></div>
+      </div>
+    </div>
+  </div>
+
   <div id="panel-app" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
     <div class="card">
       <div class="card-head"><h3 class="card-title">07:35 ~ 20:05 KST 10단계 시간대별 상태머신 &amp; 방어 가드</h3><span class="mono" style="font-size:12px;color:var(--error);">position_manager.py</span></div>
@@ -829,7 +882,7 @@ def build_architecture_document_html() -> str:
         <div class="state-card" style="border-color:var(--warning);"><div class="mono" style="font-weight:700;color:var(--warning);">④ 09:00:15</div><div style="font-weight:700;">종가 전량청산</div><div style="font-size:11px;color:var(--muted);">보유 1일↑ 종가베팅 잔량 KRX 시장가 전량 청산</div></div>
         <div class="state-card" style="border-color:var(--warning);"><div class="mono" style="font-weight:700;color:var(--warning);">⑤ 09:00:15~04:59</div><div style="font-weight:700;">5분 휩소 유예</div><div style="font-size:11px;color:var(--muted);">일반손절 유예, 비상손절(-3.5%/-4.5%)·보호선 즉시우회</div></div>
         <div class="state-card" style="border-color:var(--success);"><div class="mono" style="font-weight:700;color:var(--success);">⑥ 09:05~15:30</div><div style="font-weight:700;">정규장 0.1s WS</div><div style="font-size:11px;color:var(--muted);">일반손절 15초 연속이탈 확인, 09:00~30 조건WS 억제</div></div>
-        <div class="state-card" style="border-color:var(--primary);"><div class="mono" style="font-weight:700;color:var(--primary);">⑦ 15:13~15:29</div><div style="font-weight:700;">시드 감응형 진입</div><div style="font-size:11px;color:var(--muted);">15:19 재채점→15:27 폴백 · 위험종목 차단(2등 대체) · 스윙 지수20·60일선 · 종가 지수20일선 · NQ하락 종가 50%</div></div>
+        <div class="state-card" style="border-color:var(--primary);"><div class="mono" style="font-weight:700;color:var(--primary);">⑦ 15:13~15:29</div><div style="font-weight:700;">시드 감응형 진입</div><div style="font-size:11px;color:var(--muted);">15:19 재채점→15:27 폴백 · 위험종목 차단(2등 대체) · 스윙 지수20·60일선+필터(상승끼120·1년고점·실적) · 종가 코스닥20일선+필터(상승끼224·이격·5/120일선) · 빈자리 예산 재배분 · NQ하락 종가 50%</div></div>
         <div class="state-card"><div class="mono" style="font-weight:700;color:var(--c1);">⑧ 15:35~15:45</div><div style="font-weight:700;">마감 대사·확정</div><div style="font-size:11px;color:var(--muted);">웹 트랙레코드 확정 + ka10073 7일 실현손익 리포트</div></div>
         <div class="state-card" style="border-color:var(--c5);"><div class="mono" style="font-weight:700;color:var(--c5);">⑨ 16:00~19:59</div><div style="font-weight:700;">야간 지정가(3s)</div><div style="font-size:11px;color:var(--muted);">SOR→NXT 60s 쿨다운, pending_ah_tp1_qty 보호</div></div>
         <div class="state-card" style="border-color:var(--error);"><div class="mono" style="font-weight:700;color:var(--error);">⑩ 19:48~19:53</div><div style="font-weight:700;">야간 글로벌 방어</div><div style="font-size:11px;color:var(--muted);">NQ=F≤-1.5%·VIX·16악재 → cur*0.997 지정가 청산</div></div>
@@ -865,8 +918,8 @@ const NODE_DATA = {
   'data-in-macro': { badge: '데이터 ①', title: '글로벌 거시 · 이벤트 · 수급', desc: 'NQ=F, ^TNX, SOX, VIX, FX, CNN F&G, AwakePlus 섹터 수급을 수집합니다.', files: 'src/risk_score.py · crawler.py', proto: '@lru_cache(32) + 3중 폴백', points: ['장애 시 안전한 중립값 폴백'] },
   'data-in-dart': { badge: '데이터 ①', title: 'DART 공시 · 26종 위험필터', desc: '유상증자·CB/BW·감자·거래정지 등 26개 toxic_keywords와 뉴스 촉매를 판별합니다.', files: 'src/disclosure.py · recommender.py', proto: 'OpenDART + Naver News(30)', points: ['T1/5 7일, T2/4 14일 위험공시 차단'] },
   'data-in-kw': { badge: '데이터 ①', title: '키움 실전 실시간 스트림', desc: '계좌·진성기관(ka10059)·프로그램(ka90008)·5분봉(ka10080)·조건식을 수집합니다.', files: 'kiwoom-auto-trader/src/kiwoom_api.py', proto: '14 TRs + WSS', points: ['프로그램 30분 순매수 -5억 이하 차단'] },
-  'data-proc-risk': { badge: '데이터 ②', title: 'AI Risk Score v2.0 (10-Factor)', desc: '10개 지표 + 국장 디커플링 +8점으로 0~100점 리스크와 4단계 레짐을 판정합니다.', files: 'src/risk_score.py · config.py', proto: 'compute_risk_score()', points: ['≤40(85/82)·41~60(90/85)·61~70(95/30%)·>70(차단)'] },
-  'data-proc-5track': { badge: '데이터 ②', title: '5-Track + 조건식(+4) 채점', desc: 'Track 1~5 채점, 일반 스윙·눌림 점수 경합, 더블컨펌(+4.0) 및 공통 캡(74/84)을 적용합니다.', files: 'src/recommender.py', proto: '100점 정량 수식', points: ['위험공시/F뉴스 74캡, 이격/SR 84캡', '스윙 심사 대상 = 거래대금 상위45 + 내 조건식 종목 (기준 동일)', '일반 스윙과 눌림이 점수순 경합, 섹터 중복 제외 TOP3', '눌림 중 기준봉 종가 대비 -10% 이상 빠지면 제외'] },
+  'data-proc-risk': { badge: '데이터 ②', title: 'AI Risk Score v2.0 (10-Factor)', desc: '10개 지표 + 국장 디커플링 +8점으로 0~100점 리스크와 4단계 레짐을 판정합니다.', files: 'src/risk_score.py · config.py', proto: 'compute_risk_score()', points: ['≤40(85/82)·41~60(85/85)·61~70(95/30%)·>70(차단) — 종가 85점 상시(2026-12-11)'] },
+  'data-proc-5track': { badge: '데이터 ②', title: '5-Track + 조건식(+4) 채점', desc: 'Track 1~5 채점, 일반 스윙·눌림 점수 경합, 더블컨펌(+4.0) 및 공통 캡(74/84)을 적용합니다.', files: 'src/recommender.py', proto: '100점 정량 수식', points: ['위험공시/F뉴스 74캡, 이격/SR 84캡', '스윙 심사 대상 = 거래대금 상위45 + 내 조건식 종목 (기준 동일)', '일반 스윙과 눌림이 점수순 경합, 섹터 중복 제외 TOP3', '눌림 중 기준봉 종가 대비 -10% 이상 빠지면 제외', '종가 카드: 85점↑ + 종가 필터 통과 종목만 (걸리면 관망, 다음 종목이 카드로)', '스윙 경합: 스윙 필터(상승끼120·1년고점-20%·실적) 통과 종목만'] },
   'data-proc-kelly': { badge: '데이터 ②', title: 'Kalman-Kelly & 방식 C', desc: '칼만 필터 승률/손익비 추정으로 [25%~72%] 투입비중과 종목별 예산을 산출합니다.', files: 'src/kalman_kelly.py', proto: 'Prior(0.73, P=0.04)', points: ['일평균 수익률로 상관손실 과증폭 방지', '웹·봇 kalman_kelly.py 사본 2개 분기 (검증 동결 후 단일화 예정)', '리스크 점수 경로 3종(웹 표시·추천엔진 pre_ai_risk·봇 15:27 폴백) 혼재'] },
   'data-proc-track': { badge: '데이터 ②', title: '트랙레코드 & 체결 대사', desc: '15:35 확정 가드와 ka10073+kt00007 부분합 중복제거를 수행합니다.', files: 'src/track_record.py · position_manager.py', proto: '>=15:35 KST 확정', points: ['10일 손절종목 재진입 쿨다운'] },
   'data-st-track': { badge: '데이터 ③', title: '웹 트랙레코드 · 메타 (6종)', desc: '종가/스윙/조건식 성과와 시황 메타를 Atomic JSON + Git 커밋으로 보관합니다.', files: 'Stock-News-and-Schedule/data/*.json', proto: 'Atomic + Git [skip ci]', points: ['종가 30d / 스윙 35d / 조건식 60건'] },
@@ -883,14 +936,14 @@ const NODE_DATA = {
   'app-a-tr': { badge: 'APP A · 검증', title: '트랙레코드 3종', desc: '15:35 이후 일봉으로만 당일 성과를 확정하고 승리 섹터를 피드백합니다.', files: 'src/track_record.py · swing_track_record.py', proto: '>=15:35 확정 가드', points: ['장중 조기확정 차단'] },
   'app-a-web': { badge: 'APP A · 전달', title: 'PWA 빌더 & 암호화 탭', desc: 'dist/index.html, 일별손익 암호화, 개발자 아키텍처 암호화 탭을 빌드합니다.', files: 'generate_web.py · src/architecture_view.py', proto: 'Static Site + PBKDF2', points: ['DashboardClient 파싱 호환 보장'] },
   'app-b-ui': { badge: 'APP B · UI', title: 'PyQt 데스크톱 GUI', desc: '단일 인스턴스 Mutex와 1s/5s 타이머로 매매 루프를 제어합니다.', files: 'main_gui.py · src/gui/app_window.py', proto: 'Qt Main Thread', points: ['수동 매수·긴급 전량청산'] },
-  'app-b-dc': { badge: 'APP B · 시그널', title: 'DashboardClient & 스캐너', desc: '라이브 파싱, 15:19 실체결가 재채점, 로컬 폴백(125s/45s), 4단계 컷오프, 방식 C 배분을 담당합니다.', files: 'src/dashboard_client.py · swing_scanner.py', proto: 'Live → 15:19 Rerank → Local Fallback', points: ['비보통주 2중 차단', '15:19 종가 후보군 실시간 재정렬', '내 조건식 종목은 종가 후보와 점수 경합'] },
-  'app-b-pm': { badge: 'APP B · 상태머신', title: 'SwingPositionManager', desc: '07:35~20:05 10단계 상태머신과 종가 1 + 스윙 2 슬롯을 총괄합니다.', files: 'src/position_manager.py · config.py', proto: 'RLock 직렬화', points: ['5분 휩소유예 vs 비상손절(-3.5%/-4.5%) 즉시우회', '15초 연속 손절 확인', '자동매수 차단: 거래정지·정리매매·관리·투자환기·투자경고·투자위험·단기과열', '스윙 자동매수는 코스피·코스닥 둘 다 20일선·60일선 위일 때만', '종가베팅 자동매수는 코스피·코스닥 둘 다 20일선 위일 때만', '위험 종목으로 1등이 막히면 같은 트랙 2등으로 대체', '스윙 손절: 산 다음 거래일 하루만 -4%, 이후 -3%', '종가베팅: 나스닥 선물 하락일에는 투자비중 50%'] },
+  'app-b-dc': { badge: 'APP B · 시그널', title: 'DashboardClient & 스캐너', desc: '라이브 파싱, 15:19 실체결가 재채점, 로컬 폴백(125s/45s), 4단계 컷오프, 방식 C 배분을 담당합니다.', files: 'src/dashboard_client.py · swing_scanner.py', proto: 'Live → 15:19 Rerank → Local Fallback', points: ['비보통주 2중 차단', '15:19 종가 후보군 실시간 재정렬', '내 조건식 종목은 종가 후보와 점수 경합', '계획에 alloc_divisor(15:10 나눗수) 저장 → 15:20 빈자리 재배분에 사용'] },
+  'app-b-pm': { badge: 'APP B · 상태머신', title: 'SwingPositionManager', desc: '07:35~20:05 10단계 상태머신과 종가 1 + 스윙 2 슬롯을 총괄합니다.', files: 'src/position_manager.py · config.py', proto: 'RLock 직렬화', points: ['5분 휩소유예 vs 비상손절(-3.5%/-4.5%) 즉시우회', '15초 연속 손절 확인', '자동매수 차단: 거래정지·정리매매·관리·투자환기·투자경고·투자위험·단기과열', '스윙 자동매수는 코스피·코스닥 둘 다 20일선·60일선 위일 때만', '종가베팅 자동매수는 코스닥 20일선 위일 때만 (2026-12-11, 예전: 두 지수)', '종가 필터: 상승끼 224일 · 5일선 이격 6%(하락장 4%) · 현재가 5일선·120일선 위 → 걸리면 대체 후보', '스윙 필터: 상승끼 120일 · 1년 고점 -20% 이내 · 실적 5거래일 전 금지 → 걸리면 대체 후보', '종가 자리가 비면 남은 종목 예산 다시 나눔(최소 ÷2)', '위험 종목으로 1등이 막히면 같은 트랙 2등으로 대체', '스윙 손절: 산 다음 거래일 하루만 -4%, 이후 -3%', '종가베팅: 나스닥 선물 하락일에는 투자비중 50%'] },
   'app-b-api': { badge: 'APP B · API', title: 'KiwoomRealClient & WSClient', desc: '12 REST TR과 상시/단발 WebSocket을 유량제어·토큰자동갱신과 함께 제공합니다.', files: 'src/kiwoom_api.py', proto: '1.15s 계좌 / No Retry 주문', points: ['SOR→NXT 지정가 전용'] },
   'app-b-infra': { badge: 'APP B · 영속', title: '원자적 원장 · 대사 · 미러', desc: 'Atomic JSON, ka10073 대사, PBKDF2 암호화 텔레메트리, 텔레그램 알림을 처리합니다.', files: 'src/notifier.py · git_sync.py', proto: 'Atomic JSON + PBKDF2', points: ['장외/동시호가 오삭제 차단'] }
 };
 
 function switchTab(tab) {
-  ['overview', 'infra', 'data', 'app'].forEach(t => {
+  ['overview', 'infra', 'data', 'app', 'version'].forEach(t => {
     document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
     document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
@@ -899,11 +952,12 @@ function switchTab(tab) {
     overview: ['⓪ 전체 시스템 구성도 (High-Level Overview)', '클라우드 자동 분석·배포부터 로컬 실전 매매·자가학습 피드백까지 한눈에 파악하는 핵심 구조'],
     infra: ['① 인프라 구성도 (Infrastructure & Network Topology)', '5개 보안/네트워크 존 · 키움 REST 14 TR / WS 프로토콜 · 로컬 멀티스레드 프로세스 경계'],
     data: ['② 데이터 구성도 (Data Pipeline & 15 JSON Stores)', '원천 폴백 체인 → 리스크 v2.0·5-Track·칼만-켈리 → 15개 JSON 영속화 → 자가학습 폐루프'],
-    app: ['③ 어플리케이션 구성도 (Modules & 10-Stage State Machine)', 'Stock-News-and-Schedule ↔ kiwoom-auto-trader 모듈 계층 · 07:35~20:05 상태머신']
+    app: ['③ 어플리케이션 구성도 (Modules & 10-Stage State Machine)', 'Stock-News-and-Schedule ↔ kiwoom-auto-trader 모듈 계층 · 07:35~20:05 상태머신'],
+    version: ['④ 버전 비교 (구버전 → 신버전) · 다음 단계', '2026-12-11 종가·스윙 개선으로 바뀐 매매 규칙과 앞으로 할 일']
   };
   document.getElementById('diagram-title').textContent = titles[tab][0];
   document.getElementById('diagram-subtitle').textContent = titles[tab][1];
-  const defs = { overview: 'ov-bot', infra: 'infra-kw-rest', data: 'data-proc-risk', app: 'app-b-pm' };
+  const defs = { overview: 'ov-bot', infra: 'infra-kw-rest', data: 'data-proc-risk', app: 'app-b-pm', version: 'app-b-pm' };
   selectNode(defs[tab]);
 }
 
