@@ -1145,7 +1145,15 @@
           "amount_eok": 1648,
           "marcap_str": "5,289억",
           "score": 95,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 14720,
+          "next_high_price": 15790,
+          "next_low_price": 14250,
+          "gap_pct": 1.59,
+          "high_pct": 8.97,
+          "low_pct": -1.66,
+          "is_success": true,
+          "plan_return_pct": 3.77
         },
         {
           "code": "0039P0",
@@ -1157,7 +1165,15 @@
           "amount_eok": 970,
           "marcap_str": "2,351억",
           "score": 77,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 12240,
+          "next_high_price": 12960,
+          "next_low_price": 12180,
+          "gap_pct": -1.84,
+          "high_pct": 3.93,
+          "low_pct": -2.33,
+          "is_success": true,
+          "plan_return_pct": -1.28
         },
         {
           "code": "058610",
@@ -1169,7 +1185,15 @@
           "amount_eok": 1318,
           "marcap_str": "2조 4,218억",
           "score": 76,
-          "is_double_confirmed": true
+          "is_double_confirmed": true,
+          "open_price": 107800,
+          "next_high_price": 114800,
+          "next_low_price": 107100,
+          "gap_pct": -1.28,
+          "high_pct": 5.13,
+          "low_pct": -1.92,
+          "is_success": true,
+          "plan_return_pct": 3.77
         },
         {
           "code": "010170",
@@ -1181,7 +1205,15 @@
           "amount_eok": 4547,
           "marcap_str": "2조 6,495억",
           "score": 74,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 16040,
+          "next_high_price": 16290,
+          "next_low_price": 15040,
+          "gap_pct": -5.87,
+          "high_pct": -4.4,
+          "low_pct": -11.74,
+          "is_success": false,
+          "plan_return_pct": -6.1
         },
         {
           "code": "127120",
@@ -1193,7 +1225,15 @@
           "amount_eok": 548,
           "marcap_str": "9,051억",
           "score": 61,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 22800,
+          "next_high_price": 24500,
+          "next_low_price": 21700,
+          "gap_pct": -5.59,
+          "high_pct": 1.45,
+          "low_pct": -10.14,
+          "is_success": false,
+          "plan_return_pct": -5.82
         },
         {
           "code": "115180",
@@ -1205,7 +1245,15 @@
           "amount_eok": 621,
           "marcap_str": "8,483억",
           "score": 51,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 21250,
+          "next_high_price": 21300,
+          "next_low_price": 19350,
+          "gap_pct": -5.97,
+          "high_pct": -5.75,
+          "low_pct": -14.38,
+          "is_success": false,
+          "plan_return_pct": -6.2
         },
         {
           "code": "017960",
@@ -1217,7 +1265,15 @@
           "amount_eok": 27,
           "marcap_str": "6,821억",
           "score": 41,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 12850,
+          "next_high_price": 13170,
+          "next_low_price": 12610,
+          "gap_pct": -2.65,
+          "high_pct": -0.23,
+          "low_pct": -4.47,
+          "is_success": false,
+          "plan_return_pct": -2.88
         },
         {
           "code": "067290",
@@ -1229,10 +1285,20 @@
           "amount_eok": 542,
           "marcap_str": "1,370억",
           "score": 41,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 2350,
+          "next_high_price": 2437,
+          "next_low_price": 2300,
+          "gap_pct": -3.89,
+          "high_pct": -0.33,
+          "low_pct": -5.93,
+          "is_success": false,
+          "plan_return_pct": -4.12
         }
       ],
-      "evaluated": false
+      "evaluated": true,
+      "success_count": 3,
+      "total_count": 8
     },
     {
       "date": "2026-12-11",

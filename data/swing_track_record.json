@@ -1232,12 +1232,14 @@
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/316140/total",
           "highest_price": 33900,
-          "lowest_price": 32600,
+          "lowest_price": 30750,
           "max_return_pct": 2.26,
-          "status": "진행중 (2일차)",
+          "status": "손절 이탈",
           "is_blocked_sim": false,
-          "completed": false,
-          "holding_days": 2
+          "completed": true,
+          "holding_days": 3,
+          "is_success": false,
+          "final_return_pct": -3.0
         },
         {
           "code": "042700",
@@ -1281,7 +1283,7 @@
           "final_return_pct": 0.3
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
       "risk_score": 45
     },
@@ -1321,12 +1323,12 @@
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/090430/total",
           "highest_price": 147500,
-          "lowest_price": 142900,
+          "lowest_price": 141300,
           "max_return_pct": 2.43,
-          "status": "진행중 (1일차)",
+          "status": "진행중 (2일차)",
           "is_blocked_sim": true,
           "completed": false,
-          "holding_days": 1
+          "holding_days": 2
         }
       ],
       "evaluated": false,
@@ -1367,16 +1369,18 @@
             "안정적손익비"
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/403870/total",
-          "highest_price": 41300,
-          "lowest_price": 41300,
-          "max_return_pct": 0.0,
-          "status": "⏸️ 85점 미달 관망 (사후추적)",
+          "highest_price": 40200,
+          "lowest_price": 38500,
+          "max_return_pct": -2.66,
+          "status": "손절 이탈",
           "is_blocked_sim": true,
-          "completed": false,
-          "holding_days": 0
+          "completed": true,
+          "holding_days": 1,
+          "is_success": false,
+          "final_return_pct": -3.0
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
       "risk_score": 54
     }
