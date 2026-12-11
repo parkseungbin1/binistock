@@ -1,0 +1,65 @@
+{
+ "days": 1,
+ "live": {
+  "n": 0,
+  "mean": null,
+  "win": null,
+  "total": 0
+ },
+ "live_down40": {
+  "n": 0,
+  "mean": null,
+  "win": null,
+  "total": 0
+ },
+ "live_diff_days": 0,
+ "cand_down40": {
+  "n": 0,
+  "mean": null
+ },
+ "cand_not_down40": {
+  "n": 0,
+  "mean": null
+ },
+ "live_ride5": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "live_not_ride5": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "live_size": {
+  "n": 0,
+  "base_total": 0,
+  "ride15_total": 0
+ },
+ "cand_ride5": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "cand_not_ride5": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "sw_cand_vsurge": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "sw_cand_not_vsurge": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "sw_picks": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "updated": "2026-12-11 14:23"
+}
