@@ -1063,7 +1063,13 @@ def build_encrypted_architecture_tab_html() -> str:
     window.__ARCH_PLAIN_CACHE__ = "";
     async function _decryptArchPayload(pw) {{
         if (!window.crypto || !window.crypto.subtle) throw new Error("HTTPS 환경에서만 복호화가 지원됩니다.");
-        var bin = atob(window.__ARCH_ENC__);
+        var enc = window.__ARCH_ENC__;
+        if (enc && enc.charAt(0) === "@") {{  // 용량 절약: 암호문은 별도 파일, 잠금 해제 때만 받음
+            var resp = await fetch(enc.slice(1), {{cache: "no-store"}});
+            if (!resp.ok) throw new Error("암호화 파일을 불러오지 못했습니다 (" + resp.status + ")");
+            enc = (await resp.text()).trim();
+        }}
+        var bin = atob(enc);
         var raw = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
         var salt = raw.slice(0, 16), nonce = raw.slice(16, 32), tag = raw.slice(32, 64), ct = raw.slice(64);
@@ -1108,7 +1114,7 @@ def build_encrypted_architecture_tab_html() -> str:
             if (err) err.textContent = "";
         }} catch(e) {{
             if (typeof savedPw === "string") {{
-                try {{ localStorage.removeItem("binistock_arch_pw"); }} catch(_) {{}}
+                if (e && e.message === "비밀번호가 일치하지 않습니다.") {{ try {{ localStorage.removeItem("binistock_arch_pw"); }} catch(_) {{}} }}  // 파일 못 받은 경우(오프라인)엔 저장 비번 유지
                 if (err) err.textContent = "";
             }} else {{
                 if (err) err.textContent = "❌ " + (e.message || "비밀번호가 틀렸습니다.");

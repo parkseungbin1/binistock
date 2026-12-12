@@ -1520,7 +1520,13 @@ def generate_html():
         window.__DPNL_ENC__ = "{b64_payload}";
         async function _decryptDpnlPayload(pw) {{
             if (!window.crypto || !window.crypto.subtle) throw new Error("HTTPS 환경에서만 복호화가 지원됩니다.");
-            var bin = atob(window.__DPNL_ENC__);
+            var enc = window.__DPNL_ENC__;
+            if (enc && enc.charAt(0) === "@") {{  // 용량 절약: 암호문은 별도 파일, 잠금 해제 때만 받음
+                var resp = await fetch(enc.slice(1), {{cache: "no-store"}});
+                if (!resp.ok) throw new Error("암호화 파일을 불러오지 못했습니다 (" + resp.status + ")");
+                enc = (await resp.text()).trim();
+            }}
+            var bin = atob(enc);
             var raw = new Uint8Array(bin.length);
             for (var i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
             var salt = raw.slice(0, 16), nonce = raw.slice(16, 32), tag = raw.slice(32, 64), ct = raw.slice(64);
@@ -1564,7 +1570,7 @@ def generate_html():
                 if (err) err.textContent = "";
             }} catch(e) {{
                 if (typeof savedPw === "string") {{
-                    try {{ localStorage.removeItem("binistock_pnl_pw"); }} catch(_) {{}}
+                    if (e && e.message === "비밀번호가 일치하지 않습니다.") {{ try {{ localStorage.removeItem("binistock_pnl_pw"); }} catch(_) {{}} }}  // 파일 못 받은 경우(오프라인)엔 저장 비번 유지
                     if (err) err.textContent = "";
                 }} else {{
                     if (err) err.textContent = "❌ " + (e.message || "비밀번호가 틀렸습니다.");
@@ -6150,6 +6156,15 @@ def generate_html():
     out_dir = Path(__file__).parent / "dist"
     out_dir.mkdir(exist_ok=True)
     out_file = out_dir / "index.html"
+    # 용량 절약(M3): 압축 안 되는 암호문(손익·아키텍처)은 별도 파일로 빼고, 잠금 해제 때만 받음
+    import hashlib as _hl_split
+    import re as _re_split
+    for _var, _fname in (('__DPNL_ENC__', 'dpnl.enc'), ('__ARCH_ENC__', 'arch.enc')):
+        _m = _re_split.search(r'window\.' + _var + r' = "([A-Za-z0-9+/=]+)";', html)
+        if _m:
+            (out_dir / _fname).write_text(_m.group(1), encoding="ascii")
+            _ver = _hl_split.sha256(_m.group(1).encode("ascii")).hexdigest()[:10]
+            html = html[:_m.start(1)] + f"@./{_fname}?v={_ver}" + html[_m.end(1):]
     out_file.write_text(html, encoding="utf-8")
 
     # PWA 에셋 dist에 복사
