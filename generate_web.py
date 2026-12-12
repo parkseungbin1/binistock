@@ -4847,6 +4847,7 @@ def generate_html():
     </style>
 </head>
 <body>
+    <div id="offline-banner" style="display:none; position:sticky; top:0; z-index:9999; background:#facc15; color:#1f2937; font-weight:700; font-size:0.9rem; text-align:center; padding:8px 12px; cursor:pointer;">⚠️ 인터넷 연결 안 됨 · 저장된 화면입니다 (기준 {now_str}) — 최신 정보가 아닐 수 있어요</div>
     <header>
         <div class="logo-area">
             <h1>🧭 비니stock 트레이딩 대시보드</h1>
@@ -6107,6 +6108,25 @@ def generate_html():
             }});
         }}
         initKellySeed();
+
+        // 오프라인(서비스워커 저장 화면)이면 노란 띠 표시. HEAD 요청은 서비스워커가 가로채지 않아 실제 연결 여부를 봄
+        (function() {{
+            var b = document.getElementById('offline-banner');
+            if (!b) return;
+            var offText = b.textContent;
+            var wasOff = false;
+            function showOff() {{ wasOff = true; b.textContent = offText; b.style.display = 'block'; b.onclick = null; }}
+            function showBack() {{ b.textContent = '🔄 다시 연결됨 — 눌러서 최신 화면으로 새로고침'; b.style.display = 'block'; b.onclick = function() {{ location.reload(); }}; }}
+            function probe() {{
+                if (navigator.onLine === false) {{ showOff(); return; }}
+                fetch('./manifest.json?probe=' + Date.now(), {{ method: 'HEAD', cache: 'no-store' }})
+                    .then(function() {{ if (wasOff) showBack(); else b.style.display = 'none'; }})
+                    .catch(showOff);
+            }}
+            window.addEventListener('offline', showOff);
+            window.addEventListener('online', probe);
+            probe();
+        }})();
 
         // PWA Service Worker 등록
         if ('serviceWorker' in navigator) {{
