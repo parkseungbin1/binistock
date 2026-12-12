@@ -1606,6 +1606,8 @@ def generate_html():
     <title>비니stock 실전 트레이딩 대시보드</title>
     <meta name="description" content="E-mini 나스닥 100 선물, 외인/기관 수급, 종가베팅 & 시초가 매도 타이밍 실시간 분석 대시보드">
     <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <meta name="theme-color" content="#0b0f19">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6133,6 +6135,9 @@ def generate_html():
     sw_src = Path(__file__).parent / "sw.js"
     if sw_src.exists():
         shutil.copy(sw_src, out_dir / "sw.js")
+    icons_src = Path(__file__).parent / "icons"   # 앱 아이콘 (외부 icons8 링크 대신 저장소 보관, 2026-12-12)
+    if icons_src.exists():
+        shutil.copytree(icons_src, out_dir / "icons", dirs_exist_ok=True)
 
     print(f"✓ 웹 대시보드 생성 완료: {out_file} ({out_file.stat().st_size} bytes)")
     return out_file

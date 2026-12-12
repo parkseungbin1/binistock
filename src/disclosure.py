@@ -46,7 +46,9 @@ def save_state(state):
     state['seen'] = state['seen'][-3000:]
     cutoff = (datetime.now(KST) - timedelta(days=30)).strftime('%Y%m%d')
     state['ir_dates'] = {k: v for k, v in state['ir_dates'].items() if k[:8] >= cutoff}
-    STATE_FILE.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
+    tmp = STATE_FILE.with_suffix('.json.tmp')  # 임시 파일에 다 쓴 뒤 교체 (쓰다 중단돼도 기존 상태 보존)
+    tmp.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
+    tmp.replace(STATE_FILE)
 
 
 def load_watchlist():
