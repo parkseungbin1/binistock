@@ -693,12 +693,31 @@ def render_shadow_gi_html() -> str:
         if p.exists():
             s = json.loads(p.read_text(encoding='utf-8'))
             sz = s.get('live_size') or {}
+            # 하루 규칙 4가지(위험점수·일정·금요일·나스닥 절반): 규칙 없이 vs 규칙대로 (2026-12-12, 기록 12/14~)
+            gnames = (('risk', '위험점수'), ('event', '일정'), ('fri', '금요일'), ('nq', '나스닥 절반'))
+            def _gl(g, label):
+                g = g or {}
+                rl = g.get('rules') or {}
+                parts = ' · '.join(
+                    f"{nm} {(rl.get(k) or {}).get('n', 0)}건 {_f((rl.get(k) or {}).get('mean'))}"
+                    f" <span style='color:#94a3b8;'>(효과 {_f((rl.get(k) or {}).get('effect'), '%p')})</span>"
+                    for k, nm in gnames if not (label == '스윙' and k == 'nq'))
+                return (f"• 하루 규칙 {label}: 규칙 없이 {g.get('n', 0)}건 합 {_f(g.get('nogate_total'), '%p')} → "
+                        f"<b>규칙대로 {g.get('gated_n', 0)}건 합 {_f(g.get('gated_total'), '%p')}</b><br>"
+                        f"&nbsp;&nbsp;<span style='font-size:0.76rem;'>막은 거래 1건 평균: {parts}</span><br>")
+            if s.get('gate_days'):
+                gate_html = (_gl(s.get('gate_cl'), '종가') + _gl(s.get('gate_sw'), '스윙') +
+                             f"&nbsp;&nbsp;<span style='color:#94a3b8; font-size:0.74rem;'>효과 = 그 규칙 하나를 뺐을 때와의 합계 차이, "
+                             f"+면 규칙이 손실을 막음 · 하루 규칙 기록 {s.get('gate_days')}일 (백테스트 4년: 규칙 없이 +70% vs 규칙대로 +44%)</span><br>")
+            else:
+                gate_html = "• 하루 규칙 4가지(위험점수·일정·금요일·나스닥 절반): 12/14부터 기록 쌓는 중<br>"
             out += (box + "<div style='font-weight:800; color:#a5b4fc;'>👻 그림자 I · 종가 규칙 비교 + 강의 태그 "
                     "<span style='font-weight:600; color:#94a3b8; font-size:0.74rem;'>(실제 주문 아님 · 실전 30건 뒤 판단, T-001·T-002)</span></div>"
                     f"<div>• 종가 실전 규칙 {_st(s.get('live'))} vs <b>15:20 직전 40분 하락이면 패스</b> {_st(s.get('live_down40'))} · 다른 종목 고른 날 {s.get('live_diff_days', 0)}일<br>"
                     f"• 종가 <b>5일선 타기</b> {_st(s.get('live_ride5'))} vs 아님 {_st(s.get('live_not_ride5'))} · "
                     f"타기면 1.5배였다면 합계 {_f(sz.get('base_total'), '%p')} → {_f(sz.get('ride15_total'), '%p')}<br>"
                     f"• 스윙 <b>거래대금 20일 평균 2배</b> {_st(s.get('sw_cand_vsurge'))} vs 아님 {_st(s.get('sw_cand_not_vsurge'))} · 상위 2 픽 {_st(s.get('sw_picks'))}<br>"
+                    f"{gate_html}"
                     f"<span style='color:#94a3b8; font-size:0.74rem;'>종가 = 다음 날 시가 매도(비용 0.3%) · 스윙 = 백테스트와 같은 일봉 청산 · 기록 {s.get('days', 0)}일 · 갱신 {s.get('updated', '')}</span></div></div>")
     except Exception as e:
         logger.debug(f"그림자 I 카드 렌더링 생략: {e}")
