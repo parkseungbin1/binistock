@@ -813,7 +813,7 @@ def build_architecture_document_html() -> str:
       </table></div>
     </div>
     <div class="card">
-      <div class="card-head"><h3 class="card-title">GitHub Actions 7대 워크플로우</h3><span class="mono" style="font-size:12px;color:var(--c1);">ubuntu-latest · Py 3.11</span></div>
+      <div class="card-head"><h3 class="card-title">GitHub Actions 8대 워크플로우</h3><span class="mono" style="font-size:12px;color:var(--c1);">ubuntu-latest · Py 3.11</span></div>
       <div class="tbl-wrap"><table>
         <thead><tr><th>워크플로우</th><th>트리거</th><th>Timeout</th><th>Secrets / Cache / Concurrency</th></tr></thead>
         <tbody>
@@ -824,6 +824,7 @@ def build_architecture_document_html() -> str:
           <tr><td class="mono">daily-telegram.yml</td><td>dispatch</td><td>default</td><td>TG</td></tr>
           <tr><td class="mono">manual-check.yml</td><td>dispatch</td><td>default</td><td>TG</td></tr>
           <tr><td class="mono">reminders.yml</td><td>cron 매일 09:00 KST</td><td>default</td><td>TG / data/reminders.json 날짜 일치 시 알림</td></tr>
+          <tr><td class="mono">bot-alive.yml</td><td>cron 평일 15:40 KST</td><td>default</td><td>TG / data/live_buys.json 오늘 기록 없으면 봇 꺼짐 알림</td></tr>
         </tbody>
       </table></div>
     </div>

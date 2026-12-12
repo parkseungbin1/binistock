@@ -1,0 +1,25 @@
+name: Bot Alive Check (Telegram)
+
+on:
+  schedule:
+    - cron: '40 6 * * 1-5'   # 평일 15:40 KST (GitHub 지연으로 조금 늦을 수 있음)
+  workflow_dispatch:
+    inputs:
+      date:
+        description: '시험용 날짜 YYYY-MM-DD (비우면 오늘)'
+        required: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - name: Check today's bot upload
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ALIVE_DATE: ${{ github.event.inputs.date }}
+        run: python scripts/check_bot_alive.py
