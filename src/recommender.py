@@ -437,14 +437,35 @@ def fetch_stock_catalyst(code, name="", sector=""):
     return res
 
 
+# 업종 분류 정밀화(2026-12-13): 뜻이 분명한 산업분류 먼저, 영문은 단어 전체만, 바이오에너지류·백신 소프트웨어는 바이오 아님
+_SECTOR_STRONG_IND = (
+    ('자동차용 엔진', '자동차/부품'), ('석유 정제품', '화학/소재'), ('해상 운송', '조선/해운'), ('선박 및 보트 건조', '조선/해운'),
+    ('반도체 제조업', '반도체'), ('일차전지 및 이차전지', '2차전지'),
+    ('의약품 제조업', '제약/바이오'), ('기초 의약물질', '제약/바이오'), ('의료용품 및 기타 의약', '제약/바이오'),
+    ('1차 철강', '철강/금속'), ('1차 비철금속', '철강/금속'),
+)
+_SECTOR_NOT_BIO = ('바이오에너지', '바이오디젤', '바이오매스', '바이오플라스틱', '바이오중유', '바이오가스')
+
+
+def _sector_eng_word(word: str, val: str) -> bool:
+    return re.search(r'(?<![A-Za-z])' + word + r'(?![A-Za-z])', val) is not None
+
+
 def _classify_sector_text(val: str, ind: str = '', default: str = '주도주') -> str:
-    if '반도체' in val or '웨이퍼' in val or 'CXL' in val or 'HBM' in val:
+    for _k, _s in _SECTOR_STRONG_IND:
+        if _k in ind:
+            return _s
+    v_bio = val
+    for _nb in _SECTOR_NOT_BIO:
+        v_bio = v_bio.replace(_nb, '')
+    if '반도체' in val or '웨이퍼' in val or _sector_eng_word('CXL', val) or _sector_eng_word('HBM', val):
         return '반도체'
     if '2차전지' in val or '배터리' in val or '양극재' in val or '음극재' in val or '전지' in val:
         return '2차전지'
-    if '바이오' in val or '의약' in val or '제약' in val or '치료제' in val or '백신' in val or '의료기기' in val:
+    if ('바이오' in v_bio or '의약' in val or '제약' in val or '치료제' in val
+            or ('백신' in val and not re.search('바이러스|소프트웨어|보안', val)) or '의료기기' in val):
         return '제약/바이오'
-    if '인공지능' in val or 'AI' in val or '로봇' in val or '로보틱스' in val:
+    if '인공지능' in val or _sector_eng_word('AI', val) or '로봇' in val or '로보틱스' in val:
         return 'AI/로봇'
     if '전력' in val or '변압기' in val or '전선' in val or '원전' in val or '원자력' in val:
         return '전력/원전'
@@ -458,12 +479,37 @@ def _classify_sector_text(val: str, ind: str = '', default: str = '주도주') -
         return '철강/금속'
     if '화학' in val or '석유' in val or '소재' in val:
         return '화학/소재'
-    if '통신' in val or '소프트웨어' in val or 'IT' in val or '보안' in val:
+    if '통신' in val or '소프트웨어' in val or _sector_eng_word('IT', val) or '보안' in val:
         return 'IT/SW'
-    if '기계' in val or '장비' in val or '특수 목적용' in val:
+    if '기계' in val or '장비' in val or '특수 목적용' in ind:
         return '기계/장비'
     clean = ind.replace(' 제조업', '').replace(' 서비스업', '').replace(' 및 ', '/').strip()
     return clean[:8] if len(clean) > 8 else (clean or default)
+
+
+_SECTOR_MAP_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'sector_map.json')
+
+
+def _load_sector_map_file() -> dict:
+    try:
+        with open(_SECTOR_MAP_PATH, encoding='utf-8') as f:
+            d = json.load(f)
+        return {str(k): str(v) for k, v in d.items()} if isinstance(d, dict) else {}
+    except Exception as e:
+        logger.warning(f"업종표 파일 읽기 실패: {e}")
+        return {}
+
+
+def _save_sector_map_file(m: dict) -> None:
+    try:
+        if not m or _load_sector_map_file() == m:
+            return
+        tmp = f"{_SECTOR_MAP_PATH}.tmp"
+        with open(tmp, 'w', encoding='utf-8') as f:
+            json.dump(dict(sorted(m.items())), f, ensure_ascii=False, indent=0)
+        os.replace(tmp, _SECTOR_MAP_PATH)
+    except Exception as e:
+        logger.warning(f"업종표 파일 저장 실패: {e}")
 
 
 def get_stock_sector(code, default="미분류", name=""):
@@ -483,8 +529,12 @@ def get_stock_sector(code, default="미분류", name=""):
                     r_name = str(r.get('Name', ''))
                     val = f"{r_name} {ind} {sec} {prod}"
                     _SECTOR_MAP[c] = _classify_sector_text(val, ind=ind, default=default)
+                _save_sector_map_file(_SECTOR_MAP)
         except Exception as e:
             logger.warning(f"업종 매핑 로드 실패: {e}")
+        if not _SECTOR_MAP:
+            # KRX-DESC 실패일: 마지막 성공 업종표로 대체 (예전엔 전 종목 '주도주'가 됨)
+            _SECTOR_MAP.update(_load_sector_map_file())
     sec_found = _SECTOR_MAP.get(code)
     if sec_found and sec_found not in (default, '주도주'):
         return sec_found
