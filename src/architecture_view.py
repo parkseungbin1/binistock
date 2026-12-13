@@ -495,7 +495,7 @@ def build_architecture_document_html() -> str:
                 <text x="332" y="519" font-size="12" fill="var(--muted)">• 손실 브레이크 → 40% (낙폭·첫 15건)</text>
                 <text x="332" y="537" font-size="12" fill="var(--muted)">• 칼만 [25~72%]은 로그 참고값</text>
                 <text x="332" y="557" font-size="12" fill="var(--c5)">• 역추세(61~70) 소액 · 패닉(&gt;70) 0%</text>
-                <text x="332" y="577" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙×0.70 등가)</text>
+                <text x="332" y="577" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙 = 종가와 같은 금액)</text>
               </g>
               <g class="arch-node" data-id="data-proc-track" onclick="selectNode('data-proc-track')">
                 <rect class="node-bg" x="320" y="626" width="278" height="106" rx="10" fill="var(--card)" stroke="var(--border)" stroke-width="1.5"/>
@@ -610,7 +610,7 @@ def build_architecture_document_html() -> str:
               <tr><td>실적 발표</td><td class="old">없음</td><td class="new">작년 같은 시기 기준 5거래일 안에 잠정실적 예상이면 신규 매수 안 함 (DART I002)</td><td class="mono">SWING_EARNINGS_BLOCK_DAYS=5</td></tr>
               <tr><td>성과 (1건 평균)</td><td class="old">+0.47% · PF 1.29 · 2022 검증 -0.94%</td><td class="new">+0.97% · PF 1.68 · 2022 검증 +0.35%</td><td class="mono">docs/reports/2단계_스윙개선</td></tr>
               <tr class="grp"><td colspan="4">💰 자금 배분</td></tr>
-              <tr><td>종목당 금액</td><td class="old">총 투입금 ÷ (보유+당일 통과 종목 수, 최소 2·최대 3) · 스윙 ×0.70 — 15:10에 고정</td><td class="new">15:20에 종가 자리가 지수·필터로 비고 대체도 없으면 남은 종목 금액을 다시 나눔 (예: ÷3 → ÷2, 상한 총투입금 절반)</td><td class="mono">alloc_divisor · REALLOC_ON_FILTER_SKIP</td></tr>
+              <tr><td>종목당 금액</td><td class="old">총 투입금 ÷ (보유+당일 통과 종목 수, 최소 2·최대 3) · 스윙 ×1.0(12-13 전 ×0.70) — 15:10에 고정</td><td class="new">15:20에 종가 자리가 지수·필터로 비고 대체도 없으면 남은 종목 금액을 다시 나눔 (예: ÷3 → ÷2, 상한 총투입금 절반)</td><td class="mono">alloc_divisor · REALLOC_ON_FILTER_SKIP</td></tr>
               <tr class="grp"><td colspan="4">🧩 종가와 스윙은 맞는 조건이 다름</td></tr>
               <tr><td>추세 조건</td><td class="old" colspan="2">종가 = <b>120일선 위 + 5일선 위</b> (1년 고점 근처는 하룻밤 보유에 오히려 나쁨) · 스윙 = <b>1년 고점 -20% 이내</b> (강한 종목의 눌림)</td><td class="mono">-</td></tr>
             </table>
@@ -690,7 +690,7 @@ def build_architecture_document_html() -> str:
                 <text x="668" y="275" font-size="12" fill="var(--warning)">• 4단계 리스크 컷오프</text>
                 <text x="668" y="293" font-size="12" fill="var(--muted)">  ≤40(85/82) · 41~60(85/85)</text>
                 <text x="668" y="311" font-size="12" fill="var(--muted)">  61~70(종가95·30%) · &gt;70(차단)</text>
-                <text x="668" y="331" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙×0.70, 125%스킵)</text>
+                <text x="668" y="331" font-size="12" fill="var(--muted)">• 방식 C 배분 (스윙×1.0, 125%스킵)</text>
                 <text x="668" y="351" font-size="12" fill="var(--muted)">• is_non_stock_instrument() 2중차단</text>
                 <text x="668" y="371" font-size="12" fill="var(--muted)">• src/swing_filters.py · kalman_kelly</text>
               </g>
