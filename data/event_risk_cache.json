@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13 21:33:50",
+  "updated_at": "2026-12-14 07:01:19",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -13,7 +13,7 @@
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 32,
+      "d_day": 31,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -21,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 88,
+      "d_day": 87,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +30,7 @@
         "type": "US_QUADRUPLE",
         "name": "미국 선물·옵션 동시만기일",
         "date": "2026-12-18",
-        "d_day": 5,
+        "d_day": 4,
         "is_quadruple": true,
         "country": "미국"
       },
@@ -38,7 +38,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 32,
+        "d_day": 31,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -46,7 +46,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 33,
+        "d_day": 32,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -54,7 +54,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 60,
+        "d_day": 59,
         "is_quadruple": false,
         "country": "한국"
       }
@@ -65,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 24,
+      "d_day": 23,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 32,
+      "d_day": 31,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -98,9 +98,9 @@
       "corp_name": "SIMPAC",
       "ratio_pct": 5.26,
       "burn_date": "2026-12-17",
-      "d_day": 4,
+      "d_day": 3,
       "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-4)",
+      "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
       "code": "009160",
       "ai_score": 87,
       "ai_verdict": "🟢 진입유효",
@@ -119,9 +119,9 @@
       "corp_name": "제일연마",
       "ratio_pct": 6.46,
       "burn_date": "2026-12-29",
-      "d_day": 16,
+      "d_day": 15,
       "boost_score": 7,
-      "tag": "🔥 시총 6.46% 소각 예정 (D-16)",
+      "tag": "🔥 시총 6.46% 소각 예정 (D-15)",
       "code": "001560",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
@@ -140,9 +140,9 @@
       "corp_name": "코리아에프티",
       "ratio_pct": 5.89,
       "burn_date": "2026-12-17",
-      "d_day": 4,
+      "d_day": 3,
       "boost_score": 7,
-      "tag": "🔥 시총 5.89% 소각 예정 (D-4)",
+      "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
       "code": "123410",
       "ai_score": 79,
       "ai_verdict": "🟡 관망",
@@ -161,9 +161,9 @@
       "corp_name": "아가방컴퍼니",
       "ratio_pct": 24.51,
       "burn_date": "2026-12-14",
-      "d_day": 1,
+      "d_day": 0,
       "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-1)",
+      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
       "code": "013990",
       "ai_score": 61,
       "ai_verdict": "🔴 선반영·유동성주의",
@@ -189,22 +189,22 @@
   "stock_boost_map": {
     "SIMPAC": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-4)",
+      "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.26% 영구소각 호재"
     },
     "제일연마": {
       "boost_score": 7,
-      "tag": "🔥 시총 6.46% 소각 예정 (D-16)",
+      "tag": "🔥 시총 6.46% 소각 예정 (D-15)",
       "reason": "자사주 시총 6.46% 영구소각 호재"
     },
     "코리아에프티": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.89% 소각 예정 (D-4)",
+      "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.89% 영구소각 호재"
     },
     "아가방컴퍼니": {
       "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-1)",
+      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
       "reason": "자사주 시총 24.51% 영구소각 호재"
     }
   }
