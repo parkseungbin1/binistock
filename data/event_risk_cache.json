@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 15:17:44",
+  "updated_at": "2026-12-14 15:18:42",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -188,12 +188,12 @@
       "code": "013990",
       "ai_score": 61,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 5280,
-      "day_chg_pct": -2.4,
+      "price": 5270,
+      "day_chg_pct": -2.59,
       "val_eok": 10.0,
-      "disp20_pct": 4.3,
+      "disp20_pct": 4.1,
       "first_seen_date": "2026-12-07",
-      "cum_ret_pct": 2.92,
+      "cum_ret_pct": 2.73,
       "max_ret_pct": 11.7,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -204,7 +204,7 @@
     "total": 11,
     "wins": 8,
     "win_rate": 72.7,
-    "avg_ret": 2.36,
+    "avg_ret": 2.34,
     "avg_mfe": 5.23
   },
   "stock_boost_map": {
