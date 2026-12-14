@@ -1367,6 +1367,146 @@
         }
       ],
       "evaluated": false
+    },
+    {
+      "date": "2026-12-14",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 41,
+      "picks": [
+        {
+          "code": "411080",
+          "name": "샌즈랩",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 10060,
+          "change_pct": 29.97,
+          "amount_eok": 705,
+          "marcap_str": "1,536억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "027360",
+          "name": "아주IB투자",
+          "market": "KOSDAQ",
+          "sector": "창업투자",
+          "close_price": 3915,
+          "change_pct": 17.04,
+          "amount_eok": 759,
+          "marcap_str": "4,743억",
+          "score": 76,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "041460",
+          "name": "한국전자인증",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 6070,
+          "change_pct": 28.19,
+          "amount_eok": 1653,
+          "marcap_str": "1,119억",
+          "score": 70,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "126640",
+          "name": "화신정공",
+          "market": "KOSDAQ",
+          "sector": "자동차/부품",
+          "close_price": 4130,
+          "change_pct": 13.62,
+          "amount_eok": 1508,
+          "marcap_str": "1,448억",
+          "score": 70,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "053800",
+          "name": "안랩",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 264500,
+          "change_pct": 23.02,
+          "amount_eok": 2906,
+          "marcap_str": "2조 9,430억",
+          "score": 69,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "042510",
+          "name": "라온시큐어",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 28700,
+          "change_pct": 17.14,
+          "amount_eok": 606,
+          "marcap_str": "3,187억",
+          "score": 68,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "298380",
+          "name": "에이비엘바이오",
+          "market": "KOSDAQ",
+          "sector": "제약/바이오",
+          "close_price": 52000,
+          "change_pct": 21.35,
+          "amount_eok": 723,
+          "marcap_str": "2조 9,113억",
+          "score": 62,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "488280",
+          "name": "에스투더블유",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 18820,
+          "change_pct": 8.85,
+          "amount_eok": 484,
+          "marcap_str": "2,040억",
+          "score": 54,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "100790",
+          "name": "미래에셋벤처투자",
+          "market": "KOSDAQ",
+          "sector": "창업투자",
+          "close_price": 19860,
+          "change_pct": 7.82,
+          "amount_eok": 885,
+          "marcap_str": "1조 550억",
+          "score": 51,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "089590",
+          "name": "제주항공",
+          "market": "KOSPI",
+          "sector": "방산/우주",
+          "close_price": 10530,
+          "change_pct": 7.56,
+          "amount_eok": 411,
+          "marcap_str": "8,491억",
+          "score": 37,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "003490",
+          "name": "대한항공",
+          "market": "KOSPI",
+          "sector": "방산/우주",
+          "close_price": 32750,
+          "change_pct": 4.63,
+          "amount_eok": 1678,
+          "marcap_str": "12조 592억",
+          "score": 23,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
