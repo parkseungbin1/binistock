@@ -1275,10 +1275,10 @@
           "highest_price": 147500,
           "lowest_price": 141300,
           "max_return_pct": 2.43,
-          "status": "진행중 (2일차)",
+          "status": "진행중 (3일차)",
           "is_blocked_sim": true,
           "completed": false,
-          "holding_days": 2
+          "holding_days": 3
         }
       ],
       "evaluated": false,

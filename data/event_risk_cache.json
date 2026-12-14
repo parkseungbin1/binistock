@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 15:18:42",
+  "updated_at": "2026-12-14 15:38:39",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -104,13 +104,13 @@
       "code": "203450",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 2735,
-      "day_chg_pct": 0.92,
-      "val_eok": 2.8,
-      "disp20_pct": 8.2,
+      "price": 2750,
+      "day_chg_pct": 1.48,
+      "val_eok": 2.9,
+      "disp20_pct": 8.8,
       "first_seen_date": "2026-12-14",
-      "cum_ret_pct": 0.0,
-      "max_ret_pct": 0.18,
+      "cum_ret_pct": 0.55,
+      "max_ret_pct": 0.55,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
       "is_golden_burn": false
@@ -146,13 +146,34 @@
       "code": "009160",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
-      "price": 5800,
-      "day_chg_pct": 1.58,
+      "price": 5820,
+      "day_chg_pct": 1.93,
       "val_eok": 2.0,
-      "disp20_pct": 6.3,
+      "disp20_pct": 6.6,
       "first_seen_date": "2026-12-11",
-      "cum_ret_pct": 1.58,
-      "max_ret_pct": 1.58,
+      "cum_ret_pct": 1.93,
+      "max_ret_pct": 1.93,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
+      "corp_name": "미원홀딩스",
+      "ratio_pct": 5.23,
+      "burn_date": "2026-12-16",
+      "d_day": 2,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.23% 소각 예정 (D-2)",
+      "code": "107590",
+      "ai_score": 70,
+      "ai_verdict": "🟡 관망",
+      "price": 57200,
+      "day_chg_pct": 0.7,
+      "val_eok": 0.0,
+      "disp20_pct": 3.9,
+      "first_seen_date": "2026-12-14",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
       "is_golden_burn": false
@@ -169,7 +190,7 @@
       "ai_verdict": "🟡 관망",
       "price": 5620,
       "day_chg_pct": -1.75,
-      "val_eok": 6.1,
+      "val_eok": 6.2,
       "disp20_pct": 11.0,
       "first_seen_date": "2026-12-10",
       "cum_ret_pct": -3.77,
@@ -177,35 +198,14 @@
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
-    },
-    {
-      "corp_name": "아가방컴퍼니",
-      "ratio_pct": 24.51,
-      "burn_date": "2026-12-14",
-      "d_day": 0,
-      "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
-      "code": "013990",
-      "ai_score": 61,
-      "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 5270,
-      "day_chg_pct": -2.59,
-      "val_eok": 10.0,
-      "disp20_pct": 4.1,
-      "first_seen_date": "2026-12-07",
-      "cum_ret_pct": 2.73,
-      "max_ret_pct": 11.7,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
-      "is_golden_burn": false
     }
   ],
   "burn_track_summary": {
-    "total": 11,
-    "wins": 8,
-    "win_rate": 72.7,
-    "avg_ret": 2.34,
-    "avg_mfe": 5.23
+    "total": 12,
+    "wins": 9,
+    "win_rate": 75.0,
+    "avg_ret": 2.22,
+    "avg_mfe": 4.86
   },
   "stock_boost_map": {
     "유니온바이오메트릭스": {
@@ -223,15 +223,15 @@
       "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.26% 영구소각 호재"
     },
+    "미원홀딩스": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.23% 소각 예정 (D-2)",
+      "reason": "자사주 시총 5.23% 영구소각 호재"
+    },
     "코리아에프티": {
       "boost_score": 7,
       "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.89% 영구소각 호재"
-    },
-    "아가방컴퍼니": {
-      "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
-      "reason": "자사주 시총 24.51% 영구소각 호재"
     }
   }
 }

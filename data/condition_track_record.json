@@ -1315,7 +1315,15 @@
           "amount_eok": 694,
           "marcap_str": "6,086억",
           "score": 96,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 15080,
+          "next_high_price": 16420,
+          "next_low_price": 15070,
+          "gap_pct": -0.49,
+          "high_pct": 8.35,
+          "low_pct": -0.56,
+          "is_success": true,
+          "plan_return_pct": 3.77
         },
         {
           "code": "126640",
@@ -1327,7 +1335,15 @@
           "amount_eok": 773,
           "marcap_str": "1,269억",
           "score": 84,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 3670,
+          "next_high_price": 4525,
+          "next_low_price": 3520,
+          "gap_pct": 1.38,
+          "high_pct": 25.0,
+          "low_pct": -2.76,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "304100",
@@ -1339,7 +1355,15 @@
           "amount_eok": 468,
           "marcap_str": "2,334억",
           "score": 84,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 18900,
+          "next_high_price": 18990,
+          "next_low_price": 17600,
+          "gap_pct": 2.0,
+          "high_pct": 2.48,
+          "low_pct": -5.02,
+          "is_success": true,
+          "plan_return_pct": -2.23
         },
         {
           "code": "160190",
@@ -1351,7 +1375,15 @@
           "amount_eok": 502,
           "marcap_str": "9,282억",
           "score": 80,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 30300,
+          "next_high_price": 30400,
+          "next_low_price": 28000,
+          "gap_pct": 0.83,
+          "high_pct": 1.16,
+          "low_pct": -6.82,
+          "is_success": false,
+          "plan_return_pct": -2.23
         },
         {
           "code": "448900",
@@ -1363,10 +1395,20 @@
           "amount_eok": 1307,
           "marcap_str": "5,109억",
           "score": 74,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 83600,
+          "next_high_price": 83700,
+          "next_low_price": 79700,
+          "gap_pct": -0.59,
+          "high_pct": -0.48,
+          "low_pct": -5.23,
+          "is_success": false,
+          "plan_return_pct": -2.23
         }
       ],
-      "evaluated": false
+      "evaluated": true,
+      "success_count": 3,
+      "total_count": 5
     },
     {
       "date": "2026-12-14",

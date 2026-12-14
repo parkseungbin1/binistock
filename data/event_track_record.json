@@ -143,10 +143,10 @@
     "first_seen_price": 5710,
     "initial_ai_score": 87,
     "latest_date": "2026-12-14",
-    "latest_price": 5800,
+    "latest_price": 5820,
     "latest_ai_score": 75,
-    "cum_ret_pct": 1.58,
-    "max_ret_pct": 1.58,
+    "cum_ret_pct": 1.93,
+    "max_ret_pct": 1.93,
     "status": "TRACKING"
   },
   "유니온바이오메트릭스_2026-12-23": {
@@ -158,10 +158,25 @@
     "first_seen_price": 2735,
     "initial_ai_score": 81,
     "latest_date": "2026-12-14",
-    "latest_price": 2735,
+    "latest_price": 2750,
     "latest_ai_score": 81,
+    "cum_ret_pct": 0.55,
+    "max_ret_pct": 0.55,
+    "status": "TRACKING"
+  },
+  "미원홀딩스_2026-12-16": {
+    "corp_name": "미원홀딩스",
+    "code": "107590",
+    "burn_date": "2026-12-16",
+    "ratio_pct": 5.23,
+    "first_seen_date": "2026-12-14",
+    "first_seen_price": 57200,
+    "initial_ai_score": 70,
+    "latest_date": "2026-12-14",
+    "latest_price": 57200,
+    "latest_ai_score": 70,
     "cum_ret_pct": 0.0,
-    "max_ret_pct": 0.18,
+    "max_ret_pct": 0.0,
     "status": "TRACKING"
   }
 }
