@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 16:20:00",
+  "updated_at": "2026-12-14 19:43:14",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -104,15 +104,36 @@
       "code": "203450",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 2770,
-      "day_chg_pct": 2.21,
-      "val_eok": 2.9,
-      "disp20_pct": 9.5,
+      "price": 2740,
+      "day_chg_pct": 1.11,
+      "val_eok": 3.1,
+      "disp20_pct": 8.4,
       "first_seen_date": "2026-12-14",
-      "cum_ret_pct": 1.28,
+      "cum_ret_pct": 0.18,
       "max_ret_pct": 1.28,
-      "entry_signal": "🚀 박스권 돌파",
-      "signal_prio": 3,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
+      "corp_name": "인성정보",
+      "ratio_pct": 8.98,
+      "burn_date": "2027-01-27",
+      "d_day": 44,
+      "boost_score": 10,
+      "tag": "🔥 시총 8.98% 소각 예정 (D-44)",
+      "code": "033230",
+      "ai_score": 76,
+      "ai_verdict": "🟡 관망",
+      "price": 913,
+      "day_chg_pct": 1.56,
+      "val_eok": 1.9,
+      "disp20_pct": 3.4,
+      "first_seen_date": "2026-12-14",
+      "cum_ret_pct": 2.13,
+      "max_ret_pct": 2.13,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
       "is_golden_burn": false
     },
     {
@@ -146,12 +167,12 @@
       "code": "009160",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
-      "price": 5810,
-      "day_chg_pct": 1.75,
-      "val_eok": 2.1,
-      "disp20_pct": 6.5,
+      "price": 5790,
+      "day_chg_pct": 1.4,
+      "val_eok": 2.2,
+      "disp20_pct": 6.1,
       "first_seen_date": "2026-12-11",
-      "cum_ret_pct": 1.75,
+      "cum_ret_pct": 1.4,
       "max_ret_pct": 1.93,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
@@ -188,34 +209,13 @@
       "code": "123410",
       "ai_score": 67,
       "ai_verdict": "🟡 관망",
-      "price": 5620,
-      "day_chg_pct": -1.75,
-      "val_eok": 6.3,
-      "disp20_pct": 11.0,
+      "price": 5610,
+      "day_chg_pct": -1.92,
+      "val_eok": 6.8,
+      "disp20_pct": 10.8,
       "first_seen_date": "2026-12-10",
-      "cum_ret_pct": -3.77,
+      "cum_ret_pct": -3.94,
       "max_ret_pct": 0.17,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
-      "is_golden_burn": false
-    },
-    {
-      "corp_name": "인성정보",
-      "ratio_pct": 8.98,
-      "burn_date": "2027-01-27",
-      "d_day": 44,
-      "boost_score": 10,
-      "tag": "🔥 시총 8.98% 소각 예정 (D-44)",
-      "code": "033230",
-      "ai_score": 66,
-      "ai_verdict": "🟡 관망",
-      "price": 894,
-      "day_chg_pct": -0.56,
-      "val_eok": 1.8,
-      "disp20_pct": 1.3,
-      "first_seen_date": "2026-12-14",
-      "cum_ret_pct": 0.0,
-      "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
@@ -223,16 +223,21 @@
   ],
   "burn_track_summary": {
     "total": 13,
-    "wins": 9,
-    "win_rate": 69.2,
-    "avg_ret": 2.09,
-    "avg_mfe": 4.54
+    "wins": 10,
+    "win_rate": 76.9,
+    "avg_ret": 2.13,
+    "avg_mfe": 4.7
   },
   "stock_boost_map": {
     "유니온바이오메트릭스": {
       "boost_score": 10,
       "tag": "🔥 시총 17.32% 소각 예정 (D-9)",
       "reason": "자사주 시총 17.32% 영구소각 호재"
+    },
+    "인성정보": {
+      "boost_score": 10,
+      "tag": "🔥 시총 8.98% 소각 예정 (D-44)",
+      "reason": "자사주 시총 8.98% 영구소각 호재"
     },
     "제일연마": {
       "boost_score": 7,
@@ -253,11 +258,6 @@
       "boost_score": 7,
       "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.89% 영구소각 호재"
-    },
-    "인성정보": {
-      "boost_score": 10,
-      "tag": "🔥 시총 8.98% 소각 예정 (D-44)",
-      "reason": "자사주 시총 8.98% 영구소각 호재"
     }
   }
 }

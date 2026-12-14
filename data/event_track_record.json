@@ -128,9 +128,9 @@
     "first_seen_price": 5840,
     "initial_ai_score": 83,
     "latest_date": "2026-12-14",
-    "latest_price": 5620,
+    "latest_price": 5610,
     "latest_ai_score": 67,
-    "cum_ret_pct": -3.77,
+    "cum_ret_pct": -3.94,
     "max_ret_pct": 0.17,
     "status": "TRACKING"
   },
@@ -143,9 +143,9 @@
     "first_seen_price": 5710,
     "initial_ai_score": 87,
     "latest_date": "2026-12-14",
-    "latest_price": 5810,
+    "latest_price": 5790,
     "latest_ai_score": 75,
-    "cum_ret_pct": 1.75,
+    "cum_ret_pct": 1.4,
     "max_ret_pct": 1.93,
     "status": "TRACKING"
   },
@@ -158,9 +158,9 @@
     "first_seen_price": 2735,
     "initial_ai_score": 81,
     "latest_date": "2026-12-14",
-    "latest_price": 2770,
+    "latest_price": 2740,
     "latest_ai_score": 81,
-    "cum_ret_pct": 1.28,
+    "cum_ret_pct": 0.18,
     "max_ret_pct": 1.28,
     "status": "TRACKING"
   },
@@ -188,10 +188,10 @@
     "first_seen_price": 894,
     "initial_ai_score": 66,
     "latest_date": "2026-12-14",
-    "latest_price": 894,
-    "latest_ai_score": 66,
-    "cum_ret_pct": 0.0,
-    "max_ret_pct": 0.0,
+    "latest_price": 913,
+    "latest_ai_score": 76,
+    "cum_ret_pct": 2.13,
+    "max_ret_pct": 2.13,
     "status": "TRACKING"
   }
 }
