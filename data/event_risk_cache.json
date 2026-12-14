@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 19:43:14",
+  "updated_at": "2026-12-14 23:34:13",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -104,12 +104,12 @@
       "code": "203450",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 2740,
-      "day_chg_pct": 1.11,
-      "val_eok": 3.1,
-      "disp20_pct": 8.4,
+      "price": 2720,
+      "day_chg_pct": 0.37,
+      "val_eok": 3.2,
+      "disp20_pct": 7.7,
       "first_seen_date": "2026-12-14",
-      "cum_ret_pct": 0.18,
+      "cum_ret_pct": -0.55,
       "max_ret_pct": 1.28,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
@@ -125,13 +125,13 @@
       "code": "033230",
       "ai_score": 76,
       "ai_verdict": "🟡 관망",
-      "price": 913,
-      "day_chg_pct": 1.56,
-      "val_eok": 1.9,
-      "disp20_pct": 3.4,
+      "price": 915,
+      "day_chg_pct": 1.78,
+      "val_eok": 2.0,
+      "disp20_pct": 3.6,
       "first_seen_date": "2026-12-14",
-      "cum_ret_pct": 2.13,
-      "max_ret_pct": 2.13,
+      "cum_ret_pct": 2.35,
+      "max_ret_pct": 2.35,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
       "is_golden_burn": false
@@ -158,27 +158,6 @@
       "is_golden_burn": false
     },
     {
-      "corp_name": "SIMPAC",
-      "ratio_pct": 5.26,
-      "burn_date": "2026-12-17",
-      "d_day": 3,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
-      "code": "009160",
-      "ai_score": 75,
-      "ai_verdict": "🟡 관망",
-      "price": 5790,
-      "day_chg_pct": 1.4,
-      "val_eok": 2.2,
-      "disp20_pct": 6.1,
-      "first_seen_date": "2026-12-11",
-      "cum_ret_pct": 1.4,
-      "max_ret_pct": 1.93,
-      "entry_signal": "🟢 눌림목 반등",
-      "signal_prio": 2,
-      "is_golden_burn": false
-    },
-    {
       "corp_name": "미원홀딩스",
       "ratio_pct": 5.26,
       "burn_date": "2026-12-16",
@@ -200,6 +179,27 @@
       "is_golden_burn": false
     },
     {
+      "corp_name": "대신증권",
+      "ratio_pct": 5.32,
+      "burn_date": "2026-12-30",
+      "d_day": 16,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.32% 소각 예정 (D-16)",
+      "code": "003540",
+      "ai_score": 81,
+      "ai_verdict": "🟢 진입유효",
+      "price": 22450,
+      "day_chg_pct": -3.02,
+      "val_eok": 42.4,
+      "disp20_pct": 5.2,
+      "first_seen_date": "2026-12-14",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "코리아에프티",
       "ratio_pct": 5.89,
       "burn_date": "2026-12-17",
@@ -209,24 +209,32 @@
       "code": "123410",
       "ai_score": 67,
       "ai_verdict": "🟡 관망",
-      "price": 5610,
-      "day_chg_pct": -1.92,
-      "val_eok": 6.8,
-      "disp20_pct": 10.8,
+      "price": 5600,
+      "day_chg_pct": -2.1,
+      "val_eok": 6.9,
+      "disp20_pct": 10.7,
       "first_seen_date": "2026-12-10",
-      "cum_ret_pct": -3.94,
+      "cum_ret_pct": -4.11,
       "max_ret_pct": 0.17,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
+    },
+    {
+      "corp_name": "SIMPAC",
+      "ratio_pct": 5.26,
+      "burn_date": "2026-12-17",
+      "d_day": 3,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.26% 소각 예정 (D-3)"
     }
   ],
   "burn_track_summary": {
-    "total": 13,
-    "wins": 10,
-    "win_rate": 76.9,
-    "avg_ret": 2.13,
-    "avg_mfe": 4.7
+    "total": 14,
+    "wins": 9,
+    "win_rate": 64.3,
+    "avg_ret": 1.93,
+    "avg_mfe": 4.38
   },
   "stock_boost_map": {
     "유니온바이오메트릭스": {
@@ -244,20 +252,25 @@
       "tag": "🔥 시총 6.46% 소각 예정 (D-15)",
       "reason": "자사주 시총 6.46% 영구소각 호재"
     },
-    "SIMPAC": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
-      "reason": "자사주 시총 5.26% 영구소각 호재"
-    },
     "미원홀딩스": {
       "boost_score": 7,
       "tag": "🔥 시총 5.26% 소각 예정 (D-2)",
       "reason": "자사주 시총 5.26% 영구소각 호재"
     },
+    "대신증권": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.32% 소각 예정 (D-16)",
+      "reason": "자사주 시총 5.32% 영구소각 호재"
+    },
     "코리아에프티": {
       "boost_score": 7,
       "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.89% 영구소각 호재"
+    },
+    "SIMPAC": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
+      "reason": "자사주 시총 5.26% 영구소각 호재"
     }
   }
 }

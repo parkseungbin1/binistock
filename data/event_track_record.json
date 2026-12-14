@@ -128,9 +128,9 @@
     "first_seen_price": 5840,
     "initial_ai_score": 83,
     "latest_date": "2026-12-14",
-    "latest_price": 5610,
+    "latest_price": 5600,
     "latest_ai_score": 67,
-    "cum_ret_pct": -3.94,
+    "cum_ret_pct": -4.11,
     "max_ret_pct": 0.17,
     "status": "TRACKING"
   },
@@ -158,9 +158,9 @@
     "first_seen_price": 2735,
     "initial_ai_score": 81,
     "latest_date": "2026-12-14",
-    "latest_price": 2740,
+    "latest_price": 2720,
     "latest_ai_score": 81,
-    "cum_ret_pct": 0.18,
+    "cum_ret_pct": -0.55,
     "max_ret_pct": 1.28,
     "status": "TRACKING"
   },
@@ -188,10 +188,25 @@
     "first_seen_price": 894,
     "initial_ai_score": 66,
     "latest_date": "2026-12-14",
-    "latest_price": 913,
+    "latest_price": 915,
     "latest_ai_score": 76,
-    "cum_ret_pct": 2.13,
-    "max_ret_pct": 2.13,
+    "cum_ret_pct": 2.35,
+    "max_ret_pct": 2.35,
+    "status": "TRACKING"
+  },
+  "대신증권_2026-12-30": {
+    "corp_name": "대신증권",
+    "code": "003540",
+    "burn_date": "2026-12-30",
+    "ratio_pct": 5.32,
+    "first_seen_date": "2026-12-14",
+    "first_seen_price": 22450,
+    "initial_ai_score": 81,
+    "latest_date": "2026-12-14",
+    "latest_price": 22450,
+    "latest_ai_score": 81,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
     "status": "TRACKING"
   }
 }
