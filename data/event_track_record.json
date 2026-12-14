@@ -178,5 +178,20 @@
     "cum_ret_pct": 0.0,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
+  },
+  "인성정보_2027-01-27": {
+    "corp_name": "인성정보",
+    "code": "033230",
+    "burn_date": "2027-01-27",
+    "ratio_pct": 8.98,
+    "first_seen_date": "2026-12-14",
+    "first_seen_price": 894,
+    "initial_ai_score": 66,
+    "latest_date": "2026-12-14",
+    "latest_price": 894,
+    "latest_ai_score": 66,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
+    "status": "TRACKING"
   }
 }
