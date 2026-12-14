@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 23:46:00",
+  "updated_at": "2026-12-15 07:01:28",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -13,7 +13,7 @@
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 31,
+      "d_day": 30,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -21,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 87,
+      "d_day": 86,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +30,7 @@
         "type": "US_QUADRUPLE",
         "name": "미국 선물·옵션 동시만기일",
         "date": "2026-12-18",
-        "d_day": 4,
+        "d_day": 3,
         "is_quadruple": true,
         "country": "미국"
       },
@@ -38,7 +38,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 31,
+        "d_day": 30,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -46,7 +46,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 32,
+        "d_day": 31,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -54,7 +54,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 59,
+        "d_day": 58,
         "is_quadruple": false,
         "country": "한국"
       }
@@ -65,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 23,
+      "d_day": 22,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 31,
+      "d_day": 30,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -98,9 +98,9 @@
       "corp_name": "유니온바이오메트릭스",
       "ratio_pct": 17.32,
       "burn_date": "2026-12-23",
-      "d_day": 9,
+      "d_day": 8,
       "boost_score": 10,
-      "tag": "🔥 시총 17.32% 소각 예정 (D-9)",
+      "tag": "🔥 시총 17.32% 소각 예정 (D-8)",
       "code": "203450",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
@@ -119,9 +119,9 @@
       "corp_name": "인성정보",
       "ratio_pct": 8.98,
       "burn_date": "2027-01-27",
-      "d_day": 44,
+      "d_day": 43,
       "boost_score": 10,
-      "tag": "🔥 시총 8.98% 소각 예정 (D-44)",
+      "tag": "🔥 시총 8.98% 소각 예정 (D-43)",
       "code": "033230",
       "ai_score": 76,
       "ai_verdict": "🟡 관망",
@@ -140,9 +140,9 @@
       "corp_name": "제일연마",
       "ratio_pct": 6.46,
       "burn_date": "2026-12-29",
-      "d_day": 15,
+      "d_day": 14,
       "boost_score": 7,
-      "tag": "🔥 시총 6.46% 소각 예정 (D-15)",
+      "tag": "🔥 시총 6.46% 소각 예정 (D-14)",
       "code": "001560",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
@@ -161,11 +161,11 @@
       "corp_name": "미원홀딩스",
       "ratio_pct": 5.26,
       "burn_date": "2026-12-16",
-      "d_day": 2,
+      "d_day": 1,
       "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-2)",
+      "tag": "🔥 시총 5.26% 소각 예정 (D-1)",
       "code": "107590",
-      "ai_score": 70,
+      "ai_score": 65,
       "ai_verdict": "🟡 관망",
       "price": 57200,
       "day_chg_pct": 0.7,
@@ -182,9 +182,9 @@
       "corp_name": "대신증권",
       "ratio_pct": 5.32,
       "burn_date": "2026-12-30",
-      "d_day": 16,
+      "d_day": 15,
       "boost_score": 7,
-      "tag": "🔥 시총 5.32% 소각 예정 (D-16)",
+      "tag": "🔥 시총 5.32% 소각 예정 (D-15)",
       "code": "003540",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
@@ -203,12 +203,12 @@
       "corp_name": "코리아에프티",
       "ratio_pct": 5.89,
       "burn_date": "2026-12-17",
-      "d_day": 3,
+      "d_day": 2,
       "boost_score": 7,
-      "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
+      "tag": "🔥 시총 5.89% 소각 예정 (D-2)",
       "code": "123410",
-      "ai_score": 67,
-      "ai_verdict": "🟡 관망",
+      "ai_score": 62,
+      "ai_verdict": "🔴 선반영·유동성주의",
       "price": 5600,
       "day_chg_pct": -2.1,
       "val_eok": 6.9,
@@ -224,9 +224,9 @@
       "corp_name": "SIMPAC",
       "ratio_pct": 5.26,
       "burn_date": "2026-12-17",
-      "d_day": 3,
+      "d_day": 2,
       "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-3)"
+      "tag": "🔥 시총 5.26% 소각 예정 (D-2)"
     }
   ],
   "burn_track_summary": {
@@ -239,37 +239,37 @@
   "stock_boost_map": {
     "유니온바이오메트릭스": {
       "boost_score": 10,
-      "tag": "🔥 시총 17.32% 소각 예정 (D-9)",
+      "tag": "🔥 시총 17.32% 소각 예정 (D-8)",
       "reason": "자사주 시총 17.32% 영구소각 호재"
     },
     "인성정보": {
       "boost_score": 10,
-      "tag": "🔥 시총 8.98% 소각 예정 (D-44)",
+      "tag": "🔥 시총 8.98% 소각 예정 (D-43)",
       "reason": "자사주 시총 8.98% 영구소각 호재"
     },
     "제일연마": {
       "boost_score": 7,
-      "tag": "🔥 시총 6.46% 소각 예정 (D-15)",
+      "tag": "🔥 시총 6.46% 소각 예정 (D-14)",
       "reason": "자사주 시총 6.46% 영구소각 호재"
     },
     "미원홀딩스": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-2)",
+      "tag": "🔥 시총 5.26% 소각 예정 (D-1)",
       "reason": "자사주 시총 5.26% 영구소각 호재"
     },
     "대신증권": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.32% 소각 예정 (D-16)",
+      "tag": "🔥 시총 5.32% 소각 예정 (D-15)",
       "reason": "자사주 시총 5.32% 영구소각 호재"
     },
     "코리아에프티": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
+      "tag": "🔥 시총 5.89% 소각 예정 (D-2)",
       "reason": "자사주 시총 5.89% 영구소각 호재"
     },
     "SIMPAC": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
+      "tag": "🔥 시총 5.26% 소각 예정 (D-2)",
       "reason": "자사주 시총 5.26% 영구소각 호재"
     }
   }
