@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 15:38:39",
+  "updated_at": "2026-12-14 16:13:25",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -104,15 +104,15 @@
       "code": "203450",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
-      "price": 2750,
-      "day_chg_pct": 1.48,
+      "price": 2770,
+      "day_chg_pct": 2.21,
       "val_eok": 2.9,
-      "disp20_pct": 8.8,
+      "disp20_pct": 9.5,
       "first_seen_date": "2026-12-14",
-      "cum_ret_pct": 0.55,
-      "max_ret_pct": 0.55,
-      "entry_signal": "🟢 눌림목 반등",
-      "signal_prio": 2,
+      "cum_ret_pct": 1.28,
+      "max_ret_pct": 1.28,
+      "entry_signal": "🚀 박스권 돌파",
+      "signal_prio": 3,
       "is_golden_burn": false
     },
     {
@@ -146,12 +146,12 @@
       "code": "009160",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
-      "price": 5820,
-      "day_chg_pct": 1.93,
-      "val_eok": 2.0,
-      "disp20_pct": 6.6,
+      "price": 5810,
+      "day_chg_pct": 1.75,
+      "val_eok": 2.1,
+      "disp20_pct": 6.5,
       "first_seen_date": "2026-12-11",
-      "cum_ret_pct": 1.93,
+      "cum_ret_pct": 1.75,
       "max_ret_pct": 1.93,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
@@ -204,8 +204,8 @@
     "total": 12,
     "wins": 9,
     "win_rate": 75.0,
-    "avg_ret": 2.22,
-    "avg_mfe": 4.86
+    "avg_ret": 2.27,
+    "avg_mfe": 4.92
   },
   "stock_boost_map": {
     "유니온바이오메트릭스": {

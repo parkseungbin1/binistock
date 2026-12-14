@@ -143,9 +143,9 @@
     "first_seen_price": 5710,
     "initial_ai_score": 87,
     "latest_date": "2026-12-14",
-    "latest_price": 5820,
+    "latest_price": 5810,
     "latest_ai_score": 75,
-    "cum_ret_pct": 1.93,
+    "cum_ret_pct": 1.75,
     "max_ret_pct": 1.93,
     "status": "TRACKING"
   },
@@ -158,10 +158,10 @@
     "first_seen_price": 2735,
     "initial_ai_score": 81,
     "latest_date": "2026-12-14",
-    "latest_price": 2750,
+    "latest_price": 2770,
     "latest_ai_score": 81,
-    "cum_ret_pct": 0.55,
-    "max_ret_pct": 0.55,
+    "cum_ret_pct": 1.28,
+    "max_ret_pct": 1.28,
     "status": "TRACKING"
   },
   "미원홀딩스_2026-12-16": {
