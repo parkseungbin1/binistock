@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-14 09:23:42",
+  "updated_at": "2026-12-14 13:01:28",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -104,12 +104,12 @@
       "code": "001560",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
-      "price": 8990,
-      "day_chg_pct": 1.58,
-      "val_eok": 0.0,
-      "disp20_pct": 3.6,
+      "price": 8880,
+      "day_chg_pct": 0.34,
+      "val_eok": 0.2,
+      "disp20_pct": 2.4,
       "first_seen_date": "2026-12-09",
-      "cum_ret_pct": 4.17,
+      "cum_ret_pct": 2.9,
       "max_ret_pct": 4.17,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
@@ -125,36 +125,15 @@
       "code": "009160",
       "ai_score": 75,
       "ai_verdict": "🟡 관망",
-      "price": 5790,
-      "day_chg_pct": 1.4,
-      "val_eok": 0.5,
-      "disp20_pct": 6.1,
+      "price": 5750,
+      "day_chg_pct": 0.7,
+      "val_eok": 1.7,
+      "disp20_pct": 5.4,
       "first_seen_date": "2026-12-11",
-      "cum_ret_pct": 1.4,
+      "cum_ret_pct": 0.7,
       "max_ret_pct": 1.4,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
-      "is_golden_burn": false
-    },
-    {
-      "corp_name": "아가방컴퍼니",
-      "ratio_pct": 24.51,
-      "burn_date": "2026-12-14",
-      "d_day": 0,
-      "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
-      "code": "013990",
-      "ai_score": 71,
-      "ai_verdict": "🟡 관망",
-      "price": 5420,
-      "day_chg_pct": 0.18,
-      "val_eok": 1.3,
-      "disp20_pct": 6.9,
-      "first_seen_date": "2026-12-07",
-      "cum_ret_pct": 5.65,
-      "max_ret_pct": 11.7,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
       "is_golden_burn": false
     },
     {
@@ -167,13 +146,34 @@
       "code": "123410",
       "ai_score": 67,
       "ai_verdict": "🟡 관망",
-      "price": 5650,
-      "day_chg_pct": -1.22,
-      "val_eok": 1.2,
-      "disp20_pct": 11.6,
+      "price": 5680,
+      "day_chg_pct": -0.7,
+      "val_eok": 4.2,
+      "disp20_pct": 12.2,
       "first_seen_date": "2026-12-10",
-      "cum_ret_pct": -3.25,
+      "cum_ret_pct": -2.74,
       "max_ret_pct": 0.17,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
+      "is_golden_burn": false
+    },
+    {
+      "corp_name": "아가방컴퍼니",
+      "ratio_pct": 24.51,
+      "burn_date": "2026-12-14",
+      "d_day": 0,
+      "boost_score": 10,
+      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
+      "code": "013990",
+      "ai_score": 61,
+      "ai_verdict": "🔴 선반영·유동성주의",
+      "price": 5330,
+      "day_chg_pct": -1.48,
+      "val_eok": 7.5,
+      "disp20_pct": 5.2,
+      "first_seen_date": "2026-12-07",
+      "cum_ret_pct": 3.9,
+      "max_ret_pct": 11.7,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
@@ -183,7 +183,7 @@
     "total": 10,
     "wins": 8,
     "win_rate": 80.0,
-    "avg_ret": 3.06,
+    "avg_ret": 2.74,
     "avg_mfe": 5.72
   },
   "stock_boost_map": {
@@ -197,15 +197,15 @@
       "tag": "🔥 시총 5.26% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.26% 영구소각 호재"
     },
-    "아가방컴퍼니": {
-      "boost_score": 10,
-      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
-      "reason": "자사주 시총 24.51% 영구소각 호재"
-    },
     "코리아에프티": {
       "boost_score": 7,
       "tag": "🔥 시총 5.89% 소각 예정 (D-3)",
       "reason": "자사주 시총 5.89% 영구소각 호재"
+    },
+    "아가방컴퍼니": {
+      "boost_score": 10,
+      "tag": "🔥 시총 24.51% 소각 예정 (D-Day)",
+      "reason": "자사주 시총 24.51% 영구소각 호재"
     }
   }
 }
