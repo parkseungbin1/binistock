@@ -162,7 +162,8 @@ def record_closing_picks(picks, risk_score=None, is_blocked=False):
             'sr_status': p.get('sr_status', ''),
             'support_price': p.get('support_price', sl),
             'next_resistance': p.get('next_resistance', f"{t1:,}원 (+3% 목표)"),
-            'chart_url': p.get('chart_url', f"https://m.stock.naver.com/domestic/stock/{p['code']}/total")
+            'chart_url': p.get('chart_url', f"https://m.stock.naver.com/domestic/stock/{p['code']}/total"),
+            'gap_d5_block': p.get('gap_d5_block', ''),  # 다음 날 아침 카드 배지(필터 관망) 표시용 (2026-12-16)
         }
         if is_blocked:
             item['status'] = '🛡️ AI 리스크 차단 (미매수 사후추적)'

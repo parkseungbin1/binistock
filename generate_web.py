@@ -34,7 +34,7 @@ from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 
 KST = timezone(timedelta(hours=9))
 
 
-def _bot_gate_badge(score, card_theme: str, risk) -> str:
+def _bot_gate_badge(score, card_theme: str, risk, filter_block: str = '') -> str:
     """종가/조건식/스윙 카드에 매매봇 4단계 컷오프(config.get_effective_min_scores 미러) 기준 매수 대상 여부 배지 표시 (화면 전용)"""
     try:
         is_swing = (card_theme == 'theme-swing')
@@ -53,6 +53,9 @@ def _bot_gate_badge(score, card_theme: str, risk) -> str:
             txt, col = f'🚫 시장 안전 {100 - r}점 봇 매수 차단', '#f87171'
         elif float(score) < cut:
             txt, col = f'⏸️ 관망 (봇 컷 {cut}점 미달)', '#fbbf24'
+        elif filter_block:  # 종가 필터에 걸린 카드는 점수가 충족돼도 자동매수 안 함 (2026-12-16)
+            _why = str(filter_block).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
+            txt, col = f'⏸️ 필터 관망 · 봇 자동매수 제외 ({_why})', '#fbbf24'
         else:
             txt, col = f'✅ 봇 매수 기준 충족 ({cut}점↑)', '#34d399'
         return f'<div class="rec-gate-badge" style="margin:4px 0 2px 0;font-size:0.76rem;font-weight:700;color:{col};">{txt}</div>'
@@ -725,7 +728,7 @@ def generate_html():
                 </div>
                 <div class="rec-score-badge">⭐ AI 적중도 {score}점</div>
             </div>
-            {_bot_gate_badge(score, card_theme, ai_risk_score)}
+            {_bot_gate_badge(score, card_theme, ai_risk_score, pick.get('gap_d5_block', ''))}
             {rec_date_html}
             {eval_box}
 
