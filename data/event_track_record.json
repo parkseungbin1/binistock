@@ -113,9 +113,9 @@
     "first_seen_price": 8630,
     "initial_ai_score": 49,
     "latest_date": "2026-12-15",
-    "latest_price": 8950,
+    "latest_price": 8880,
     "latest_ai_score": 75,
-    "cum_ret_pct": 3.71,
+    "cum_ret_pct": 2.9,
     "max_ret_pct": 4.17,
     "status": "TRACKING"
   },
@@ -128,9 +128,9 @@
     "first_seen_price": 5840,
     "initial_ai_score": 83,
     "latest_date": "2026-12-15",
-    "latest_price": 5670,
-    "latest_ai_score": 52,
-    "cum_ret_pct": -2.91,
+    "latest_price": 5760,
+    "latest_ai_score": 62,
+    "cum_ret_pct": -1.37,
     "max_ret_pct": 0.17,
     "status": "TRACKING"
   },
@@ -158,9 +158,9 @@
     "first_seen_price": 2735,
     "initial_ai_score": 81,
     "latest_date": "2026-12-15",
-    "latest_price": 2750,
+    "latest_price": 2720,
     "latest_ai_score": 81,
-    "cum_ret_pct": 0.55,
+    "cum_ret_pct": -0.55,
     "max_ret_pct": 1.28,
     "status": "TRACKING"
   },
@@ -188,10 +188,10 @@
     "first_seen_price": 894,
     "initial_ai_score": 66,
     "latest_date": "2026-12-15",
-    "latest_price": 910,
+    "latest_price": 917,
     "latest_ai_score": 76,
-    "cum_ret_pct": 1.79,
-    "max_ret_pct": 2.35,
+    "cum_ret_pct": 2.57,
+    "max_ret_pct": 2.57,
     "status": "TRACKING"
   },
   "대신증권_2026-12-30": {
@@ -203,9 +203,9 @@
     "first_seen_price": 22450,
     "initial_ai_score": 81,
     "latest_date": "2026-12-15",
-    "latest_price": 22300,
+    "latest_price": 22200,
     "latest_ai_score": 65,
-    "cum_ret_pct": -0.67,
+    "cum_ret_pct": -1.11,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   }
