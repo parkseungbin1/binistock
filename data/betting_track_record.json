@@ -1766,7 +1766,16 @@
           "support_price": 8509,
           "next_resistance": "13,070원 (+5.7%)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/025770/total",
-          "status": "⏸️ 85점 미달 관망 (AI 77점 · 사후추적)"
+          "status": "⏸️ 85점 미달 관망 (AI 77점 · 사후추적)",
+          "open_price": 12250,
+          "next_high_price": 12670,
+          "next_low_price": 11130,
+          "gap_pct": -0.89,
+          "high_pct": 2.51,
+          "low_pct": -9.95,
+          "path_whipsaw": true,
+          "is_success": false,
+          "plan_return_pct": -1.0
         },
         {
           "code": "263860",
@@ -1805,12 +1814,23 @@
           "support_price": 50345,
           "next_resistance": "76,600원 (+3.1%)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/263860/total",
-          "status": "⏸️ 85점 미달 관망 (AI 57점 · 사후추적)"
+          "status": "⏸️ 85점 미달 관망 (AI 57점 · 사후추적)",
+          "open_price": 74200,
+          "next_high_price": 76000,
+          "next_low_price": 66800,
+          "gap_pct": -0.13,
+          "high_pct": 2.29,
+          "low_pct": -10.09,
+          "path_whipsaw": true,
+          "is_success": false,
+          "plan_return_pct": -2.23
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
-      "risk_score": 41
+      "risk_score": 41,
+      "success_count": 0,
+      "total_count": 2
     },
     {
       "date": "2026-12-15",

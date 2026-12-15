@@ -1228,15 +1228,17 @@
           ],
           "chart_url": "https://m.stock.naver.com/domestic/stock/090430/total",
           "highest_price": 147500,
-          "lowest_price": 141300,
+          "lowest_price": 139500,
           "max_return_pct": 2.43,
-          "status": "진행중 (3일차)",
+          "status": "손절 이탈",
           "is_blocked_sim": true,
-          "completed": false,
-          "holding_days": 3
+          "completed": true,
+          "holding_days": 4,
+          "is_success": false,
+          "final_return_pct": -3.0
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": true,
       "risk_score": 72
     },
