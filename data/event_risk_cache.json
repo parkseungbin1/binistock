@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16 08:02:41",
+  "updated_at": "2026-12-16 08:31:15",
   "overnight_risk": {
     "score": 15,
     "level": "GREEN",
@@ -136,7 +136,7 @@
       "ai_verdict": "🟢 진입유효",
       "price": 555000,
       "day_chg_pct": -3.81,
-      "val_eok": 1076.1,
+      "val_eok": 1140.2,
       "disp20_pct": 5.4,
       "first_seen_date": "2026-12-16",
       "cum_ret_pct": 0.0,
