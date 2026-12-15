@@ -265,33 +265,33 @@ def render_today_box_html(plan, ref_label, closing_track='closing', today=''):
     return f"""
 <style>
 .today-box {{ margin: 10px 0 14px; border: 1px solid {border}; border-radius: 14px; padding: 12px 14px 8px; background: rgba(15,23,42,0.85); }}
-.today-box .tp-title {{ font-weight: 800; font-size: 1.02rem; }}
-.today-box .tp-when {{ font-size: 0.74rem; color: #94a3b8; font-weight: 400; margin-left: 6px; }}
-.today-box .tp-note {{ font-size: 0.74rem; color: #94a3b8; margin: 2px 0 8px; }}
-.today-box .tp-off {{ background: rgba(127,29,29,0.35); border: 1px solid rgba(248,113,113,0.45); color: #fecaca; border-radius: 8px; padding: 6px 9px; font-size: 0.8rem; margin: 4px 0; }}
-.today-box .tp-note-line {{ color: #fde68a; font-size: 0.78rem; margin: 4px 0; }}
+.today-box .tp-title {{ font-weight: 800; font-size: 1.2rem; }}
+.today-box .tp-when {{ font-size: 0.84rem; color: #94a3b8; font-weight: 400; margin-left: 6px; }}
+.today-box .tp-note {{ font-size: 0.84rem; color: #94a3b8; margin: 2px 0 8px; }}
+.today-box .tp-off {{ background: rgba(127,29,29,0.35); border: 1px solid rgba(248,113,113,0.45); color: #fecaca; border-radius: 8px; padding: 6px 9px; font-size: 0.9rem; margin: 4px 0; }}
+.today-box .tp-note-line {{ color: #fde68a; font-size: 0.88rem; margin: 4px 0; }}
 .today-box .tp-cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
-.today-box .tp-sec {{ font-size: 0.8rem; color: #94a3b8; font-weight: 700; margin: 8px 0 4px; }}
-.today-box .tp-row {{ display: flex; align-items: center; gap: 8px; background: rgba(2,6,23,0.55); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 7px 10px; margin: 5px 0; cursor: pointer; }}
+.today-box .tp-sec {{ font-size: 0.92rem; color: #94a3b8; font-weight: 700; margin: 8px 0 4px; }}
+.today-box .tp-row {{ display: flex; align-items: center; gap: 8px; background: rgba(2,6,23,0.55); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 9px 12px; margin: 6px 0; cursor: pointer; }}
 .today-box .tp-row:hover {{ border-color: #60a5fa; }}
 .today-box .tp-dim {{ opacity: 0.55; }}
-.today-box .tp-rank {{ font-weight: 800; color: #fbbf24; width: 18px; text-align: center; }}
-.today-box .tp-main {{ flex: 1; min-width: 0; font-size: 0.86rem; }}
-.today-box .tp-src {{ font-size: 0.72rem; color: #cbd5e1; white-space: nowrap; }}
+.today-box .tp-rank {{ font-weight: 800; color: #fbbf24; font-size: 1.05rem; width: 22px; text-align: center; }}
+.today-box .tp-main {{ flex: 1; min-width: 0; font-size: 1.0rem; }}
+.today-box .tp-src {{ font-size: 0.82rem; color: #cbd5e1; white-space: nowrap; }}
 .today-box .tp-why {{ color: #fbbf24; }}
-.today-box .tp-mini {{ display: none; font-size: 0.8rem; color: #cbd5e1; font-weight: 600; margin-left: 6px; }}
-.today-box .tp-tog {{ float: right; font-size: 0.74rem; color: #60a5fa; cursor: pointer; font-weight: 600; }}
+.today-box .tp-mini {{ display: none; font-size: 0.9rem; color: #cbd5e1; font-weight: 600; margin-left: 6px; }}
+.today-box .tp-tog {{ float: right; font-size: 0.84rem; color: #60a5fa; cursor: pointer; font-weight: 600; }}
 .today-box.tp-collapsed .tp-cols, .today-box.tp-collapsed .tp-note, .today-box.tp-collapsed .tp-off, .today-box.tp-collapsed .tp-note-line {{ display: none; }}
 .today-box.tp-collapsed .tp-mini {{ display: inline; }}
 .today-box.tp-collapsed {{ padding-bottom: 10px; }}
-.today-box .tp-sub {{ display: block; font-size: 0.74rem; color: #94a3b8; }}
-.today-box .tp-st {{ font-size: 0.74rem; font-weight: 700; text-align: right; white-space: nowrap; }}
-.today-box .tp-empty {{ font-size: 0.8rem; color: #94a3b8; padding: 6px 2px; }}
-.today-box .tp-realbar {{ font-size: 0.76rem; color: #94a3b8; margin: 6px 0 2px; }}
+.today-box .tp-sub {{ display: block; font-size: 0.84rem; color: #94a3b8; }}
+.today-box .tp-st {{ font-size: 0.86rem; font-weight: 700; text-align: right; white-space: nowrap; }}
+.today-box .tp-empty {{ font-size: 0.9rem; color: #94a3b8; padding: 6px 2px; }}
+.today-box .tp-realbar {{ font-size: 0.84rem; color: #94a3b8; margin: 6px 0 2px; }}
 .today-box .tp-realbtn {{ color: #60a5fa; cursor: pointer; font-weight: 700; margin-right: 8px; }}
 .today-box .tp-realform {{ display: none; margin-top: 4px; }}
 .today-box .tp-realform input[type=password] {{ padding: 4px 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.8rem; width: 150px; }}
-.today-box .tp-real {{ display: inline-block; margin-left: 6px; font-size: 0.7rem; font-weight: 800; color: #052e16; background: #34d399; border-radius: 6px; padding: 1px 6px; }}
+.today-box .tp-real {{ display: inline-block; margin-left: 6px; font-size: 0.78rem; font-weight: 800; color: #052e16; background: #34d399; border-radius: 6px; padding: 1px 6px; }}
 .today-box.tp-collapsed .tp-realbar {{ display: none; }}
 @media (max-width: 760px) {{ .today-box .tp-cols {{ grid-template-columns: 1fr; gap: 0; }} }}
 body.light-mode .today-box {{ background: #fff; }}
