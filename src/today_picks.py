@@ -293,7 +293,11 @@ def render_today_box_html(plan, ref_label, closing_track='closing', today=''):
 .today-box .tp-realform input[type=password] {{ padding: 4px 8px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; font-size: 0.8rem; width: 150px; }}
 .today-box .tp-real {{ display: inline-block; margin-left: 6px; font-size: 0.78rem; font-weight: 800; color: #052e16; background: #34d399; border-radius: 6px; padding: 1px 6px; }}
 .today-box.tp-collapsed .tp-realbar {{ display: none; }}
-@media (max-width: 760px) {{ .today-box .tp-cols {{ grid-template-columns: 1fr; gap: 0; }} }}
+@media (max-width: 760px) {{ .today-box .tp-cols {{ grid-template-columns: 1fr; gap: 0; }}
+  .today-box .tp-title {{ font-size: 1.05rem; }} .today-box .tp-main {{ font-size: 0.9rem; }} .today-box .tp-rank {{ font-size: 0.95rem; }}
+  .today-box .tp-sec {{ font-size: 0.82rem; }} .today-box .tp-when, .today-box .tp-note, .today-box .tp-sub, .today-box .tp-st, .today-box .tp-tog, .today-box .tp-realbar {{ font-size: 0.76rem; }}
+  .today-box .tp-src {{ font-size: 0.74rem; }} .today-box .tp-mini, .today-box .tp-empty, .today-box .tp-off {{ font-size: 0.82rem; }} .today-box .tp-note-line {{ font-size: 0.8rem; }}
+  .today-box .tp-row {{ padding: 7px 10px; margin: 5px 0; }} }}
 body.light-mode .today-box {{ background: #fff; }}
 body.light-mode .today-box .tp-row {{ background: #f8fafc; }}
 </style>
@@ -306,7 +310,7 @@ body.light-mode .today-box .tp-row {{ background: #f8fafc; }}
     <div><div class="tp-sec">🌊 스윙 자리 2개</div>{sw_body}</div>
   </div>
   <div class="tp-realbar"><span class="tp-realbtn" onclick="tpRealAsk()">🔒 실제 체결 보기</span><span id="tp-real-msg"></span>
-    <div class="tp-realform" id="tp-real-form"><input id="tp-real-pw" type="password" placeholder="손익 캘린더 비밀번호" onkeydown="if(event.key==='Enter') tpRealLoad();" />
+    <div class="tp-realform" id="tp-real-form"><input id="tp-real-pw" type="password" autocapitalize="off" autocorrect="off" autocomplete="current-password" spellcheck="false" placeholder="손익 캘린더 비밀번호" onkeydown="if(event.key==='Enter') tpRealLoad();" />
       <label style="margin-left:6px;"><input id="tp-real-rem" type="checkbox" checked /> 이 기기에서 기억</label>
       <span class="tp-realbtn" style="margin-left:6px;" onclick="tpRealLoad()">확인</span></div></div>
 </section>
@@ -345,7 +349,8 @@ function tpApplyReal(o) {{
   b.querySelectorAll('.tp-real').forEach(function(e) {{ e.remove(); }});
   var today = b.getAttribute('data-today') || '';
   var when = (o.updated_at || '').slice(11, 16);
-  if (!o.date || (today && o.date !== today)) {{ tpRealMsg('🤖 오늘 봇 체결 기록 아직 없음 (마지막 ' + String(o.date || '-').slice(5) + ')'); return; }}
+  var f0 = document.getElementById('tp-real-form'); if (f0) f0.style.display = 'none';
+  if (!o.date || (today && o.date !== today)) {{ tpRealMsg('✅ 비밀번호 확인됨 · 오늘 봇 매수 기록은 아직 없음 (봇은 15:20~15:25에 사고 기록을 올립니다. 마지막 기록 ' + String(o.date || '-').slice(5) + ' ' + (o.buys || []).length + '종목)'); return; }}
   var buys = o.buys || [], extra = [];
   buys.forEach(function(x) {{
     var rows = b.querySelectorAll('.tp-row[data-tpcode="' + x.code + '"]');
