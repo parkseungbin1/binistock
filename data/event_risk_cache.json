@@ -1,28 +1,19 @@
 {
-  "updated_at": "2026-12-16 20:53:28",
+  "updated_at": "2026-12-17 07:01:36",
   "overnight_risk": {
-    "score": 15,
+    "score": 0,
     "level": "GREEN",
     "recommendation": "NORMAL_BETTING",
     "status_message": "오늘 밤 위험 경제지표 없음 ➔ 정상 오버나잇 베팅 허용",
     "is_friday": false,
-    "detected_events": [
-      {
-        "event": "제조업 구매관리자지수  (12월)",
-        "desc": "구매관리자지수(PMI/ISM) 발표",
-        "date": "2026-12-16",
-        "time": "23:45",
-        "country": "미국",
-        "weight": 15
-      }
-    ]
+    "detected_events": []
   },
   "derivatives": {
     "next_kr": {
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 29,
+      "d_day": 28,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -30,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 85,
+      "d_day": 84,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -39,7 +30,7 @@
         "type": "US_QUADRUPLE",
         "name": "미국 선물·옵션 동시만기일",
         "date": "2026-12-18",
-        "d_day": 2,
+        "d_day": 1,
         "is_quadruple": true,
         "country": "미국"
       },
@@ -47,7 +38,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 29,
+        "d_day": 28,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -55,7 +46,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 30,
+        "d_day": 29,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -63,7 +54,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 57,
+        "d_day": 56,
         "is_quadruple": false,
         "country": "한국"
       }
@@ -74,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 21,
+      "d_day": 20,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -91,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 29,
+      "d_day": 28,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -104,33 +95,12 @@
   ],
   "burn_catalysts": [
     {
-      "corp_name": "미원홀딩스",
-      "ratio_pct": 5.26,
-      "burn_date": "2026-12-16",
-      "d_day": 0,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-Day)",
-      "code": "107590",
-      "ai_score": 65,
-      "ai_verdict": "🟡 관망",
-      "price": 59800,
-      "day_chg_pct": 1.53,
-      "val_eok": 0.4,
-      "disp20_pct": 8.1,
-      "first_seen_date": "2026-12-14",
-      "cum_ret_pct": 4.55,
-      "max_ret_pct": 5.24,
-      "entry_signal": "🟢 눌림목 반등",
-      "signal_prio": 2,
-      "is_golden_burn": false
-    },
-    {
       "corp_name": "광무",
       "ratio_pct": 7.1,
       "burn_date": "2026-12-22",
-      "d_day": 6,
+      "d_day": 5,
       "boost_score": 10,
-      "tag": "🔥 시총 7.10% 소각 예정 (D-6)",
+      "tag": "🔥 시총 7.10% 소각 예정 (D-5)",
       "code": "029480",
       "ai_score": 55,
       "ai_verdict": "🔴 선반영·유동성주의",
@@ -149,9 +119,9 @@
       "corp_name": "SK",
       "ratio_pct": 12.01,
       "burn_date": "2027-01-04",
-      "d_day": 19,
+      "d_day": 18,
       "boost_score": 10,
-      "tag": "🔥 시총 12.01% 소각 예정 (D-19)",
+      "tag": "🔥 시총 12.01% 소각 예정 (D-18)",
       "code": "034730",
       "ai_score": 95,
       "ai_verdict": "🟢 진입유효",
@@ -170,9 +140,9 @@
       "corp_name": "유니온바이오메트릭스",
       "ratio_pct": 17.32,
       "burn_date": "2026-12-23",
-      "d_day": 7,
+      "d_day": 6,
       "boost_score": 10,
-      "tag": "🔥 시총 17.32% 소각 예정 (D-7)",
+      "tag": "🔥 시총 17.32% 소각 예정 (D-6)",
       "code": "203450",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
@@ -191,9 +161,9 @@
       "corp_name": "인성정보",
       "ratio_pct": 8.98,
       "burn_date": "2027-01-27",
-      "d_day": 42,
+      "d_day": 41,
       "boost_score": 10,
-      "tag": "🔥 시총 8.98% 소각 예정 (D-42)",
+      "tag": "🔥 시총 8.98% 소각 예정 (D-41)",
       "code": "033230",
       "ai_score": 66,
       "ai_verdict": "🟡 관망",
@@ -212,9 +182,9 @@
       "corp_name": "대신증권",
       "ratio_pct": 5.32,
       "burn_date": "2026-12-30",
-      "d_day": 14,
+      "d_day": 13,
       "boost_score": 7,
-      "tag": "🔥 시총 5.32% 소각 예정 (D-14)",
+      "tag": "🔥 시총 5.32% 소각 예정 (D-13)",
       "code": "003540",
       "ai_score": 65,
       "ai_verdict": "🟡 관망",
@@ -228,14 +198,6 @@
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
-    },
-    {
-      "corp_name": "SIMPAC",
-      "ratio_pct": 5.26,
-      "burn_date": "2026-12-17",
-      "d_day": 1,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-1)"
     }
   ],
   "burn_track_summary": {
@@ -246,40 +208,30 @@
     "avg_mfe": 4.56
   },
   "stock_boost_map": {
-    "미원홀딩스": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-Day)",
-      "reason": "자사주 시총 5.26% 영구소각 호재"
-    },
     "광무": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.10% 소각 예정 (D-6)",
+      "tag": "🔥 시총 7.10% 소각 예정 (D-5)",
       "reason": "자사주 시총 7.10% 영구소각 호재"
     },
     "SK": {
       "boost_score": 10,
-      "tag": "🔥 시총 12.01% 소각 예정 (D-19)",
+      "tag": "🔥 시총 12.01% 소각 예정 (D-18)",
       "reason": "자사주 시총 12.01% 영구소각 호재"
     },
     "유니온바이오메트릭스": {
       "boost_score": 10,
-      "tag": "🔥 시총 17.32% 소각 예정 (D-7)",
+      "tag": "🔥 시총 17.32% 소각 예정 (D-6)",
       "reason": "자사주 시총 17.32% 영구소각 호재"
     },
     "인성정보": {
       "boost_score": 10,
-      "tag": "🔥 시총 8.98% 소각 예정 (D-42)",
+      "tag": "🔥 시총 8.98% 소각 예정 (D-41)",
       "reason": "자사주 시총 8.98% 영구소각 호재"
     },
     "대신증권": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.32% 소각 예정 (D-14)",
+      "tag": "🔥 시총 5.32% 소각 예정 (D-13)",
       "reason": "자사주 시총 5.32% 영구소각 호재"
-    },
-    "SIMPAC": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.26% 소각 예정 (D-1)",
-      "reason": "자사주 시총 5.26% 영구소각 호재"
     }
   }
 }
