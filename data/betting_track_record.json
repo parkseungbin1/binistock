@@ -1873,7 +1873,16 @@
           "next_resistance": "신고가 영역 (상방 무저항)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/218410/total",
           "status": "🛡️ AI 리스크 차단 (미매수 사후추적)",
-          "risk_score": 64
+          "risk_score": 64,
+          "open_price": 77600,
+          "next_high_price": 82300,
+          "next_low_price": 76400,
+          "gap_pct": -1.52,
+          "high_pct": 4.44,
+          "low_pct": -3.05,
+          "path_whipsaw": true,
+          "is_success": true,
+          "plan_return_pct": -1.19
         },
         {
           "code": "058610",
@@ -1913,12 +1922,23 @@
           "next_resistance": "신고가 영역 (상방 무저항)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/058610/total",
           "status": "🛡️ AI 리스크 차단 (미매수 사후추적)",
-          "risk_score": 64
+          "risk_score": 64,
+          "open_price": 114300,
+          "next_high_price": 115400,
+          "next_low_price": 106300,
+          "gap_pct": -1.3,
+          "high_pct": -0.35,
+          "low_pct": -8.2,
+          "path_whipsaw": false,
+          "is_success": false,
+          "plan_return_pct": -2.23
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": true,
-      "risk_score": 64
+      "risk_score": 64,
+      "success_count": 1,
+      "total_count": 2
     },
     {
       "date": "2026-12-16",
