@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-16 16:16:59",
+  "updated_at": "2026-12-16 16:18:44",
   "overnight_risk": {
     "score": 15,
     "level": "GREEN",
@@ -155,12 +155,12 @@
       "code": "034730",
       "ai_score": 95,
       "ai_verdict": "🟢 진입유효",
-      "price": 549000,
-      "day_chg_pct": -1.08,
-      "val_eok": 869.6,
-      "disp20_pct": 3.7,
+      "price": 548000,
+      "day_chg_pct": -1.26,
+      "val_eok": 868.1,
+      "disp20_pct": 3.6,
       "first_seen_date": "2026-12-16",
-      "cum_ret_pct": -1.08,
+      "cum_ret_pct": -1.26,
       "max_ret_pct": 1.08,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -250,7 +250,7 @@
     "total": 16,
     "wins": 12,
     "win_rate": 75.0,
-    "avg_ret": 1.88,
+    "avg_ret": 1.87,
     "avg_mfe": 4.55
   },
   "stock_boost_map": {
