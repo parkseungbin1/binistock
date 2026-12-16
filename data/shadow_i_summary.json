@@ -1,5 +1,5 @@
 {
- "days": 2,
+ "days": 3,
  "live": {
   "n": 0,
   "mean": null,
@@ -152,7 +152,7 @@
    }
   }
  },
- "gate_days": 1,
+ "gate_days": 2,
  "live_lead_day": {
   "n": 0,
   "mean": null,
@@ -242,5 +242,5 @@
   "mean": null,
   "total": 0
  },
- "updated": "2026-12-16 00:09"
+ "updated": "2026-12-16 16:00"
 }
