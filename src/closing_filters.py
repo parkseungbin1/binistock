@@ -1,7 +1,7 @@
 """종가베팅 필터: 상승끼 제외 + 5일선 이격 (2026-12-11, 매매봇 src/closing_filters.py 와 같은 계산)
 
 - 상승끼 부족: 과거 224거래일 동안 +5% 이상 오른 날의 다음 날 시가 갭 평균이 마이너스 (그런 날 2번 이상)
-- 5일선 이격: 현재가 / (직전 4거래일 종가 + 현재가)/5 - 1 > 8% (하락장 = 코스피 60일 등락 < -5% 이면 6%, 2026-12-13 6/4→8/6)
+- 5일선 이격: 현재가 / (직전 4거래일 종가 + 현재가)/5 - 1 > 8% (하락장도 8%, 2026-12-13 6/4→8/6, 2026-12-16 하락장 6→8)
 - 추세 (2026-12-11 추가): 현재가가 5일선 아래이거나 120일선 아래면 제외 (85점 1건 +0.52% → +0.70%, 4개 연도 모두 개선)
 
 일봉은 야후 정규장을 먼저 쓰고, 막히면 네이버 일봉으로 대신 계산. 둘 다 실패하면 status='error'(표시 없이 통과, 최종 판단은 매매봇 15:20 관문).
@@ -19,7 +19,7 @@ UA = {'User-Agent': 'Mozilla/5.0'}
 ENABLED = os.getenv('CLOSING_FILTER_GAP_D5', 'true').lower() == 'true'
 MIN_SCORE = int(os.getenv('CLOSING_MIN_SCORE', '80'))   # 종가 카드 기준 점수 (2026-12-14 85→80, 봇 MIN_CLOSING_AI_SCORE와 같음)
 D5_MAX_PCT = float(os.getenv('CLOSING_D5_MAX_PCT', '8.0'))
-D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '6.0'))
+D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '8.0'))  # 2026-12-16 6→8(평소와 같게)
 BEAR_R60_PCT = float(os.getenv('CLOSING_BEAR_R60_PCT', '-5.0'))
 GAP_LOOKBACK_DAYS = int(os.getenv('CLOSING_GAP_LOOKBACK_DAYS', '224'))
 REQUIRE_MA5 = os.getenv('CLOSING_REQUIRE_MA5', 'true').lower() == 'true'
