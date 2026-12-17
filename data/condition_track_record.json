@@ -1767,6 +1767,158 @@
         }
       ],
       "evaluated": false
+    },
+    {
+      "date": "2026-12-17",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 34,
+      "picks": [
+        {
+          "code": "136540",
+          "name": "윈스테크넷",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 24050,
+          "change_pct": 28.47,
+          "amount_eok": 1536,
+          "marcap_str": "2,953억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "490470",
+          "name": "세미파이브",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 18200,
+          "change_pct": 8.85,
+          "amount_eok": 488,
+          "marcap_str": "6,246억",
+          "score": 84,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "064400",
+          "name": "LG씨엔에스",
+          "market": "KOSPI",
+          "sector": "AI/로봇",
+          "close_price": 98900,
+          "change_pct": 7.15,
+          "amount_eok": 2825,
+          "marcap_str": "9조 5,820억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "232140",
+          "name": "와이씨",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 16930,
+          "change_pct": 6.88,
+          "amount_eok": 508,
+          "marcap_str": "1조 3,890억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "240810",
+          "name": "원익IPS",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 77300,
+          "change_pct": 8.57,
+          "amount_eok": 803,
+          "marcap_str": "3조 7,942억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "059090",
+          "name": "미코",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 25400,
+          "change_pct": 18.97,
+          "amount_eok": 635,
+          "marcap_str": "8,488억",
+          "score": 78,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "419050",
+          "name": "삼기에너지솔루션즈",
+          "market": "KOSDAQ",
+          "sector": "2차전지",
+          "close_price": 1764,
+          "change_pct": 10.73,
+          "amount_eok": 453,
+          "marcap_str": "1,118억",
+          "score": 70,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "403870",
+          "name": "HPSP",
+          "market": "KOSDAQ",
+          "sector": "기계/장비",
+          "close_price": 43500,
+          "change_pct": 3.94,
+          "amount_eok": 471,
+          "marcap_str": "3조 5,800억",
+          "score": 69,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "001450",
+          "name": "현대해상",
+          "market": "KOSPI",
+          "sector": "자동차/부품",
+          "close_price": 44400,
+          "change_pct": 14.88,
+          "amount_eok": 626,
+          "marcap_str": "3조 7,850억",
+          "score": 64,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "456010",
+          "name": "아이씨티케이",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 35050,
+          "change_pct": 10.05,
+          "amount_eok": 429,
+          "marcap_str": "5,138억",
+          "score": 61,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "028050",
+          "name": "삼성E&A",
+          "market": "KOSPI",
+          "sector": "건축기술, 엔지",
+          "close_price": 68600,
+          "change_pct": 5.54,
+          "amount_eok": 1221,
+          "marcap_str": "13조 4,456억",
+          "score": 53,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "053800",
+          "name": "안랩",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 300500,
+          "change_pct": 22.65,
+          "amount_eok": 3574,
+          "marcap_str": "3조 3,435억",
+          "score": 42,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
