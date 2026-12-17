@@ -1929,7 +1929,16 @@
           "next_resistance": "23,350원 (+40.9% 여유)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/490470/total",
           "gap_d5_block": "5일선 이격 12.3% > 6%(하락장)",
-          "status": "⏸️ 필터 관망 (5일선 이격 12.3% > 6%(하락장)) · AI 90점 · 사후추적"
+          "status": "⏸️ 필터 관망 (5일선 이격 12.3% > 6%(하락장)) · AI 90점 · 사후추적",
+          "open_price": 17210,
+          "next_high_price": 18840,
+          "next_low_price": 16540,
+          "gap_pct": 3.86,
+          "high_pct": 13.7,
+          "low_pct": -0.18,
+          "path_whipsaw": false,
+          "is_success": true,
+          "plan_return_pct": 3.77
         },
         {
           "code": "448900",
@@ -1970,12 +1979,23 @@
           "next_resistance": "신고가 영역 (상방 무저항)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/448900/total",
           "gap_d5_block": "",
-          "status": "⏸️ 80점 미달 관망 (AI 74점 · 사후추적)"
+          "status": "⏸️ 80점 미달 관망 (AI 74점 · 사후추적)",
+          "open_price": 95700,
+          "next_high_price": 101100,
+          "next_low_price": 87700,
+          "gap_pct": 1.81,
+          "high_pct": 7.55,
+          "low_pct": -6.7,
+          "path_whipsaw": true,
+          "is_success": true,
+          "plan_return_pct": 0.77
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
-      "risk_score": 53
+      "risk_score": 53,
+      "success_count": 2,
+      "total_count": 2
     },
     {
       "date": "2026-12-17",
