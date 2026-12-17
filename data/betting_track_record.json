@@ -1,59 +1,6 @@
 {
   "history": [
     {
-      "date": "2026-11-16",
-      "picks": [
-        {
-          "code": "263860",
-          "name": "지니언스",
-          "market": "KOSDAQ",
-          "sector": "IT/SW",
-          "catalyst": "[ET특징주] '3분기 영업익 3.5배 ↑' 지니언스, 호실적에 주가 이틀째",
-          "catalyst_url": "https://n.news.naver.com/mnews/article/030/0003485367",
-          "catalyst_source": "전자신문",
-          "catalyst_body": "지니언스가 올해 3분기 호실적을 발표하면서 2거래일 연속 강세를 이어가고 있다. 13일 오전 10시 49분 기준 지니언스(263860) 주가는 전 거래일 대비 12.12% 상승한 3만 5150원에 ",
-          "close_price": 34750,
-          "price": 34750,
-          "change_pct": 7.27,
-          "amount_eok": 872,
-          "marcap": 335037240000,
-          "marcap_str": "3,350억",
-          "target_1": 35792,
-          "target_1_pct": "+2.0%",
-          "target_2": 36488,
-          "target_2_pct": "+5.0%",
-          "stop_loss": 34055,
-          "stop_loss_pct": "-2.0%",
-          "score": 99,
-          "reason": "거래대금 872억 폭발(시총회전율 26.1%) · 고가 마감 양봉(윗꼬리 14%) · 차트: ⚡ 20일선 지지 우상향 파동 · 당일 VWAP 상회(+4.0% · 고점 13:49) · 🔥당일 주도섹터(IT/SW) 동조화 · 👑주도섹터(IT/SW) 1등 대장주 · 🏦기관 연속 순매수 매집(+3점)",
-          "holding_period": "당일 15:10~15:30 매수 → 익일 09:00~09:20 전량 분할 매도",
-          "tags": [
-            "거래대금폭발",
-            "단단한양봉",
-            "익일시초가노림",
-            "20일선지지",
-            "우상향파동",
-            "섹터1등대장",
-            "기관매집"
-          ],
-          "sr_status": "⚡ 20일선 지지 우상향 파동",
-          "support_price": 34055,
-          "next_resistance": "38,250원 (+3.7%)",
-          "chart_url": "https://m.stock.naver.com/domestic/stock/263860/total",
-          "open_price": 34400,
-          "next_high_price": 37700,
-          "gap_pct": -1.01,
-          "high_pct": 8.49,
-          "is_success": true,
-          "plan_return_pct": 3.5
-        }
-      ],
-      "evaluated": true,
-      "risk_score": 60,
-      "success_count": 1,
-      "total_count": 1
-    },
-    {
       "date": "2026-11-17",
       "picks": [
         {
@@ -2029,6 +1976,95 @@
       "evaluated": false,
       "blocked": false,
       "risk_score": 53
+    },
+    {
+      "date": "2026-12-17",
+      "picks": [
+        {
+          "code": "232140",
+          "name": "와이씨",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "catalyst": "와이씨 — 당일 개별 뉴스·공시 없음 (순수 수급·차트 포착)",
+          "catalyst_url": "https://m.stock.naver.com/domestic/stock/232140/news",
+          "catalyst_source": "뉴스 없음 · 수급/차트",
+          "catalyst_body": "별도 단독 뉴스·공시 없이 거래대금·수급·차트 조건으로 포착된 종목입니다.",
+          "close_price": 17050,
+          "price": 17050,
+          "change_pct": 7.64,
+          "amount_eok": 504,
+          "marcap": 1398873217500,
+          "marcap_str": "1조 3,989억",
+          "target_1": 17391,
+          "target_1_pct": "+2.0%",
+          "target_2": 17902,
+          "target_2_pct": "+5.0%",
+          "stop_loss": 16709,
+          "stop_loss_pct": "-2.0%",
+          "score": 82,
+          "reason": "거래대금 504억 폭발(시총회전율 3.6%) · 고가 마감 양봉(윗꼬리 33%) · 차트: 🎯 20일 박스권 상단 저항 돌파 안착 · 상대거래량 RVOL 2.0배(회전율 3.6%) · 당일 VWAP 상회(+0.4% · 고점 10:52) · 🔥당일 주도섹터(반도체) 동조화 · 👑외인·기관 쌍끌이 수급 유입(+7.0점) · ⚠️회전율부족(3.60%)",
+          "holding_period": "⏸️ AI 82점 (<80점 기준 미달) — 화면 점수 공개용 · 자동매수 관망",
+          "tags": [
+            "👑수급S+ 쌍끌이 17%",
+            "거래대금폭발",
+            "단단한양봉",
+            "익일시초가노림",
+            "박스권상단돌파",
+            "저항돌파안착",
+            "⚠️고점수급주의"
+          ],
+          "sr_status": "🎯 20일 박스권 상단 저항 돌파 안착",
+          "support_price": 16710,
+          "next_resistance": "18,690원 (+9.7% 여유)",
+          "chart_url": "https://m.stock.naver.com/domestic/stock/232140/total",
+          "gap_d5_block": "",
+          "status": "⏸️ 80점 미달 관망 (AI 82점 · 사후추적)"
+        },
+        {
+          "code": "092870",
+          "name": "엑시콘",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "catalyst": "엑시콘 — 당일 개별 뉴스·공시 없음 (순수 수급·차트 포착)",
+          "catalyst_url": "https://m.stock.naver.com/domestic/stock/092870/news",
+          "catalyst_source": "뉴스 없음 · 수급/차트",
+          "catalyst_body": "별도 단독 뉴스·공시 없이 거래대금·수급·차트 조건으로 포착된 종목입니다.",
+          "close_price": 71800,
+          "price": 71800,
+          "change_pct": 12.89,
+          "amount_eok": 611,
+          "marcap": 937047224600,
+          "marcap_str": "9,370억",
+          "target_1": 73236,
+          "target_1_pct": "+2.0%",
+          "target_2": 75390,
+          "target_2_pct": "+5.0%",
+          "stop_loss": 70364,
+          "stop_loss_pct": "-2.0%",
+          "score": 81,
+          "reason": "거래대금 611억 폭발(시총회전율 6.5%) · 고가 마감 양봉(윗꼬리 25%) · 차트: ⚡ 20일선 지지 우상향 파동 · 당일 VWAP 상회(+1.1% · 고점 10:59) · 🔥당일 주도섹터(반도체) 동조화 · 🔥S급 첫출발 기준봉(5일선이격 +18.7%) · 👑외인·기관 쌍끌이 수급 유입(+7.0점) · ⚠️5일선이격과열(+18.7%/5일+24.6%)",
+          "holding_period": "⏸️ AI 81점 (<80점 기준 미달) — 화면 점수 공개용 · 자동매수 관망",
+          "tags": [
+            "👑수급S+ 쌍끌이 9%",
+            "거래대금폭발",
+            "단단한양봉",
+            "익일시초가노림",
+            "20일선지지",
+            "우상향파동",
+            "S급기준봉",
+            "⚠️고점수급주의"
+          ],
+          "sr_status": "⚡ 20일선 지지 우상향 파동",
+          "support_price": 57487,
+          "next_resistance": "74,700원 (+3.8%)",
+          "chart_url": "https://m.stock.naver.com/domestic/stock/092870/total",
+          "gap_d5_block": "",
+          "status": "⏸️ 80점 미달 관망 (AI 81점 · 사후추적)"
+        }
+      ],
+      "evaluated": false,
+      "blocked": false,
+      "risk_score": 36
     }
   ]
 }
