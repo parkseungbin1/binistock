@@ -188,9 +188,9 @@
     "first_seen_price": 894,
     "initial_ai_score": 66,
     "latest_date": "2026-12-17",
-    "latest_price": 902,
+    "latest_price": 905,
     "latest_ai_score": 66,
-    "cum_ret_pct": 0.89,
+    "cum_ret_pct": 1.23,
     "max_ret_pct": 2.57,
     "status": "TRACKING"
   },
@@ -203,9 +203,9 @@
     "first_seen_price": 22450,
     "initial_ai_score": 81,
     "latest_date": "2026-12-17",
-    "latest_price": 21600,
+    "latest_price": 21750,
     "latest_ai_score": 65,
-    "cum_ret_pct": -3.79,
+    "cum_ret_pct": -3.12,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   },
@@ -218,10 +218,10 @@
     "first_seen_price": 555000,
     "initial_ai_score": 95,
     "latest_date": "2026-12-17",
-    "latest_price": 553000,
-    "latest_ai_score": 95,
-    "cum_ret_pct": -0.36,
-    "max_ret_pct": 1.08,
+    "latest_price": 563000,
+    "latest_ai_score": 91,
+    "cum_ret_pct": 1.44,
+    "max_ret_pct": 1.44,
     "status": "TRACKING"
   },
   "광무_2026-12-22": {
@@ -233,9 +233,9 @@
     "first_seen_price": 1195,
     "initial_ai_score": 55,
     "latest_date": "2026-12-17",
-    "latest_price": 1228,
+    "latest_price": 1231,
     "latest_ai_score": 55,
-    "cum_ret_pct": 2.76,
+    "cum_ret_pct": 3.01,
     "max_ret_pct": 3.1,
     "status": "TRACKING"
   }
