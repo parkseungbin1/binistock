@@ -1870,8 +1870,8 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 reasons.append("⚖️시총10조+저회전대형주(-6점)")
             final_cl_score = int(round(score))
             is_sub_cl = (final_cl_score < CLOSING_MIN_SCORE) or bool(filter_fail_reasons)
-            # [종가 필터 2026-12-11] 상승끼 부족 / 5일선 이격 과다 → 관망 (매매봇 15:20 관문과 같은 계산)
-            gap_d5_block = ''
+            # [종가 필터 2026-12-11] 1차 필터 탈락 사유 또는 상승끼/5일선 이격 과다 → 관망 사유 기록 (2026-12-17 옵션 B)
+            gap_d5_block = " · ".join(r.lstrip("⚠️🚨").strip() for r in filter_fail_reasons) if filter_fail_reasons else ''
             if not is_sub_cl:
                 try:
                     _cf_eval = _dash_cf.evaluate

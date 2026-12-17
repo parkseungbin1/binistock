@@ -51,11 +51,11 @@ def _bot_gate_badge(score, card_theme: str, risk, filter_block: str = '') -> str
             cut = None
         if cut is None:
             txt, col = f'🚫 시장 안전 {100 - r}점 봇 매수 차단', '#f87171'
-        elif float(score) < cut:
-            txt, col = f'⏸️ 관망 (봇 컷 {cut}점 미달)', '#fbbf24'
-        elif filter_block:  # 종가 필터에 걸린 카드는 점수가 충족돼도 자동매수 안 함 (2026-12-16)
+        elif filter_block:  # 종가 필터에 걸린 카드는 점수와 무관하게 탈락 사유를 우선 표시 (2026-12-17 옵션 B)
             _why = str(filter_block).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;')
             txt, col = f'⏸️ 필터 관망 · 봇 자동매수 제외 ({_why})', '#fbbf24'
+        elif float(score) < cut:
+            txt, col = f'⏸️ 관망 (봇 컷 {cut}점 미달)', '#fbbf24'
         else:
             txt, col = f'✅ 봇 매수 기준 충족 ({cut}점↑)', '#34d399'
         return f'<div class="rec-gate-badge" style="margin:4px 0 2px 0;font-size:0.76rem;font-weight:700;color:{col};">{txt}</div>'
@@ -716,8 +716,9 @@ def generate_html():
             </div>
             """
 
+        _fb_attr = str(pick.get('gap_d5_block', '') or '').replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
         return f"""
-        <div class="rec-card {card_theme}" data-marcap="{int(pick.get('marcap', 0))}" data-code="{code}" data-score="{score}" data-atr="{atr14_pct:.2f}" data-sector="{str(sec or '').replace('"', '&quot;')}" data-turnover="{float(turnover_pct or 0.0):.2f}" data-amount="{int(amount_eok or 0)}">
+        <div class="rec-card {card_theme}" data-marcap="{int(pick.get('marcap', 0))}" data-code="{code}" data-score="{score}" data-atr="{atr14_pct:.2f}" data-sector="{str(sec or '').replace('"', '&quot;')}" data-turnover="{float(turnover_pct or 0.0):.2f}" data-amount="{int(amount_eok or 0)}" data-filter-block="{_fb_attr}">
             <div class="rec-card-top">
                 <div class="rec-stock-title">
                     <a href="{chart_url}" target="_blank" rel="noopener noreferrer">
