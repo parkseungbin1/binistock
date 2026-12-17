@@ -10,18 +10,23 @@
 import html
 import re
 
+try:
+    from src.closing_filters import MIN_SCORE as _BASE_CL  # 봇 종가 컷오프 단일 기준 연동
+except Exception:
+    _BASE_CL = 80
+
 _GENERIC_SECTORS = ('', '주도주', '기타', '미분류', '종가베팅', '스윙 주도주', '우량스윙주')
 _SUP_PRIO = {'S+': 6, 'S': 5, 'A': 4, 'B': 3, 'N': 2, 'C': 1, 'WARN': 0, 'DANGER': -1}
-_BASE_CL, _BASE_SW = 85, 85
+_BASE_SW = 85
 _MAX_ROWS = 5
 
 
 def _cuts(risk):
     """봇 config.get_effective_min_scores 와 같은 4단계 (종가 컷, 스윙 컷). None = 그 트랙 쉼."""
     if risk <= 40:
-        return 85, 82
+        return _BASE_CL, 82
     if risk <= 60:
-        return 85, 85
+        return _BASE_CL, _BASE_SW
     if risk <= 70:
         return 95, None
     return None, None
