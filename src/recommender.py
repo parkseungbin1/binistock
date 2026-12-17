@@ -777,9 +777,13 @@ def is_pullback_too_deep(rows, days_ago: int, base_close: float) -> bool:
 _GENERIC_SECTORS = ('', '주도주', '기타', '미분류', '종가베팅', '스윙 주도주', '우량스윙주')
 
 def compete_swing_picks(candidates, sector_of, is_eligible=None, limit: int = 3) -> list:
-    """일반 스윙과 기준봉 눌림 후보를 점수순(동점은 거래대금순)으로 경합시켜 섹터가 겹치지 않게 limit개 선정"""
+    """일반 스윙과 기준봉 눌림 후보를 85점 통과 쌍끌이(S+/S) 우선·점수순(동점은 거래대금순)으로 경합시켜 섹터가 겹치지 않게 limit개 선정"""
     picked, codes, sectors = [], set(), set()
-    for c in sorted(candidates, key=lambda x: (x.get('score', 0), x.get('amount_eok', 0)), reverse=True):
+    def _sw_key(x):
+        sc = x.get('score', 0)
+        sg = str(x.get('supply_grade') or '').strip().upper()
+        return (1 if sc >= 85 else 0, 1 if (sc >= 85 and sg in ('S+', 'S')) else 0, sc, x.get('amount_eok', 0))
+    for c in sorted(candidates, key=_sw_key, reverse=True):
         if c['code'] in codes:
             continue
         sec = str(sector_of(c) or '').strip()
@@ -1640,20 +1644,22 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         pass
 
     risk_val = _resolve_ai_risk_score(market_context)
-    is_low_risk_market = (risk_val <= 45)
-    max_chg_cap = 15.0 if is_low_risk_market else 10.0
+    max_chg_cap = 15.0  # 2026-12-17 NXT 실전판 황금밸런스: 등락 상한 15% + 5일선 이격 10%로 과열 제어
+    CLOSING_MAX_AMOUNT_EOK = float(os.getenv('CLOSING_MAX_AMOUNT_EOK', '2000'))
 
     closing_picks = []
     # [안정성+탄력 병행 종가베팅 주도주 선별]
-    # 1) 시가총액: 3,000억 이상 ~ 30조 원 이하 (초대형 지수주·잡주 배제)
-    # 2) 당일 거래대금: 최소 300억 이상 (10% 초과 S급 기준봉 예외 시 500억+ 필수)
-    # 3) 당일 주가 상승률: 기본 +3.5% ~ +10.0%, 단 AI 리스크 45점 이하일 때만 +15.0%까지 S급 첫출발 기준봉 조건부 허용
+    # 1) 시가총액: 3,000억 이상 ~ 5조 원 이하
+    # 2) 당일 거래대금: 300억 이상 ~ 2,000억 이하 (2026-12-17 NXT 백테스트: 2,000억 초과 -0.71%)
+    # 3) 당일 주가 상승률: +3.5% ~ +15.0%
+    _amt_upper = (common['Amount'] <= CLOSING_MAX_AMOUNT_EOK * 1e8) if CLOSING_MAX_AMOUNT_EOK > 0 else True
     closing_pool = common[
         (common['Marcap'] >= 3000 * 1e8) &      # 시총 3,000억 이상
         (common['Marcap'] <= 50000 * 1e8) &     # 시총 5조 원 이하 (1년 백테스트 검증: 5조↑ 대형주 제외, 중형 주도주 집중)
         (common['Amount'] >= 300 * 1e8) &       # 당일 거래대금 최소 300억 이상 (주도주 수급 보장)
+        _amt_upper &                            # 당일 거래대금 상한 2,000억 이하
         (common['ChagesRatio'] >= 3.5) &        # 최소 +3.5% 이상
-        (common['ChagesRatio'] <= max_chg_cap)  # +10% (AI 리스크 <= 45일 때 최대 +15% 조건부 허용)
+        (common['ChagesRatio'] <= max_chg_cap)  # 최대 +15.0%
     ].copy()
 
     # 거래대금 상위 30개 종목 압축 (AI 리스크가 높더라도 종목·점수는 숨기지 않고 100% 투명하게 산출!)
@@ -1680,18 +1686,6 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
 
         head_ratio = (high_p - close_p) / (high_p - low_p)
         body_ratio = (close_p - open_p) / (high_p - low_p)
-
-        # +10.0% ~ +15.0% 구간은 5중 안전 게이트 충족 S급 기준봉에만 조건부 허용 (대금 500억↑ · 꼬리 25%↓ · 몸통 55%↑)
-        if change_pct > 10.0:
-            if not is_low_risk_market:
-                logger.info(f"[종가베팅 과열 차단] {name}({code}): +{change_pct:.1f}% (리스크 {risk_val}점 > 45점 보수 상한 +10%)")
-                continue
-            if amount_eok < 500 or head_ratio > 0.25 or body_ratio < 0.55:
-                logger.info(
-                    f"[종가베팅 S급 기준봉 미달] {name}({code}): +{change_pct:.1f}% "
-                    f"(대금 {int(amount_eok)}억/500억, 윗꼬리 {int(head_ratio*100)}%/25%, 몸통 {int(body_ratio*100)}%/55%)"
-                )
-                continue
 
         # 윗꼬리 38% 이하 & 양봉 몸통 35% 이상 엄격 필터링 (미달 시에도 화면 점수 공개용 후보 풀에는 감점 후 보존)
         filter_fail_reasons = []
@@ -1741,7 +1735,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 )
                 filter_fail_reasons.append(f"⚠️5일선이격과열(+{disp5_pct:.1f}%/5일+{chg_5d_pct:.1f}%)")
 
-        min_req_turnover = 3.0  # 1년 백테스트 검증: 시총 5조↓ + 회전율 3.0%↑ (700억+ 면제 제거)
+        min_req_turnover = 5.0  # 2026-12-17 NXT 실전판 황금밸런스: 시총 5조↓ + 회전율 5.0%↑
         if turnover_pct < min_req_turnover:
             logger.info(
                 f"[종가베팅 필터 탈락] {name}({code}): 시총({marcap_str}) 대비 거래대금({int(amount_eok):,}억) "
@@ -1770,7 +1764,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             # 핵심 실력(55점): 거래대금(13) + 대형주 보정 회전율(5) + 돌파(14) + 캔들(8) + RVOL(4) + VWAP(4) + 외인·기관(7)
             # 알파 보너스(20점): 동시호가(2) + 주도섹터(4) + 1등대장/고승률(4) + 뉴스·공시(S+ 10 / S 8 / A 5 / B 0 / C -8 / F -20)
             abs_vol_score = min((amount_eok / 500.0) * 13.0, 13.0)               # 거래대금 500억 이상 13점 만점
-            turn_req_pct = 2.0 if marcap >= 50000 * 1e8 else 3.0                 # 시총 5조↑ 대형주는 회전율 2.0% 만점, 일반주는 3.0% 만점
+            turn_req_pct = 2.0 if marcap >= 50000 * 1e8 else 5.0                 # 시총 5조↑ 대형주는 회전율 2.0% 만점, 일반주는 5.0% 만점
             turnover_score = min((turnover_pct / turn_req_pct) * 5.0, 5.0)       # 최대 5점
             volume_score = abs_vol_score + turnover_score                        # 수급 규모 최대 18점
             sr_weighted = 14.0 if sr_score >= 25.0 else (12.0 if sr_score >= 15.0 else (9.0 if sr_score > 0 else 0.0))
@@ -1985,7 +1979,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     # 5) AI 종합 점수 85점 이상 엄격 컷오프 (미달 시 추천 없음: 100% 현금 보존)
     closing_picked_codes = {cp['code'] for cp in closing_picks}
     swing_pool = common[
-        (common['Marcap'] >= 3000 * 1e8) &     # 시총 3,000억 이상
+        (common['Marcap'] >= 10000 * 1e8) &    # 시총 1조 원 이상 (2026-12-17 NXT 백테스트: 1조 미만 승률 20%·-1.24% 제외)
         (common['Marcap'] <= 300000 * 1e8) &   # 시총 30조 원 이하 (우량 대형 추세주 포용)
         (common['Amount'] >= 100 * 1e8) &      # 당일 거래대금 100억 이상 (주도력 확보)
         (common['ChagesRatio'] >= 0.0) &       # 음봉 배제 (0% 이상 보합/상승)
@@ -2057,7 +2051,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             is_uptrend = ma20 >= ma20_prev
             is_golden = ma5 >= ma20 * 0.995
             dist_ma20 = (close_p - ma20) / close_p * 100
-            is_near_ma20 = (close_p >= ma20) and (dist_ma20 <= 5.0)
+            is_near_ma20 = (close_p >= ma20) and (dist_ma20 <= 8.0)  # 2026-12-17 NXT 실전판 황금밸런스 (5%→8%)
             if not (is_uptrend and is_golden and is_near_ma20):
                 return None
 
@@ -2081,7 +2075,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             if risk_val > 60 or regime_status == 'panic':
                 logger.info(f"[스윙 시황 주의] {name}({code}): AI 리스크 {risk_val}점 (>60점) ➔ 종목·점수는 표시하되 자동매수는 보류")
 
-            score = 68.0 + min(amount_eok / 70, 15.0) + (5.0 - dist_ma20) * 3.5
+            score = 68.0 + min(amount_eok / 70, 15.0) + max(0.0, 5.0 - dist_ma20) * 3.5
             reasons = [f"20일선({int(ma20):,}원) 눌림목 지지", f"이격도 {dist_ma20:.1f}% 안정 구간", "💰영업이익 흑자 검증"]
             if dist_ma20 <= 2.0:
                 score += 3.0
@@ -2462,7 +2456,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     # 일반 스윙과 기준봉 눌림이 점수로 경합 → 섹터가 겹치지 않게 TOP 3 (85점 이상 눌림만 참가)
     pb_entries = []
     for pb in pullback_picks:
-        if pb.get('score', 0) >= 85 and pb.get('marcap', 0) >= 3000 * 1e8:
+        if pb.get('score', 0) >= 85 and pb.get('marcap', 0) >= 10000 * 1e8:
             pb_sw = dict(pb)
             stg_pb = resolve_swing_targets(int(pb_sw.get('price', 0)), regime=regime, market_context=market_context)
             pb_sw.update({
@@ -2673,7 +2667,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
 
             # 종가베팅과 100% 동일한 [정석 B: 기본 40점 고정 + 핵심 실력 55점 + 알파 보너스 20점 → 99점 상한] 적용
             _abs_vol_score = min((_amount_eok / 500.0) * 13.0, 13.0)
-            _turn_req_pct = 2.0 if _marcap >= 50000 * 1e8 else 3.0
+            _turn_req_pct = 2.0 if _marcap >= 50000 * 1e8 else 5.0
             _turnover_score = min((_turnover_pct / _turn_req_pct) * 5.0, 5.0)
             _sr_weighted = 14.0 if _sr_score >= 25.0 else (12.0 if _sr_score >= 15.0 else (9.0 if _sr_score > 0 else 0.0))
             _candle_score = max(0.0, (1.0 - _head_ratio) * 8.0)
@@ -2800,11 +2794,12 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 _score = min(_score, 84.0)
 
             _score = max(0.0, min(_score, 99.0))
-            if (_marcap > 50000 * 1e8) or (_marcap > 0 and _turnover_pct < 3.0):
-                # 1년 백테스트 검증: Track 1과 동일하게 시총 5조 초과 또는 회전율 3.0% 미만 시 84점 캡(자동매수 관망)
-                _score = min(_score, 84.0)
-                _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
-                _reasons.append(f"⚖️{_cap_why}(84점상한)")
+            _max_amt_eok = float(os.getenv('CLOSING_MAX_AMOUNT_EOK', '2000'))
+            if (_marcap > 50000 * 1e8) or (_marcap > 0 and _turnover_pct < 5.0) or (_max_amt_eok > 0 and _amount_eok > _max_amt_eok):
+                # 2026-12-17 NXT 실전판 황금밸런스: 시총 5조 초과·회전율 5% 미만·거래대금 2,000억 초과 시 79점 캡(80점 컷 아래 관망)
+                _score = min(_score, 79.0)
+                _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else (f"대금{int(_amount_eok):,}억>{int(_max_amt_eok):,}억" if (_max_amt_eok > 0 and _amount_eok > _max_amt_eok) else f"회전율{_turnover_pct:.1f}%<5%")
+                _reasons.append(f"⚖️{_cap_why}(79점상한)")
             _hp_str = f"HTS 조건식 포착 → AI {CLOSING_MIN_SCORE}점+ 시 종가베팅 매수 · 스윙 심사 통과 시 스윙 경합 참가"
             # [종가 필터 표시 2026-12-11] 기준점수 이상 조건식 종목도 종가 카드와 같은 필터 결과를 화면에 표시 (최종 판단은 매매봇 15:20 관문)
             _cond_gap_d5_block = ''
@@ -3065,7 +3060,7 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         _micro = analyze_intraday_microstructure(_code, _close_p)
 
         _abs_vol_score = min((_amount_eok / 500.0) * 13.0, 13.0)
-        _turn_req_pct = 2.0 if _marcap >= 50000 * 1e8 else 3.0
+        _turn_req_pct = 2.0 if _marcap >= 50000 * 1e8 else 5.0
         _turnover_score = min((_turnover_pct / _turn_req_pct) * 5.0, 5.0)
         _sr_weighted = 14.0 if _sr_score >= 25.0 else (12.0 if _sr_score >= 15.0 else (9.0 if _sr_score > 0 else 0.0))
         _candle_score = max(0.0, (1.0 - _head_ratio) * 8.0)
@@ -3136,11 +3131,12 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         elif _cond_overheat or _sr_invalid:
             _score = min(_score, 84.0)
         _score = max(0.0, min(_score, 99.0))
-        if (_marcap > 50000 * 1e8) or (_marcap > 0 and _turnover_pct < 3.0):
-            # 1년 백테스트 검증: Track 1과 동일하게 시총 5조 초과 또는 회전율 3.0% 미만 시 84점 캡(자동매수 관망)
-            _score = min(_score, 84.0)
-            _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else f"회전율{_turnover_pct:.1f}%<3%"
-            _reasons.append(f"⚖️{_cap_why}(84점상한)")
+        _max_amt_eok = float(os.getenv('CLOSING_MAX_AMOUNT_EOK', '2000'))
+        if (_marcap > 50000 * 1e8) or (_marcap > 0 and _turnover_pct < 5.0) or (_max_amt_eok > 0 and _amount_eok > _max_amt_eok):
+            # 2026-12-17 NXT 실전판 황금밸런스: 시총 5조 초과·회전율 5% 미만·거래대금 2,000억 초과 시 79점 캡(80점 컷 아래 관망)
+            _score = min(_score, 79.0)
+            _cap_why = "시총5조초과" if _marcap > 50000 * 1e8 else (f"대금{int(_amount_eok):,}억>{int(_max_amt_eok):,}억" if (_max_amt_eok > 0 and _amount_eok > _max_amt_eok) else f"회전율{_turnover_pct:.1f}%<5%")
+            _reasons.append(f"⚖️{_cap_why}(79점상한)")
 
         return {
             'code': _code,

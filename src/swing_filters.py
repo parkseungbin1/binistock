@@ -33,7 +33,7 @@ closing_filters = _load_dashboard_closing_filters()
 
 ENABLED = os.getenv('SWING_FILTER_ENABLED', 'true').lower() == 'true'
 GAP_LOOKBACK_DAYS = int(os.getenv('SWING_GAP_LOOKBACK_DAYS', '120'))
-NEAR_HIGH_PCT = float(os.getenv('SWING_NEAR_HIGH_PCT', '20.0'))
+NEAR_HIGH_PCT = float(os.getenv('SWING_NEAR_HIGH_PCT', '15.0'))  # 2026-12-17 20→15(NXT 실전판 황금밸런스)
 EARNINGS_BLOCK_DAYS = int(os.getenv('SWING_EARNINGS_BLOCK_DAYS', '5'))
 _lock = threading.Lock()
 _earn_cache: dict = {}

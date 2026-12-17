@@ -18,8 +18,8 @@ KST = timezone(timedelta(hours=9))
 UA = {'User-Agent': 'Mozilla/5.0'}
 ENABLED = os.getenv('CLOSING_FILTER_GAP_D5', 'true').lower() == 'true'
 MIN_SCORE = int(os.getenv('CLOSING_MIN_SCORE', '80'))   # 종가 카드 기준 점수 (2026-12-14 85→80, 봇 MIN_CLOSING_AI_SCORE와 같음)
-D5_MAX_PCT = float(os.getenv('CLOSING_D5_MAX_PCT', '8.0'))
-D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '8.0'))  # 2026-12-16 6→8(평소와 같게)
+D5_MAX_PCT = float(os.getenv('CLOSING_D5_MAX_PCT', '10.0'))
+D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '10.0'))  # 2026-12-17 8→10(NXT 실전판 황금밸런스)
 BEAR_R60_PCT = float(os.getenv('CLOSING_BEAR_R60_PCT', '-5.0'))
 GAP_LOOKBACK_DAYS = int(os.getenv('CLOSING_GAP_LOOKBACK_DAYS', '224'))
 REQUIRE_MA5 = os.getenv('CLOSING_REQUIRE_MA5', 'true').lower() == 'true'
