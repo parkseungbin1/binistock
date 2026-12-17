@@ -12,7 +12,7 @@ import requests
 try:
     from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
 except Exception:
-    CLOSING_MIN_SCORE = 85
+    CLOSING_MIN_SCORE = 80
 
 logger = logging.getLogger(__name__)
 
@@ -191,9 +191,9 @@ def compute_unified_ai_risk(breadth_pct: float = 50.0):
         ai_risk_val = compute_risk_score(risk_ctx)
         assess = get_risk_assessment(ai_risk_val)
         if ai_risk_val <= 40:
-            badge = f"🟢 {assess['grade']} · 안전 60점↑ 강세 완화 (종가 85점↑ · 스윙 82점↑)"
+            badge = f"🟢 {assess['grade']} · 안전 60점↑ 강세 완화 (종가 {CLOSING_MIN_SCORE}점↑ · 스윙 82점↑)"
         elif ai_risk_val <= 60:
-            badge = f"🟡 {assess['grade']} · 안전 40~59점 표준 (종가 85점↑ · 스윙 85점↑)"
+            badge = f"🟡 {assess['grade']} · 안전 40~59점 표준 (종가 {CLOSING_MIN_SCORE}점↑ · 스윙 85점↑)"
         elif ai_risk_val <= 70:
             badge = f"🟠 {assess['grade']} · 안전 30~39점 역추세 S+(95점↑) 소액 예외만 허용"
         else:
@@ -219,7 +219,7 @@ def _format_ai_score_tag(stock: dict, min_score: int = 90, ai_risk_val=None, is_
         is_swing = (min_score <= 85)
     eff_min = min_score
     if ai_risk_val is not None and ai_risk_val <= 40:
-        eff_min = 82 if is_swing else 85
+        eff_min = 82 if is_swing else CLOSING_MIN_SCORE
 
     if ai_risk_val is not None and ai_risk_val > 70:
         status = "시황차단·참고후보"

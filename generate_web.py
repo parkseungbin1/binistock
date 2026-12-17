@@ -42,7 +42,7 @@ def _bot_gate_badge(score, card_theme: str, risk, filter_block: str = '') -> str
             return ''
         r = int(round(float(risk)))
         if r <= 40:
-            cut = 82 if is_swing else 85
+            cut = 82 if is_swing else CLOSING_MIN_SCORE
         elif r <= 60:
             cut = 85 if is_swing else CLOSING_MIN_SCORE  # 봇 표준장 종가 컷 85 (2026-12-11)
         elif r <= 70:

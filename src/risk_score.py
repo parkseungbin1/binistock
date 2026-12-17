@@ -185,7 +185,7 @@ def get_risk_assessment(score: int) -> dict:
             'grade': '안정 (저위험)',
             'color': '#10b981',
             'badge_class': 'risk-good',
-            'desc': '강세·안정장(≤40점): 정상 비중 운용 및 AI 컷오프 자동 완화(종가 85점↑ · 스윙 82점↑)'
+            'desc': '강세·안정장(≤40점): 정상 비중 운용 및 AI 컷오프 자동 완화(종가 80점↑ · 스윙 82점↑)'
         }
     elif score <= 60:
         return {
@@ -193,7 +193,7 @@ def get_risk_assessment(score: int) -> dict:
             'grade': '주의 (중위험)',
             'color': '#f59e0b',
             'badge_class': 'risk-caution',
-            'desc': '단기 변동성 주의(41~60점): 표준 기준(종가 85점↑ · 스윙 85점↑) 및 기계적 익절 준수'
+            'desc': '단기 변동성 주의(41~60점): 표준 기준(종가 80점↑ · 스윙 85점↑) 및 기계적 익절 준수'
         }
     elif score <= 70:
         return {
