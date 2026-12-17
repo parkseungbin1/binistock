@@ -1,5 +1,5 @@
 {
- "days": 3,
+ "days": 4,
  "live": {
   "n": 0,
   "mean": null,
@@ -152,7 +152,7 @@
    }
   }
  },
- "gate_days": 2,
+ "gate_days": 3,
  "live_lead_day": {
   "n": 0,
   "mean": null,
@@ -197,10 +197,10 @@
   "total": 0
  },
  "live_d5_30": {
-  "n": 0,
-  "mean": null,
-  "win": null,
-  "total": 0
+  "n": 1,
+  "mean": 2.63,
+  "win": 100.0,
+  "total": 2.63
  },
  "live_d5_8_diff": {
   "n": 0,
@@ -218,9 +218,9 @@
   "total": 0
  },
  "live_d5_30_diff": {
-  "n": 0,
-  "mean": null,
-  "total": 0
+  "n": 1,
+  "mean": 2.63,
+  "total": 2.63
  },
  "cand_d5_6to8": {
   "n": 0,
@@ -233,14 +233,14 @@
   "total": 0
  },
  "cand_d5_10to15": {
-  "n": 0,
-  "mean": null,
-  "total": 0
+  "n": 1,
+  "mean": 2.63,
+  "total": 2.63
  },
  "cand_d5_15to30": {
   "n": 0,
   "mean": null,
   "total": 0
  },
- "updated": "2026-12-16 16:00"
+ "updated": "2026-12-17 16:00"
 }
