@@ -232,7 +232,7 @@ def build_architecture_document_html() -> str:
                 <text x="48" y="368" font-size="12" fill="var(--muted)">• 대시보드 파싱 + HTS 조건검색식(+4점) 병합</text>
                 <text x="48" y="388" font-size="12" fill="var(--muted)">• 4단계 리스크 컷오프 · 방식 C 예산 배분</text>
                 <text x="48" y="408" font-size="12" fill="var(--muted)">• 15:25~15:29 종가 진입 (5억↑만 자동 2분할)</text>
-                <text x="48" y="428" font-size="12" fill="var(--muted)">• 08:00 NXT 선익절 · 09:00:15 청산 · 트레일링</text>
+                <text x="48" y="428" font-size="12" fill="var(--muted)">• 08:00 NXT 선익절 · 09:00:15 청산(손실 09:10) · 트레일링</text>
                 <text x="48" y="454" font-size="12" fill="var(--warning)">• 장애 시 15:27 로컬 폴백 · 원자적 JSON</text>
               </g>
               <g class="arch-node" data-id="ov-kiwoom" onclick="selectNode('ov-kiwoom')">
@@ -592,27 +592,29 @@ def build_architecture_document_html() -> str:
 
           <!-- 4. VERSION (구 → 신) -->
           <div id="view-version" class="hidden" style="min-width:920px;padding:6px 4px;">
-            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">기준일 <b style="color:var(--fg);">2026-12-11</b> · 구버전 = 2026-12-10까지 · 신버전 = 오늘 반영(봇 재시작 후 적용). 숫자는 2023-04~2026-12 정규장 일봉 백테스트, 비용 0.3% 포함.</p>
+            <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">기준일 <b style="color:var(--fg);">2026-12-11</b> · 구버전 = 2026-12-10까지 · 신버전 칸 = <b style="color:var(--fg);">2026-12-18 현재 실전값</b>(봇 재시작 후 적용). 성과 숫자는 12-11 당시 2023-04~2026-12 정규장 일봉 백테스트, 비용 0.3% 포함.</p>
             <table class="ver-table">
               <tr><th style="width:17%;">항목</th><th style="width:27%;">구버전</th><th style="width:33%;">신버전</th><th>파일 · 설정</th></tr>
               <tr class="grp"><td colspan="4">🎯 종가베팅 (15:20 매수 → 다음 날 09:00 매도)</td></tr>
               <tr><td>지수 조건</td><td class="old">코스피·코스닥 <b>둘 다</b> 20일선 위</td><td class="new">코스닥만 20일선 위</td><td class="mono">CLOSING_INDEX_MA20_MODE=kosdaq</td></tr>
-              <tr><td>점수 기준</td><td class="old">90점 (완화장 85점, 실제로는 대시보드 90점 고정)</td><td class="new">항상 85점</td><td class="mono">MIN_CLOSING_AI_SCORE · CLOSING_MIN_SCORE</td></tr>
+              <tr><td>점수 기준</td><td class="old">90점 (완화장 85점, 실제로는 대시보드 90점 고정)</td><td class="new">항상 80점 (12-17 85→80)</td><td class="mono">MIN_CLOSING_AI_SCORE · CLOSING_MIN_SCORE</td></tr>
               <tr><td>상승끼 제외</td><td class="old">없음</td><td class="new">과거 224거래일 +5% 다음 날 시가 갭 평균이 마이너스(2회↑)면 제외</td><td class="mono">closing_filters · CLOSING_GAP_LOOKBACK_DAYS</td></tr>
-              <tr><td>과열 방지</td><td class="old">없음</td><td class="new">5일선 이격 8% 이하 (하락장도 8%, 12-16 전엔 하락장만 6, 12-13 전 6%/4%)</td><td class="mono">CLOSING_D5_MAX_PCT(_BEAR)</td></tr>
+              <tr><td>과열 방지</td><td class="old">없음</td><td class="new">5일선 이격 12% 이하 + 20일선 이격 20% 이하 (하락장도 같음 · 12-18 안 A, 12-17 10%, 12-16 8%)</td><td class="mono">CLOSING_D5_MAX_PCT(_BEAR) · CLOSING_D20_MAX_PCT</td></tr>
+              <tr><td>규모·등락</td><td class="old">대금 300억↑ · 회전율 3% · 등락 +3.5~10%(S급 15%)</td><td class="new">대금 300억~2,000억 · 회전율 5%↑ · 등락 +3.5~15% (12-17)</td><td class="mono">CLOSING_MAX_AMOUNT_EOK · recommender</td></tr>
+              <tr><td>아침 청산</td><td class="old">09:00:15 시초가 전량</td><td class="new">시가 플러스면 09:00:15 즉시 · 마이너스면 09:10 전량(그 사이 -6% 비상손절) (12-18)</td><td class="mono">CLOSING_NEG_GRACE_MINUTES · _STOP_PCT</td></tr>
               <tr><td>추세 조건</td><td class="old">없음</td><td class="new">15:20 현재가가 5일선 위 + 120일선 위</td><td class="mono">CLOSING_REQUIRE_MA5 / MA120</td></tr>
               <tr><td>걸렸을 때</td><td class="old">-</td><td class="new">대시보드: 관망 표시 후 다음 통과 종목을 카드로 · 봇: 대체 후보(최대 3) 심사, 없으면 자리 비움 · 조회·계산 실패면 그 종목은 안 삼(FILTER_FAIL_SKIP) → 대체 후보 심사 · 웹 카드엔 "⚠️필터 확인 실패" 표시</td><td class="mono">recommender · position_manager</td></tr>
               <tr><td>성과 (1건 평균)</td><td class="old">-0.02% · PF 0.98 · 4년 402건</td><td class="new">+0.77% · PF 2.66 · 4년 218건 · 하락장 +1.50%</td><td class="mono">docs/reports/종가베팅_현재상태_재점검</td></tr>
               <tr class="grp"><td colspan="4">🚀 스윙 (15:20 매수 → 최대 5일)</td></tr>
               <tr><td>지수 조건</td><td class="old">두 지수 20·60일선 위</td><td class="new">그대로</td><td class="mono">SWING_REQUIRE_INDEX_MA20/60</td></tr>
               <tr><td>상승끼 제외</td><td class="old">없음</td><td class="new">과거 120거래일 기준 (224일은 2022 검증에서 나빠서 안 씀)</td><td class="mono">swing_filters · SWING_GAP_LOOKBACK_DAYS</td></tr>
-              <tr><td>1년 고점 위치</td><td class="old">없음</td><td class="new">1년(250일) 최고가 대비 -20% 이내만</td><td class="mono">SWING_NEAR_HIGH_PCT=20</td></tr>
+              <tr><td>1년 고점 위치</td><td class="old">없음</td><td class="new">1년(250일) 최고가 대비 -15% 이내만 (12-17 20→15) · 시총 1조↑ · 20일선 이격 8% 이내</td><td class="mono">SWING_NEAR_HIGH_PCT=15</td></tr>
               <tr><td>실적 발표</td><td class="old">없음</td><td class="new">작년 같은 시기 기준 5거래일 안에 잠정실적 예상이면 신규 매수 안 함 (DART I002)</td><td class="mono">SWING_EARNINGS_BLOCK_DAYS=5</td></tr>
               <tr><td>성과 (1건 평균)</td><td class="old">+0.47% · PF 1.29 · 2022 검증 -0.94%</td><td class="new">+0.97% · PF 1.68 · 2022 검증 +0.35%</td><td class="mono">docs/reports/2단계_스윙개선</td></tr>
               <tr class="grp"><td colspan="4">💰 자금 배분</td></tr>
               <tr><td>종목당 금액</td><td class="old">총 투입금 ÷ (보유+당일 통과 종목 수, 최소 2·최대 3) · 스윙 ×1.0(12-13 전 ×0.70) — 15:10에 고정</td><td class="new">15:20에 종가 자리가 지수·필터로 비고 대체도 없으면 남은 종목 금액을 다시 나눔 (예: ÷3 → ÷2, 상한 총투입금 절반)</td><td class="mono">alloc_divisor · REALLOC_ON_FILTER_SKIP</td></tr>
               <tr class="grp"><td colspan="4">🧩 종가와 스윙은 맞는 조건이 다름</td></tr>
-              <tr><td>추세 조건</td><td class="old" colspan="2">종가 = <b>120일선 위 + 5일선 위</b> (1년 고점 근처는 하룻밤 보유에 오히려 나쁨) · 스윙 = <b>1년 고점 -20% 이내</b> (강한 종목의 눌림)</td><td class="mono">-</td></tr>
+              <tr><td>추세 조건</td><td class="old" colspan="2">종가 = <b>120일선 위 + 5일선 위</b> (1년 고점 근처는 하룻밤 보유에 오히려 나쁨) · 스윙 = <b>1년 고점 -15% 이내</b> (강한 종목의 눌림)</td><td class="mono">-</td></tr>
             </table>
           </div>
 
@@ -701,7 +703,7 @@ def build_architecture_document_html() -> str:
                 <text x="954" y="235" font-size="12" fill="var(--muted)">• 슬롯: 종가 1 + 스윙 2 = 총 3</text>
                 <text x="954" y="253" font-size="12" fill="var(--muted)">• 시드 감응: &lt;5억(일괄) / ≥5억(분할)</text>
                 <text x="954" y="275" font-size="12" fill="var(--error)">• 진입 게이트: 위험종목·종가/스윙 필터·수급</text>
-                <text x="954" y="295" font-size="12" fill="var(--muted)">• 청산: 08:00 NXT(+3%)·09:00:15</text>
+                <text x="954" y="295" font-size="12" fill="var(--muted)">• 청산: 08:00 NXT(+3%)·09:00:15(손실 09:10)</text>
                 <text x="954" y="313" font-size="12" fill="var(--muted)">  스윙 러너C: +6% 50% → -8% 트레일(60일)·조기BE</text>
                 <text x="954" y="335" font-size="12" fill="var(--warning)">• 가드: 09:00~05 휩소유예·15초확정</text>
                 <text x="954" y="355" font-size="12" fill="var(--muted)">  비상손절(-3.5%/-4.5%) 즉시우회</text>
@@ -773,7 +775,7 @@ def build_architecture_document_html() -> str:
     <div class="mini-card">
       <div style="font-size:12px;font-weight:800;color:var(--success);margin-bottom:4px;">핵심 하루 매매 루프</div>
       <div style="font-size:13px;font-weight:700;margin-bottom:4px;">15:15 채점(웹 ~15:19) → 15:25~15:29 매수 → 익일 청산</div>
-      <div style="font-size:12px;color:var(--muted);">15:15 클라우드 채점이 ~15:19에 웹에 반영되면 로컬 봇이 15:19~15:23 실시간 재채점 후 15:25~15:29 자동 매수하고, 08:00 NXT(+3%)·09:00:15(이월 미체결 취소 후)·트레일링으로 청산합니다.</div>
+      <div style="font-size:12px;color:var(--muted);">15:15 클라우드 채점이 ~15:19에 웹에 반영되면 로컬 봇이 15:19~15:23 실시간 재채점 후 15:25~15:29 자동 매수하고, 08:00 NXT(+3%)·09:00:15(이월 미체결 취소 후, 시가 마이너스면 09:10)·트레일링으로 청산합니다.</div>
     </div>
     <div class="mini-card">
       <div style="font-size:12px;font-weight:800;color:var(--error);margin-bottom:4px;">3대 실전 안전장치</div>
