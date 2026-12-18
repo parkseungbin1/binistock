@@ -722,6 +722,31 @@ def render_shadow_gi_html() -> str:
                     f"<span style='color:#94a3b8; font-size:0.74rem;'>종가 = 다음 날 시가 매도(비용 0.3%) · 스윙 = 백테스트와 같은 일봉 청산 · 기록 {s.get('days', 0)}일 · 갱신 {s.get('updated', '')}</span></div></div>")
     except Exception as e:
         logger.debug(f"그림자 I 카드 렌더링 생략: {e}")
+    try:
+        import html as _html
+        p = STATE_DIR / 'shadow_j_summary.json'
+        if p.exists():
+            sj = json.loads(p.read_text(encoding='utf-8'))
+            def _sj(d):
+                d = d or {}
+                m = d.get('mean_pct')
+                w = d.get('win_pct')
+                w_s = f" · 승 {float(w):.0f}%" if w is not None else ""
+                return f"{_f(m)} <span style='color:#94a3b8;'>({d.get('n', 0)}건{w_s})</span>"
+            rec_parts = []
+            for r in (sj.get('recent') or [])[:3]:
+                dt = str(r.get('date') or '')
+                dt_s = f"{dt[4:6]}/{dt[6:8]}" if len(dt) == 8 else dt
+                np_s = _f(r.get('net_pct')) if r.get('net_pct') is not None else '채점대기'
+                rec_parts.append(f"{dt_s} {_html.escape(str(r.get('name') or ''))}({np_s})")
+            rec_line = f"• 최근 포착: {' · '.join(rec_parts)}<br>" if rec_parts else ""
+            out += (box + "<div style='font-weight:800; color:#a5b4fc;'>👻 그림자 J · S1 소외 중소형(50~300억 · 거래량 3배↑) 첫폭발 종가 "
+                    "<span style='font-weight:600; color:#94a3b8; font-size:0.74rem;'>(실제 주문 아님 · 2~4주 호가·체결 검증)</span></div>"
+                    f"<div>• S1 전체 {_sj(sj.get('all_s1'))} · <b>현행 후보 밖</b> {_sj(sj.get('non_pool_only'))} · <b>종가 빈날 보충</b> {_sj(sj.get('fill_empty_day'))}<br>"
+                    f"{rec_line}"
+                    f"<span style='color:#94a3b8; font-size:0.74rem;'>익일 시가 매도(비용 0.3%) · 기록 {sj.get('days_logged', 0)}일(채점 {sj.get('settled_days', 0)}건) · 갱신 {sj.get('updated', '')}</span></div></div>")
+    except Exception as e:
+        logger.debug(f"그림자 J 카드 렌더링 생략: {e}")
     return out
 
 
