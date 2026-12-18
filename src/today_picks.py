@@ -150,8 +150,17 @@ def build_today_plan(closing, condition, swing, risk, kosdaq_below20=None, swing
             d['_src'] = '🎯조건식'
             merged[c] = d
             order.append(c)
-    cands = sorted((merged[c] for c in order),
-                   key=lambda x: (_score(x), _SUP_PRIO.get(str(x.get('supply_grade') or 'N'), 2)), reverse=True)
+    _is_ov = lambda x: any('고점수급주의' in str(t) for t in (x.get('tags') or []))
+    cands = sorted(
+        (merged[c] for c in order),
+        key=lambda x: (
+            1 if _score(x) >= rank_cut_cl else 0,
+            _SUP_PRIO.get(str(x.get('supply_grade') or 'N'), 2) if _score(x) >= rank_cut_cl else 0,
+            (0 if _is_ov(x) else 1) if _score(x) >= rank_cut_cl else 0,
+            _score(x),
+        ),
+        reverse=True,
+    )
 
     cl_items, used_sec, n_ok, first_sec = [], set(), 0, ''
     alt_need = 0 if countertrend else 2

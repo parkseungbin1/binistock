@@ -717,8 +717,9 @@ def generate_html():
             """
 
         _fb_attr = str(pick.get('gap_d5_block', '') or '').replace('&', '&amp;').replace('"', '&quot;').replace('<', '&lt;').replace('>', '&gt;')
+        _ov_attr = '1' if any('고점수급주의' in str(t) for t in (pick.get('tags') or [])) else '0'
         return f"""
-        <div class="rec-card {card_theme}" data-marcap="{int(pick.get('marcap', 0))}" data-code="{code}" data-score="{score}" data-atr="{atr14_pct:.2f}" data-sector="{str(sec or '').replace('"', '&quot;')}" data-turnover="{float(turnover_pct or 0.0):.2f}" data-amount="{int(amount_eok or 0)}" data-filter-block="{_fb_attr}">
+        <div class="rec-card {card_theme}" data-marcap="{int(pick.get('marcap', 0))}" data-code="{code}" data-score="{score}" data-atr="{atr14_pct:.2f}" data-sector="{str(sec or '').replace('"', '&quot;')}" data-turnover="{float(turnover_pct or 0.0):.2f}" data-amount="{int(amount_eok or 0)}" data-filter-block="{_fb_attr}" data-overheat-supply="{_ov_attr}">
             <div class="rec-card-top">
                 <div class="rec-stock-title">
                     <a href="{chart_url}" target="_blank" rel="noopener noreferrer">
