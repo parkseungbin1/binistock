@@ -759,7 +759,7 @@ def generate_html():
                     <div class="t-val">{sl:,}원</div>
                 </div>
             </div>
-            {'<div class="rec-exit-rule" style="margin:4px 0 6px 0;font-size:0.74rem;color:#93c5fd;">🤖 실전 봇 청산: 익일 08:00~08:49 NXT +3% 지정가 선익절 · 미체결 시 09:00:15 전량 시장가</div>' if card_theme in ('theme-closing', 'theme-condition') else ''}
+            {'<div class="rec-exit-rule" style="margin:4px 0 6px 0;font-size:0.74rem;color:#93c5fd;">🤖 실전 봇 청산: 익일 08:00~08:49 NXT +3% 지정가 선익절 · 미체결 시 수익 09:00:15 / 손실 09:10 유예(-6% 비상)</div>' if card_theme in ('theme-closing', 'theme-condition') else ''}
 
             <div class="rec-tags-row">
                 {tags_html}

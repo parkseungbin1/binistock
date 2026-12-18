@@ -145,6 +145,9 @@ def build_today_plan(closing, condition, swing, risk, kosdaq_below20=None, swing
                 e['gap_d5_block'] = p['gap_d5_block']
             if not e.get('supply_grade') and p.get('supply_grade'):
                 e['supply_grade'] = p['supply_grade']
+            # 더블컨펌 병합 시 조건식 측 태그(⚠️고점수급주의 등) 누락 방지 (2026-12-18)
+            if p.get('tags'):
+                e['tags'] = list(dict.fromkeys(list(e.get('tags') or []) + list(p.get('tags') or [])))
         else:
             d = dict(p)
             d['_src'] = '🎯조건식'
