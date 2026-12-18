@@ -500,9 +500,27 @@ def _load_sector_map_file() -> dict:
         return {}
 
 
+_BIO_SECTORS_GUARD = ('제약/바이오', '의료용 기기')
+
+
+def _sector_map_degraded(new: dict, old: dict, default: str = "미분류") -> bool:
+    """새 업종표가 기존보다 크게 나빠졌는지 (미분류 비율 30% 초과 또는 바이오·의료기기 수가 기존의 절반 미만)"""
+    if not new:
+        return True
+    unk = sum(1 for v in new.values() if v in (default, '', '주도주')) / len(new)
+    if unk > 0.30:
+        return True
+    old_bio = sum(1 for v in (old or {}).values() if v in _BIO_SECTORS_GUARD)
+    new_bio = sum(1 for v in new.values() if v in _BIO_SECTORS_GUARD)
+    return old_bio >= 50 and new_bio < old_bio * 0.5
+
+
 def _save_sector_map_file(m: dict) -> None:
     try:
         if not m or _load_sector_map_file() == m:
+            return
+        if _sector_map_degraded(m, _load_sector_map_file()):
+            logger.warning("[업종표 보호] 품질 저하 업종표 저장 차단 (기존 파일 유지)")
             return
         tmp = f"{_SECTOR_MAP_PATH}.tmp"
         with open(tmp, 'w', encoding='utf-8') as f:
@@ -529,7 +547,16 @@ def get_stock_sector(code, default="미분류", name=""):
                     r_name = str(r.get('Name', ''))
                     val = f"{r_name} {ind} {sec} {prod}"
                     _SECTOR_MAP[c] = _classify_sector_text(val, ind=ind, default=default)
-                _save_sector_map_file(_SECTOR_MAP)
+                # [업종표 보호 2026-12-18] KRX-DESC 업종 칸이 비어서 온 날(12-18 04:03: 미분류 96→2,595, 바이오 374→148)은
+                # 저장·사용하지 않고 마지막 정상 업종표를 씀 (봇 종가 L3 바이오 제외가 이 파일을 봄)
+                _old_map = _load_sector_map_file()
+                if _sector_map_degraded(_SECTOR_MAP, _old_map, default):
+                    logger.warning(f"[업종표 보호] 새 KRX-DESC 업종표 품질 저하 → 저장 안 하고 기존 업종표 사용 "
+                                   f"(새 미분류 {sum(1 for v in _SECTOR_MAP.values() if v == default)}/{len(_SECTOR_MAP)})")
+                    _new_only = {k: v for k, v in _SECTOR_MAP.items() if k not in _old_map and v != default}
+                    _SECTOR_MAP.clear(); _SECTOR_MAP.update(_old_map); _SECTOR_MAP.update(_new_only)
+                else:
+                    _save_sector_map_file(_SECTOR_MAP)
         except Exception as e:
             logger.warning(f"업종 매핑 로드 실패: {e}")
         if not _SECTOR_MAP:
