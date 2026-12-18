@@ -1711,9 +1711,9 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
         turnover_pct = round((amount_eok / (marcap / 1e8)) * 100, 2) if marcap > 0 else 0.0
         stock_sec = get_stock_sector(code, name=name)
 
-        # 20일선(+28%) / 60일선(+50%) / 5거래일 누적(+35%) 초과 과열 상투 구간 방어
+        # 20일선(+20%, 2026-12-18 안 A) / 60일선(+50%) / 5거래일 누적(+35%) 초과 과열 상투 구간 방어
         overheat_msgs = []
-        if disp20_pct > 28.0:
+        if disp20_pct > 20.0:
             overheat_msgs.append(f"20일선+{disp20_pct:.1f}%")
         if disp60_pct > 50.0:
             overheat_msgs.append(f"60일선+{disp60_pct:.1f}%")
@@ -1728,7 +1728,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             if disp5_pct is None:
                 logger.info(f"[종가베팅 일봉조회 실패 차단] {name}({code}): +{change_pct:.1f}% 일봉 지지·이격 확인 불가")
                 filter_fail_reasons.append("⚠️일봉조회실패")
-            elif disp5_pct > 13.0 or (disp5_pct > 10.0 and chg_5d_pct > 18.0):
+            elif disp5_pct > 12.0:
                 logger.info(
                     f"[종가베팅 연속급등 상투 차단] {name}({code}): +{change_pct:.1f}% "
                     f"5일선 이격 +{disp5_pct:.1f}% / 5일누적 +{chg_5d_pct:.1f}%"
@@ -2776,7 +2776,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             _disp60_pct = _sr.get('disp60_pct', 0.0) if _sr else 0.0
             _chg_5d_pct = _sr.get('chg_5d_pct', 0.0) if _sr else 0.0
             _cond_overheat = []
-            if _disp20_pct > 28.0:
+            if _disp20_pct > 20.0:
                 _cond_overheat.append(f"20일선+{_disp20_pct:.1f}%")
             if _disp60_pct > 50.0:
                 _cond_overheat.append(f"60일선+{_disp60_pct:.1f}%")
@@ -3120,7 +3120,7 @@ def score_condition_items_only(items: list, ai_risk_score: int = 50, closing_cod
         _disp20_pct = _sr.get('disp20_pct', 0.0) if _sr else 0.0
         _disp60_pct = _sr.get('disp60_pct', 0.0) if _sr else 0.0
         _chg_5d_pct = _sr.get('chg_5d_pct', 0.0) if _sr else 0.0
-        _cond_overheat = (_disp20_pct > 28.0) or (_disp60_pct > 50.0) or (_chg_5d_pct > 35.0)
+        _cond_overheat = (_disp20_pct > 20.0) or (_disp60_pct > 50.0) or (_chg_5d_pct > 35.0)
         if _cond_overheat:
             _score -= 10.0
 

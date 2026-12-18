@@ -18,8 +18,9 @@ KST = timezone(timedelta(hours=9))
 UA = {'User-Agent': 'Mozilla/5.0'}
 ENABLED = os.getenv('CLOSING_FILTER_GAP_D5', 'true').lower() == 'true'
 MIN_SCORE = int(os.getenv('CLOSING_MIN_SCORE', '80'))   # 종가 카드 기준 점수 (2026-12-14 85→80, 봇 MIN_CLOSING_AI_SCORE와 같음)
-D5_MAX_PCT = float(os.getenv('CLOSING_D5_MAX_PCT', '10.0'))
-D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '10.0'))  # 2026-12-17 8→10(NXT 실전판 황금밸런스)
+D5_MAX_PCT = float(os.getenv('CLOSING_D5_MAX_PCT', '12.0'))
+D5_MAX_PCT_BEAR = float(os.getenv('CLOSING_D5_MAX_PCT_BEAR', '12.0'))  # 2026-12-18 10→12 (안 A: 5일≤12% + 20일≤20%)
+D20_MAX_PCT = float(os.getenv('CLOSING_D20_MAX_PCT', '20.0') or 0)     # 2026-12-18 종가 20일선 이격 상한(0이면 끔)
 BEAR_R60_PCT = float(os.getenv('CLOSING_BEAR_R60_PCT', '-5.0'))
 GAP_LOOKBACK_DAYS = int(os.getenv('CLOSING_GAP_LOOKBACK_DAYS', '224'))
 REQUIRE_MA5 = os.getenv('CLOSING_REQUIRE_MA5', 'true').lower() == 'true'
@@ -138,6 +139,8 @@ def evaluate(code: str, now_price: float, today: str = None) -> dict:
     lookback, need_ma5, need_ma120 = GAP_LOOKBACK_DAYS, REQUIRE_MA5, REQUIRE_MA120
     gapbad, gap_avg, n_gaps = gap_stats(rows, lookback)
     d5 = d5_pct(rows, float(now_price))
+    ma20 = ma_now(rows, float(now_price), 20)
+    d20 = round((float(now_price) / ma20 - 1) * 100, 2) if ma20 else None
     ma120 = ma_now(rows, float(now_price), 120)
     below120 = need_ma120 and (ma120 is None or float(now_price) < ma120)
     below5 = need_ma5 and d5 < 0
@@ -146,10 +149,12 @@ def evaluate(code: str, now_price: float, today: str = None) -> dict:
         reasons.append(f'상승끼 부족(+5% 다음 날 갭 평균 {gap_avg:+.2f}%, {n_gaps}회)')
     if d5 > lim:
         reasons.append(f"5일선 이격 {d5:.1f}% > {lim:g}%{'(하락장)' if bear else ''}")
+    if D20_MAX_PCT > 0 and d20 is not None and d20 > D20_MAX_PCT:
+        reasons.append(f"20일선 이격 {d20:.1f}% > {D20_MAX_PCT:g}%")
     if below5:
         reasons.append(f'5일선 아래({d5:+.1f}%)')
     if below120:
         reasons.append('120일선 아래' if ma120 is not None else '120일선 계산 자료 부족(신규 상장 등)')
     return dict(status='block' if reasons else 'pass', reason=' · '.join(reasons) or f'통과 (이격 {d5:.1f}% ≤ {lim:g}%)',
-                d5=d5, limit=lim, bear=bear, kospi_r60=round(r60, 2), gapbad=gapbad, gap_avg=gap_avg, n_gaps=n_gaps, src=src,
+                d5=d5, limit=lim, d20=d20, d20_limit=D20_MAX_PCT, bear=bear, kospi_r60=round(r60, 2), gapbad=gapbad, gap_avg=gap_avg, n_gaps=n_gaps, src=src,
                 ma120=round(ma120, 2) if ma120 else None, below5=below5, below120=below120)
