@@ -218,9 +218,9 @@
     "first_seen_price": 555000,
     "initial_ai_score": 95,
     "latest_date": "2026-12-18",
-    "latest_price": 537000,
-    "latest_ai_score": 95,
-    "cum_ret_pct": -3.24,
+    "latest_price": 536000,
+    "latest_ai_score": 79,
+    "cum_ret_pct": -3.42,
     "max_ret_pct": 2.34,
     "status": "TRACKING"
   },
@@ -233,10 +233,25 @@
     "first_seen_price": 1195,
     "initial_ai_score": 55,
     "latest_date": "2026-12-18",
-    "latest_price": 1259,
+    "latest_price": 1253,
     "latest_ai_score": 55,
-    "cum_ret_pct": 5.36,
+    "cum_ret_pct": 4.85,
     "max_ret_pct": 5.52,
+    "status": "TRACKING"
+  },
+  "이녹스_2026-12-29": {
+    "corp_name": "이녹스",
+    "code": "088390",
+    "burn_date": "2026-12-29",
+    "ratio_pct": 7.63,
+    "first_seen_date": "2026-12-18",
+    "first_seen_price": 6210,
+    "initial_ai_score": 81,
+    "latest_date": "2026-12-18",
+    "latest_price": 6210,
+    "latest_ai_score": 81,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
     "status": "TRACKING"
   }
 }

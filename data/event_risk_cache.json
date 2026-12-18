@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18 14:26:33",
+  "updated_at": "2026-12-18 14:47:22",
   "overnight_risk": {
     "score": 20,
     "level": "YELLOW",
@@ -104,15 +104,36 @@
       "code": "029480",
       "ai_score": 55,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 1259,
-      "day_chg_pct": 1.7,
+      "price": 1253,
+      "day_chg_pct": 1.21,
       "val_eok": 1.2,
-      "disp20_pct": -1.0,
+      "disp20_pct": -1.5,
       "first_seen_date": "2026-12-16",
-      "cum_ret_pct": 5.36,
+      "cum_ret_pct": 4.85,
       "max_ret_pct": 5.52,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
+      "is_golden_burn": false
+    },
+    {
+      "corp_name": "이녹스",
+      "ratio_pct": 7.63,
+      "burn_date": "2026-12-29",
+      "d_day": 11,
+      "boost_score": 10,
+      "tag": "🔥 시총 7.63% 소각 예정 (D-11)",
+      "code": "088390",
+      "ai_score": 81,
+      "ai_verdict": "🟢 진입유효",
+      "price": 6210,
+      "day_chg_pct": -0.96,
+      "val_eok": 0.3,
+      "disp20_pct": 4.3,
+      "first_seen_date": "2026-12-18",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
       "is_golden_burn": false
     },
     {
@@ -123,47 +144,26 @@
       "boost_score": 10,
       "tag": "🔥 시총 12.01% 소각 예정 (D-17)",
       "code": "034730",
-      "ai_score": 95,
-      "ai_verdict": "🟢 진입유효",
-      "price": 537000,
-      "day_chg_pct": -5.46,
-      "val_eok": 500.7,
-      "disp20_pct": 0.0,
-      "first_seen_date": "2026-12-16",
-      "cum_ret_pct": -3.24,
-      "max_ret_pct": 2.34,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
-      "is_golden_burn": false
-    },
-    {
-      "corp_name": "대신증권",
-      "ratio_pct": 5.32,
-      "burn_date": "2026-12-30",
-      "d_day": 12,
-      "boost_score": 7,
-      "tag": "🔥 시총 5.32% 소각 예정 (D-12)",
-      "code": "003540",
-      "ai_score": 75,
+      "ai_score": 79,
       "ai_verdict": "🟡 관망",
-      "price": 22200,
-      "day_chg_pct": 0.0,
-      "val_eok": 3.9,
-      "disp20_pct": 2.1,
-      "first_seen_date": "2026-12-14",
-      "cum_ret_pct": -1.11,
-      "max_ret_pct": 0.22,
+      "price": 536000,
+      "day_chg_pct": -5.63,
+      "val_eok": 565.5,
+      "disp20_pct": -0.2,
+      "first_seen_date": "2026-12-16",
+      "cum_ret_pct": -3.42,
+      "max_ret_pct": 2.34,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
     }
   ],
   "burn_track_summary": {
-    "total": 16,
+    "total": 17,
     "wins": 12,
-    "win_rate": 75.0,
-    "avg_ret": 2.19,
-    "avg_mfe": 4.88
+    "win_rate": 70.6,
+    "avg_ret": 2.02,
+    "avg_mfe": 4.6
   },
   "stock_boost_map": {
     "광무": {
@@ -171,15 +171,15 @@
       "tag": "🔥 시총 7.10% 소각 예정 (D-4)",
       "reason": "자사주 시총 7.10% 영구소각 호재"
     },
+    "이녹스": {
+      "boost_score": 10,
+      "tag": "🔥 시총 7.63% 소각 예정 (D-11)",
+      "reason": "자사주 시총 7.63% 영구소각 호재"
+    },
     "SK": {
       "boost_score": 10,
       "tag": "🔥 시총 12.01% 소각 예정 (D-17)",
       "reason": "자사주 시총 12.01% 영구소각 호재"
-    },
-    "대신증권": {
-      "boost_score": 7,
-      "tag": "🔥 시총 5.32% 소각 예정 (D-12)",
-      "reason": "자사주 시총 5.32% 영구소각 호재"
     }
   }
 }
