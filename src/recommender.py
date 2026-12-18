@@ -2809,7 +2809,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                     if _cfr.get('status') == 'block':
                         _cond_gap_d5_block = _cfr.get('reason', '')
                         _reasons.append(f"⏸️{_cond_gap_d5_block}")
-                        _hp_str = f"⏸️ AI {int(round(_score))}점 · {_cond_gap_d5_block} — 종가 필터 관망 · 자동매수 안 함(봇 15:20에 다시 판단)"
+                        _hp_str = f"⏸️ AI {int(round(_score))}점 · {_cond_gap_d5_block} — 종가 필터 관망 · 자동매수 안 함(봇도 이 표시를 보고 제외)"
                         logger.info(f"[조건식 종가 필터 관망] {_name}({_code}): {_cond_gap_d5_block}")
                     elif _cfr.get('status') == 'error':
                         _reasons.append("⚠️필터 확인 실패(봇 15:20 재확인, 또 실패하면 안 삼)")
