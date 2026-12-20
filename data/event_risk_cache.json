@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-20 08:02:57",
+  "updated_at": "2026-12-21 07:01:29",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -13,7 +13,7 @@
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 25,
+      "d_day": 24,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -21,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 81,
+      "d_day": 80,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +30,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 25,
+        "d_day": 24,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -38,7 +38,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 26,
+        "d_day": 25,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -46,7 +46,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 53,
+        "d_day": 52,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -54,7 +54,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-02-19",
-        "d_day": 61,
+        "d_day": 60,
         "is_quadruple": false,
         "country": "미국"
       }
@@ -65,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 17,
+      "d_day": 16,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 25,
+      "d_day": 24,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -98,11 +98,11 @@
       "corp_name": "광무",
       "ratio_pct": 7.1,
       "burn_date": "2026-12-22",
-      "d_day": 2,
+      "d_day": 1,
       "boost_score": 10,
-      "tag": "🔥 시총 7.10% 소각 예정 (D-2)",
+      "tag": "🔥 시총 7.10% 소각 예정 (D-1)",
       "code": "029480",
-      "ai_score": 50,
+      "ai_score": 45,
       "ai_verdict": "🔴 선반영·유동성주의",
       "price": 1253,
       "day_chg_pct": 1.21,
@@ -119,9 +119,9 @@
       "corp_name": "이녹스",
       "ratio_pct": 7.63,
       "burn_date": "2026-12-29",
-      "d_day": 9,
+      "d_day": 8,
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-9)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
       "code": "088390",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
@@ -140,9 +140,9 @@
       "corp_name": "SK",
       "ratio_pct": 12.01,
       "burn_date": "2027-01-04",
-      "d_day": 15,
+      "d_day": 14,
       "boost_score": 10,
-      "tag": "🔥 시총 12.01% 소각 예정 (D-15)",
+      "tag": "🔥 시총 12.01% 소각 예정 (D-14)",
       "code": "034730",
       "ai_score": 79,
       "ai_verdict": "🟡 관망",
@@ -168,17 +168,17 @@
   "stock_boost_map": {
     "광무": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.10% 소각 예정 (D-2)",
+      "tag": "🔥 시총 7.10% 소각 예정 (D-1)",
       "reason": "자사주 시총 7.10% 영구소각 호재"
     },
     "이녹스": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-9)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
       "reason": "자사주 시총 7.63% 영구소각 호재"
     },
     "SK": {
       "boost_score": 10,
-      "tag": "🔥 시총 12.01% 소각 예정 (D-15)",
+      "tag": "🔥 시총 12.01% 소각 예정 (D-14)",
       "reason": "자사주 시총 12.01% 영구소각 호재"
     }
   }
