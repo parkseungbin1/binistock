@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 08:03:19",
+  "updated_at": "2026-12-21 08:31:11",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -148,7 +148,7 @@
       "ai_verdict": "🟡 관망",
       "price": 533000,
       "day_chg_pct": -6.16,
-      "val_eok": 1139.6,
+      "val_eok": 1304.3,
       "disp20_pct": -0.7,
       "first_seen_date": "2026-12-16",
       "cum_ret_pct": -3.96,
