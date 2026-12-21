@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 15:06:13",
+  "updated_at": "2026-12-21 15:17:35",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -95,27 +95,6 @@
   ],
   "burn_catalysts": [
     {
-      "corp_name": "광무",
-      "ratio_pct": 7.1,
-      "burn_date": "2026-12-22",
-      "d_day": 1,
-      "boost_score": 10,
-      "tag": "🔥 시총 7.10% 소각 예정 (D-1)",
-      "code": "029480",
-      "ai_score": 61,
-      "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 1298,
-      "day_chg_pct": 3.59,
-      "val_eok": 4.6,
-      "disp20_pct": 1.9,
-      "first_seen_date": "2026-12-16",
-      "cum_ret_pct": 8.62,
-      "max_ret_pct": 9.04,
-      "entry_signal": "🟢 눌림목 반등",
-      "signal_prio": 2,
-      "is_golden_burn": false
-    },
-    {
       "corp_name": "이녹스",
       "ratio_pct": 7.63,
       "burn_date": "2026-12-29",
@@ -125,12 +104,12 @@
       "code": "088390",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
-      "price": 6180,
-      "day_chg_pct": -0.48,
+      "price": 6190,
+      "day_chg_pct": -0.32,
       "val_eok": 0.2,
-      "disp20_pct": 3.3,
+      "disp20_pct": 3.4,
       "first_seen_date": "2026-12-18",
-      "cum_ret_pct": -0.48,
+      "cum_ret_pct": -0.32,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -149,15 +128,10 @@
     "total": 17,
     "wins": 12,
     "win_rate": 70.6,
-    "avg_ret": 2.3,
+    "avg_ret": 2.31,
     "avg_mfe": 4.8
   },
   "stock_boost_map": {
-    "광무": {
-      "boost_score": 10,
-      "tag": "🔥 시총 7.10% 소각 예정 (D-1)",
-      "reason": "자사주 시총 7.10% 영구소각 호재"
-    },
     "이녹스": {
       "boost_score": 10,
       "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
