@@ -2247,6 +2247,134 @@
         }
       ],
       "evaluated": false
+    },
+    {
+      "date": "2026-12-21",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 38,
+      "picks": [
+        {
+          "code": "050890",
+          "name": "쏠리드",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 11110,
+          "change_pct": 7.66,
+          "amount_eok": 572,
+          "marcap_str": "6,750억",
+          "score": 99,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "340450",
+          "name": "지씨지놈",
+          "market": "KOSDAQ",
+          "sector": "그외 기타 전문",
+          "close_price": 15140,
+          "change_pct": 29.96,
+          "amount_eok": 838,
+          "marcap_str": "3,581억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "012210",
+          "name": "삼미금속",
+          "market": "KOSDAQ",
+          "sector": "방산/우주",
+          "close_price": 10270,
+          "change_pct": 20.68,
+          "amount_eok": 1275,
+          "marcap_str": "2,367억",
+          "score": 78,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "356680",
+          "name": "엑스게이트",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 32550,
+          "change_pct": 9.6,
+          "amount_eok": 1340,
+          "marcap_str": "9,291억",
+          "score": 76,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "064400",
+          "name": "LG씨엔에스",
+          "market": "KOSPI",
+          "sector": "AI/로봇",
+          "close_price": 97700,
+          "change_pct": 0.51,
+          "amount_eok": 3026,
+          "marcap_str": "9조 4,658억",
+          "score": 75,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "115440",
+          "name": "우리넷",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 15190,
+          "change_pct": 9.44,
+          "amount_eok": 926,
+          "marcap_str": "1,640억",
+          "score": 66,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "456010",
+          "name": "아이씨티케이",
+          "market": "KOSDAQ",
+          "sector": "반도체",
+          "close_price": 39450,
+          "change_pct": 8.83,
+          "amount_eok": 1033,
+          "marcap_str": "5,848억",
+          "score": 58,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "136540",
+          "name": "윈스테크넷",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 26500,
+          "change_pct": 5.37,
+          "amount_eok": 1143,
+          "marcap_str": "3,254억",
+          "score": 52,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "0015S0",
+          "name": "페스카로",
+          "market": "KOSDAQ",
+          "sector": "자동차/부품",
+          "close_price": 11660,
+          "change_pct": 10.52,
+          "amount_eok": 1327,
+          "marcap_str": "1,150억",
+          "score": 51,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "203650",
+          "name": "드림시큐리티",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 3755,
+          "change_pct": 4.6,
+          "amount_eok": 1963,
+          "marcap_str": "3,819억",
+          "score": 37,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
