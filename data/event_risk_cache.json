@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 08:31:11",
+  "updated_at": "2026-12-21 13:01:31",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -102,38 +102,17 @@
       "boost_score": 10,
       "tag": "🔥 시총 7.10% 소각 예정 (D-1)",
       "code": "029480",
-      "ai_score": 45,
+      "ai_score": 61,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 1253,
-      "day_chg_pct": 1.21,
-      "val_eok": 1.5,
-      "disp20_pct": -1.5,
+      "price": 1303,
+      "day_chg_pct": 3.99,
+      "val_eok": 4.2,
+      "disp20_pct": 2.3,
       "first_seen_date": "2026-12-16",
-      "cum_ret_pct": 4.85,
-      "max_ret_pct": 6.61,
+      "cum_ret_pct": 9.04,
+      "max_ret_pct": 9.04,
       "entry_signal": "🟢 눌림목 반등",
       "signal_prio": 2,
-      "is_golden_burn": false
-    },
-    {
-      "corp_name": "이녹스",
-      "ratio_pct": 7.63,
-      "burn_date": "2026-12-29",
-      "d_day": 8,
-      "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
-      "code": "088390",
-      "ai_score": 81,
-      "ai_verdict": "🟢 진입유효",
-      "price": 6210,
-      "day_chg_pct": -0.96,
-      "val_eok": 0.3,
-      "disp20_pct": 4.3,
-      "first_seen_date": "2026-12-18",
-      "cum_ret_pct": 0.0,
-      "max_ret_pct": 0.0,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
       "is_golden_burn": false
     },
     {
@@ -144,15 +123,36 @@
       "boost_score": 10,
       "tag": "🔥 시총 12.01% 소각 예정 (D-14)",
       "code": "034730",
-      "ai_score": 79,
-      "ai_verdict": "🟡 관망",
-      "price": 533000,
-      "day_chg_pct": -6.16,
-      "val_eok": 1304.3,
-      "disp20_pct": -0.7,
+      "ai_score": 91,
+      "ai_verdict": "🟢 진입유효",
+      "price": 544000,
+      "day_chg_pct": 2.06,
+      "val_eok": 399.7,
+      "disp20_pct": 0.5,
       "first_seen_date": "2026-12-16",
-      "cum_ret_pct": -3.96,
+      "cum_ret_pct": -1.98,
       "max_ret_pct": 2.34,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
+      "is_golden_burn": false
+    },
+    {
+      "corp_name": "이녹스",
+      "ratio_pct": 7.63,
+      "burn_date": "2026-12-29",
+      "d_day": 8,
+      "boost_score": 10,
+      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
+      "code": "088390",
+      "ai_score": 71,
+      "ai_verdict": "🟡 관망",
+      "price": 6190,
+      "day_chg_pct": -0.32,
+      "val_eok": 0.1,
+      "disp20_pct": 3.4,
+      "first_seen_date": "2026-12-18",
+      "cum_ret_pct": -0.32,
+      "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
@@ -162,8 +162,8 @@
     "total": 17,
     "wins": 12,
     "win_rate": 70.6,
-    "avg_ret": 1.99,
-    "avg_mfe": 4.66
+    "avg_ret": 2.33,
+    "avg_mfe": 4.8
   },
   "stock_boost_map": {
     "광무": {
@@ -171,15 +171,15 @@
       "tag": "🔥 시총 7.10% 소각 예정 (D-1)",
       "reason": "자사주 시총 7.10% 영구소각 호재"
     },
-    "이녹스": {
-      "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
-      "reason": "자사주 시총 7.63% 영구소각 호재"
-    },
     "SK": {
       "boost_score": 10,
       "tag": "🔥 시총 12.01% 소각 예정 (D-14)",
       "reason": "자사주 시총 12.01% 영구소각 호재"
+    },
+    "이녹스": {
+      "boost_score": 10,
+      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
+      "reason": "자사주 시총 7.63% 영구소각 호재"
     }
   }
 }
