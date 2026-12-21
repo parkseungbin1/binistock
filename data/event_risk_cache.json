@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 15:17:35",
+  "updated_at": "2026-12-21 15:37:42",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -104,12 +104,12 @@
       "code": "088390",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
-      "price": 6190,
-      "day_chg_pct": -0.32,
+      "price": 6180,
+      "day_chg_pct": -0.48,
       "val_eok": 0.2,
-      "disp20_pct": 3.4,
+      "disp20_pct": 3.3,
       "first_seen_date": "2026-12-18",
-      "cum_ret_pct": -0.32,
+      "cum_ret_pct": -0.48,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -128,7 +128,7 @@
     "total": 17,
     "wins": 12,
     "win_rate": 70.6,
-    "avg_ret": 2.31,
+    "avg_ret": 2.3,
     "avg_mfe": 4.8
   },
   "stock_boost_map": {
