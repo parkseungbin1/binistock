@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21 19:42:56",
+  "updated_at": "2026-12-22 07:01:31",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -13,7 +13,7 @@
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 24,
+      "d_day": 23,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -21,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 80,
+      "d_day": 79,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +30,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 24,
+        "d_day": 23,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -38,7 +38,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 25,
+        "d_day": 24,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -46,7 +46,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 52,
+        "d_day": 51,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -54,7 +54,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-02-19",
-        "d_day": 60,
+        "d_day": 59,
         "is_quadruple": false,
         "country": "미국"
       }
@@ -65,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 16,
+      "d_day": 15,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 24,
+      "d_day": 23,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -91,6 +91,22 @@
         "증권",
         "건설"
       ]
+    },
+    {
+      "category": "EXPO_CONFERENCE",
+      "title": "세미콘 코리아 (Semicon Korea)",
+      "date": "2027-02-05",
+      "d_day": 45,
+      "impact": "HIGH",
+      "is_catalyst": true,
+      "is_risk": false,
+      "sectors": [
+        "반도체",
+        "소부장",
+        "HBM",
+        "패키징"
+      ],
+      "description": "국내 최대 반도체 재료 및 장비 전시회"
     }
   ],
   "burn_catalysts": [
@@ -98,9 +114,9 @@
       "corp_name": "이녹스",
       "ratio_pct": 7.63,
       "burn_date": "2026-12-29",
-      "d_day": 8,
+      "d_day": 7,
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
       "code": "088390",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
@@ -119,9 +135,9 @@
       "corp_name": "미창석유공업",
       "ratio_pct": 9.68,
       "burn_date": "2027-01-18",
-      "d_day": 28,
+      "d_day": 27,
       "boost_score": 10,
-      "tag": "🔥 시총 9.68% 소각 예정 (D-28)"
+      "tag": "🔥 시총 9.68% 소각 예정 (D-27)"
     }
   ],
   "burn_track_summary": {
@@ -134,12 +150,12 @@
   "stock_boost_map": {
     "이녹스": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-8)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
       "reason": "자사주 시총 7.63% 영구소각 호재"
     },
     "미창석유공업": {
       "boost_score": 10,
-      "tag": "🔥 시총 9.68% 소각 예정 (D-28)",
+      "tag": "🔥 시총 9.68% 소각 예정 (D-27)",
       "reason": "자사주 시총 9.68% 영구소각 호재"
     }
   }
