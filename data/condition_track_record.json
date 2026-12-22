@@ -2345,7 +2345,15 @@
           "amount_eok": 579,
           "marcap_str": "6,762억",
           "score": 99,
-          "is_double_confirmed": true
+          "is_double_confirmed": true,
+          "open_price": 11170,
+          "next_high_price": 11340,
+          "next_low_price": 10830,
+          "gap_pct": 0.36,
+          "high_pct": 1.89,
+          "low_pct": -2.7,
+          "is_success": false,
+          "plan_return_pct": -2.23
         },
         {
           "code": "340450",
@@ -2357,7 +2365,15 @@
           "amount_eok": 840,
           "marcap_str": "3,581억",
           "score": 84,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 15590,
+          "next_high_price": 16470,
+          "next_low_price": 15180,
+          "gap_pct": 2.97,
+          "high_pct": 8.78,
+          "low_pct": 0.26,
+          "is_success": true,
+          "plan_return_pct": 3.77
         },
         {
           "code": "012210",
@@ -2369,7 +2385,15 @@
           "amount_eok": 1299,
           "marcap_str": "2,335억",
           "score": 77,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 10000,
+          "next_high_price": 10880,
+          "next_low_price": 9750,
+          "gap_pct": -1.28,
+          "high_pct": 7.4,
+          "low_pct": -3.75,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "064400",
@@ -2381,7 +2405,15 @@
           "amount_eok": 3076,
           "marcap_str": "9조 5,142억",
           "score": 76,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 97300,
+          "next_high_price": 99800,
+          "next_low_price": 95100,
+          "gap_pct": -0.92,
+          "high_pct": 1.63,
+          "low_pct": -3.16,
+          "is_success": false,
+          "plan_return_pct": -2.23
         },
         {
           "code": "356680",
@@ -2393,7 +2425,15 @@
           "amount_eok": 1401,
           "marcap_str": "9,319억",
           "score": 76,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 32600,
+          "next_high_price": 34200,
+          "next_low_price": 31250,
+          "gap_pct": -0.15,
+          "high_pct": 4.75,
+          "low_pct": -4.29,
+          "is_success": true,
+          "plan_return_pct": -0.78
         },
         {
           "code": "115440",
@@ -2405,7 +2445,15 @@
           "amount_eok": 933,
           "marcap_str": "1,640억",
           "score": 66,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 15180,
+          "next_high_price": 16000,
+          "next_low_price": 14320,
+          "gap_pct": -0.07,
+          "high_pct": 5.33,
+          "low_pct": -5.73,
+          "is_success": true,
+          "plan_return_pct": 0.77
         },
         {
           "code": "456010",
@@ -2417,7 +2465,15 @@
           "amount_eok": 1056,
           "marcap_str": "5,862억",
           "score": 58,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 39100,
+          "next_high_price": 40500,
+          "next_low_price": 37300,
+          "gap_pct": -1.14,
+          "high_pct": 2.4,
+          "low_pct": -5.69,
+          "is_success": false,
+          "plan_return_pct": -2.23
         },
         {
           "code": "0015S0",
@@ -2429,7 +2485,15 @@
           "amount_eok": 1339,
           "marcap_str": "1,165억",
           "score": 54,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 11270,
+          "next_high_price": 11270,
+          "next_low_price": 10600,
+          "gap_pct": -4.57,
+          "high_pct": -4.57,
+          "low_pct": -10.25,
+          "is_success": false,
+          "plan_return_pct": -4.8
         },
         {
           "code": "136540",
@@ -2441,7 +2505,15 @@
           "amount_eok": 1218,
           "marcap_str": "3,309억",
           "score": 43,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 26200,
+          "next_high_price": 27000,
+          "next_low_price": 26000,
+          "gap_pct": -2.78,
+          "high_pct": 0.19,
+          "low_pct": -3.53,
+          "is_success": false,
+          "plan_return_pct": -3.01
         },
         {
           "code": "203650",
@@ -2453,10 +2525,20 @@
           "amount_eok": 1986,
           "marcap_str": "3,855억",
           "score": 37,
-          "is_double_confirmed": false
+          "is_double_confirmed": false,
+          "open_price": 3940,
+          "next_high_price": 3985,
+          "next_low_price": 3680,
+          "gap_pct": 4.65,
+          "high_pct": 5.84,
+          "low_pct": -2.26,
+          "is_success": true,
+          "plan_return_pct": 0.77
         }
       ],
-      "evaluated": false
+      "evaluated": true,
+      "success_count": 5,
+      "total_count": 10
     }
   ]
 }

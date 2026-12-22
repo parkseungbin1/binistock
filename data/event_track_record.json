@@ -248,10 +248,40 @@
     "first_seen_price": 6210,
     "initial_ai_score": 81,
     "latest_date": "2026-12-22",
-    "latest_price": 6220,
-    "latest_ai_score": 81,
-    "cum_ret_pct": 0.16,
+    "latest_price": 6180,
+    "latest_ai_score": 71,
+    "cum_ret_pct": -0.48,
     "max_ret_pct": 0.16,
+    "status": "TRACKING"
+  },
+  "상상인_2027-01-07": {
+    "corp_name": "상상인",
+    "code": "038540",
+    "burn_date": "2027-01-07",
+    "ratio_pct": 13.7,
+    "first_seen_date": "2026-12-22",
+    "first_seen_price": 1877,
+    "initial_ai_score": 71,
+    "latest_date": "2026-12-22",
+    "latest_price": 1877,
+    "latest_ai_score": 71,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
+    "status": "TRACKING"
+  },
+  "온타이드_2026-12-24": {
+    "corp_name": "온타이드",
+    "code": "005320",
+    "burn_date": "2026-12-24",
+    "ratio_pct": 9.86,
+    "first_seen_date": "2026-12-22",
+    "first_seen_price": 1269,
+    "initial_ai_score": 56,
+    "latest_date": "2026-12-22",
+    "latest_price": 1269,
+    "latest_ai_score": 56,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
     "status": "TRACKING"
   }
 }

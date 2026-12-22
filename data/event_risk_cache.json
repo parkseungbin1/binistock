@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 15:17:31",
+  "updated_at": "2026-12-22 15:37:29",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -111,6 +111,27 @@
   ],
   "burn_catalysts": [
     {
+      "corp_name": "상상인",
+      "ratio_pct": 13.7,
+      "burn_date": "2027-01-07",
+      "d_day": 16,
+      "boost_score": 10,
+      "tag": "🔥 시총 13.70% 소각 예정 (D-16)",
+      "code": "038540",
+      "ai_score": 71,
+      "ai_verdict": "🟡 관망",
+      "price": 1877,
+      "day_chg_pct": -1.47,
+      "val_eok": 38.7,
+      "disp20_pct": -1.3,
+      "first_seen_date": "2026-12-22",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "이녹스",
       "ratio_pct": 7.63,
       "burn_date": "2026-12-29",
@@ -118,17 +139,38 @@
       "boost_score": 10,
       "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
       "code": "088390",
-      "ai_score": 81,
-      "ai_verdict": "🟢 진입유효",
-      "price": 6220,
-      "day_chg_pct": 0.32,
+      "ai_score": 71,
+      "ai_verdict": "🟡 관망",
+      "price": 6180,
+      "day_chg_pct": -0.32,
       "val_eok": 0.0,
-      "disp20_pct": 3.5,
+      "disp20_pct": 2.8,
       "first_seen_date": "2026-12-18",
-      "cum_ret_pct": 0.16,
+      "cum_ret_pct": -0.48,
       "max_ret_pct": 0.16,
-      "entry_signal": "🟢 눌림목 반등",
-      "signal_prio": 2,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
+      "is_golden_burn": false
+    },
+    {
+      "corp_name": "온타이드",
+      "ratio_pct": 9.86,
+      "burn_date": "2026-12-24",
+      "d_day": 2,
+      "boost_score": 10,
+      "tag": "🔥 시총 9.86% 소각 예정 (D-2)",
+      "code": "005320",
+      "ai_score": 56,
+      "ai_verdict": "🔴 선반영·유동성주의",
+      "price": 1269,
+      "day_chg_pct": 4.44,
+      "val_eok": 10.3,
+      "disp20_pct": 25.2,
+      "first_seen_date": "2026-12-22",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "⚠️ 과열 주의",
+      "signal_prio": 0,
       "is_golden_burn": false
     },
     {
@@ -141,17 +183,27 @@
     }
   ],
   "burn_track_summary": {
-    "total": 17,
-    "wins": 13,
-    "win_rate": 76.5,
-    "avg_ret": 2.34,
-    "avg_mfe": 4.81
+    "total": 19,
+    "wins": 12,
+    "win_rate": 63.2,
+    "avg_ret": 2.06,
+    "avg_mfe": 4.31
   },
   "stock_boost_map": {
+    "상상인": {
+      "boost_score": 10,
+      "tag": "🔥 시총 13.70% 소각 예정 (D-16)",
+      "reason": "자사주 시총 13.70% 영구소각 호재"
+    },
     "이녹스": {
       "boost_score": 10,
       "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
       "reason": "자사주 시총 7.63% 영구소각 호재"
+    },
+    "온타이드": {
+      "boost_score": 10,
+      "tag": "🔥 시총 9.86% 소각 예정 (D-2)",
+      "reason": "자사주 시총 9.86% 영구소각 호재"
     },
     "미창석유공업": {
       "boost_score": 10,
