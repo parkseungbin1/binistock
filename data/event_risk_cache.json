@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23 07:01:27",
+  "updated_at": "2026-12-23 07:41:20",
   "overnight_risk": {
     "score": 100,
     "level": "RED",
@@ -8,7 +8,7 @@
     "is_friday": false,
     "detected_events": [
       {
-        "event": "근원 소비지출물가지수 (MoM)  (11월)",
+        "event": "근원 개인소비지출(PCE) 물가지수 (MoM) (Core PCE Price Index m/m)",
         "desc": "미국 개인소비지출(PCE) 물가지수 발표",
         "date": "2026-12-23",
         "time": "22:30",
@@ -16,7 +16,7 @@
         "weight": 80
       },
       {
-        "event": "GDP (QoQ)  (3분기)",
+        "event": "Final GDP q/q",
         "desc": "미국 GDP(국내총생산) 발표",
         "date": "2026-12-23",
         "time": "22:30",
