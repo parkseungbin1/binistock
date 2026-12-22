@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 14:02:31",
+  "updated_at": "2026-12-22 15:17:31",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -118,17 +118,17 @@
       "boost_score": 10,
       "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
       "code": "088390",
-      "ai_score": 71,
-      "ai_verdict": "🟡 관망",
-      "price": 6140,
-      "day_chg_pct": -0.97,
+      "ai_score": 81,
+      "ai_verdict": "🟢 진입유효",
+      "price": 6220,
+      "day_chg_pct": 0.32,
       "val_eok": 0.0,
-      "disp20_pct": 2.2,
+      "disp20_pct": 3.5,
       "first_seen_date": "2026-12-18",
-      "cum_ret_pct": -1.13,
-      "max_ret_pct": 0.0,
-      "entry_signal": "⏳ 눌림 대기",
-      "signal_prio": 1,
+      "cum_ret_pct": 0.16,
+      "max_ret_pct": 0.16,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
       "is_golden_burn": false
     },
     {
@@ -142,10 +142,10 @@
   ],
   "burn_track_summary": {
     "total": 17,
-    "wins": 12,
-    "win_rate": 70.6,
-    "avg_ret": 2.26,
-    "avg_mfe": 4.8
+    "wins": 13,
+    "win_rate": 76.5,
+    "avg_ret": 2.34,
+    "avg_mfe": 4.81
   },
   "stock_boost_map": {
     "이녹스": {

@@ -248,10 +248,10 @@
     "first_seen_price": 6210,
     "initial_ai_score": 81,
     "latest_date": "2026-12-22",
-    "latest_price": 6140,
-    "latest_ai_score": 71,
-    "cum_ret_pct": -1.13,
-    "max_ret_pct": 0.0,
+    "latest_price": 6220,
+    "latest_ai_score": 81,
+    "cum_ret_pct": 0.16,
+    "max_ret_pct": 0.16,
     "status": "TRACKING"
   }
 }
