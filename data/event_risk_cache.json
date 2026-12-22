@@ -1,19 +1,36 @@
 {
-  "updated_at": "2026-12-22 19:41:52",
+  "updated_at": "2026-12-23 07:01:27",
   "overnight_risk": {
-    "score": 0,
-    "level": "GREEN",
-    "recommendation": "NORMAL_BETTING",
-    "status_message": "오늘 밤 위험 경제지표 없음 ➔ 정상 오버나잇 베팅 허용",
+    "score": 100,
+    "level": "RED",
+    "recommendation": "BLOCK_BETTING",
+    "status_message": "오늘 밤 초고위험 경제지표 발표 (2건 감지) ➔ 매수 전면 차단 권장",
     "is_friday": false,
-    "detected_events": []
+    "detected_events": [
+      {
+        "event": "근원 소비지출물가지수 (MoM)  (11월)",
+        "desc": "미국 개인소비지출(PCE) 물가지수 발표",
+        "date": "2026-12-23",
+        "time": "22:30",
+        "country": "미국",
+        "weight": 80
+      },
+      {
+        "event": "GDP (QoQ)  (3분기)",
+        "desc": "미국 GDP(국내총생산) 발표",
+        "date": "2026-12-23",
+        "time": "22:30",
+        "country": "미국",
+        "weight": 50
+      }
+    ]
   },
   "derivatives": {
     "next_kr": {
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 23,
+      "d_day": 22,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -21,7 +38,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 79,
+      "d_day": 78,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +47,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 23,
+        "d_day": 22,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -38,7 +55,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 24,
+        "d_day": 23,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -46,7 +63,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 51,
+        "d_day": 50,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -54,7 +71,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-02-19",
-        "d_day": 59,
+        "d_day": 58,
         "is_quadruple": false,
         "country": "미국"
       }
@@ -65,7 +82,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 15,
+      "d_day": 14,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +99,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 23,
+      "d_day": 22,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -96,7 +113,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "세미콘 코리아 (Semicon Korea)",
       "date": "2027-02-05",
-      "d_day": 45,
+      "d_day": 44,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -111,22 +128,43 @@
   ],
   "burn_catalysts": [
     {
+      "corp_name": "DB손해보험",
+      "ratio_pct": 7.28,
+      "burn_date": "2026-12-28",
+      "d_day": 5,
+      "boost_score": 10,
+      "tag": "🔥 시총 7.28% 소각 예정 (D-5)",
+      "code": "005830",
+      "ai_score": 100,
+      "ai_verdict": "🟢 진입유효",
+      "price": 170900,
+      "day_chg_pct": 1.85,
+      "val_eok": 242.2,
+      "disp20_pct": 3.5,
+      "first_seen_date": "2026-12-23",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "🟢 눌림목 반등",
+      "signal_prio": 2,
+      "is_golden_burn": true
+    },
+    {
       "corp_name": "상상인",
       "ratio_pct": 13.7,
       "burn_date": "2027-01-07",
-      "d_day": 16,
+      "d_day": 15,
       "boost_score": 10,
-      "tag": "🔥 시총 13.70% 소각 예정 (D-16)",
+      "tag": "🔥 시총 13.70% 소각 예정 (D-15)",
       "code": "038540",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
-      "price": 1868,
-      "day_chg_pct": -1.94,
-      "val_eok": 39.3,
-      "disp20_pct": -1.8,
+      "price": 1888,
+      "day_chg_pct": -0.89,
+      "val_eok": 39.7,
+      "disp20_pct": -0.8,
       "first_seen_date": "2026-12-22",
-      "cum_ret_pct": -0.48,
-      "max_ret_pct": 0.0,
+      "cum_ret_pct": 0.59,
+      "max_ret_pct": 0.59,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
       "is_golden_burn": false
@@ -135,9 +173,9 @@
       "corp_name": "이녹스",
       "ratio_pct": 7.63,
       "burn_date": "2026-12-29",
-      "d_day": 7,
+      "d_day": 6,
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-6)",
       "code": "088390",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
@@ -156,15 +194,15 @@
       "corp_name": "펄어비스",
       "ratio_pct": 5.62,
       "burn_date": "2026-12-24",
-      "d_day": 2,
+      "d_day": 1,
       "boost_score": 7,
-      "tag": "🔥 시총 5.62% 소각 예정 (D-2)",
+      "tag": "🔥 시총 5.62% 소각 예정 (D-1)",
       "code": "263750",
-      "ai_score": 54,
+      "ai_score": 49,
       "ai_verdict": "🔴 선반영·유동성주의",
       "price": 28800,
       "day_chg_pct": -0.52,
-      "val_eok": 48.6,
+      "val_eok": 49.4,
       "disp20_pct": -8.3,
       "first_seen_date": "2026-12-22",
       "cum_ret_pct": 0.0,
@@ -177,18 +215,18 @@
       "corp_name": "온타이드",
       "ratio_pct": 9.86,
       "burn_date": "2026-12-24",
-      "d_day": 2,
+      "d_day": 1,
       "boost_score": 10,
-      "tag": "🔥 시총 9.86% 소각 예정 (D-2)",
+      "tag": "🔥 시총 9.86% 소각 예정 (D-1)",
       "code": "005320",
-      "ai_score": 56,
+      "ai_score": 51,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 1255,
-      "day_chg_pct": 3.29,
-      "val_eok": 10.3,
-      "disp20_pct": 23.9,
+      "price": 1241,
+      "day_chg_pct": 2.14,
+      "val_eok": 10.2,
+      "disp20_pct": 22.6,
       "first_seen_date": "2026-12-22",
-      "cum_ret_pct": -1.1,
+      "cum_ret_pct": -2.21,
       "max_ret_pct": 0.0,
       "entry_signal": "⚠️ 과열 주의",
       "signal_prio": 0,
@@ -198,42 +236,47 @@
       "corp_name": "미창석유공업",
       "ratio_pct": 9.68,
       "burn_date": "2027-01-18",
-      "d_day": 27,
+      "d_day": 26,
       "boost_score": 10,
-      "tag": "🔥 시총 9.68% 소각 예정 (D-27)"
+      "tag": "🔥 시총 9.68% 소각 예정 (D-26)"
     }
   ],
   "burn_track_summary": {
-    "total": 20,
-    "wins": 12,
-    "win_rate": 60.0,
-    "avg_ret": 1.88,
-    "avg_mfe": 4.09
+    "total": 21,
+    "wins": 13,
+    "win_rate": 61.9,
+    "avg_ret": 1.78,
+    "avg_mfe": 3.92
   },
   "stock_boost_map": {
+    "DB손해보험": {
+      "boost_score": 10,
+      "tag": "🔥 시총 7.28% 소각 예정 (D-5)",
+      "reason": "자사주 시총 7.28% 영구소각 호재"
+    },
     "상상인": {
       "boost_score": 10,
-      "tag": "🔥 시총 13.70% 소각 예정 (D-16)",
+      "tag": "🔥 시총 13.70% 소각 예정 (D-15)",
       "reason": "자사주 시총 13.70% 영구소각 호재"
     },
     "이녹스": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-6)",
       "reason": "자사주 시총 7.63% 영구소각 호재"
     },
     "펄어비스": {
       "boost_score": 7,
-      "tag": "🔥 시총 5.62% 소각 예정 (D-2)",
+      "tag": "🔥 시총 5.62% 소각 예정 (D-1)",
       "reason": "자사주 시총 5.62% 영구소각 호재"
     },
     "온타이드": {
       "boost_score": 10,
-      "tag": "🔥 시총 9.86% 소각 예정 (D-2)",
+      "tag": "🔥 시총 9.86% 소각 예정 (D-1)",
       "reason": "자사주 시총 9.86% 영구소각 호재"
     },
     "미창석유공업": {
       "boost_score": 10,
-      "tag": "🔥 시총 9.68% 소각 예정 (D-27)",
+      "tag": "🔥 시총 9.68% 소각 예정 (D-26)",
       "reason": "자사주 시총 9.68% 영구소각 호재"
     }
   }
