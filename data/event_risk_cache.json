@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22 15:57:31",
+  "updated_at": "2026-12-22 19:41:52",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -120,12 +120,12 @@
       "code": "038540",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
-      "price": 1877,
-      "day_chg_pct": -1.47,
-      "val_eok": 38.7,
-      "disp20_pct": -1.3,
+      "price": 1868,
+      "day_chg_pct": -1.94,
+      "val_eok": 39.3,
+      "disp20_pct": -1.8,
       "first_seen_date": "2026-12-22",
-      "cum_ret_pct": 0.0,
+      "cum_ret_pct": -0.48,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -153,6 +153,27 @@
       "is_golden_burn": false
     },
     {
+      "corp_name": "펄어비스",
+      "ratio_pct": 5.62,
+      "burn_date": "2026-12-24",
+      "d_day": 2,
+      "boost_score": 7,
+      "tag": "🔥 시총 5.62% 소각 예정 (D-2)",
+      "code": "263750",
+      "ai_score": 54,
+      "ai_verdict": "🔴 선반영·유동성주의",
+      "price": 28800,
+      "day_chg_pct": -0.52,
+      "val_eok": 48.6,
+      "disp20_pct": -8.3,
+      "first_seen_date": "2026-12-22",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "온타이드",
       "ratio_pct": 9.86,
       "burn_date": "2026-12-24",
@@ -162,12 +183,12 @@
       "code": "005320",
       "ai_score": 56,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 1269,
-      "day_chg_pct": 4.44,
+      "price": 1255,
+      "day_chg_pct": 3.29,
       "val_eok": 10.3,
-      "disp20_pct": 25.2,
+      "disp20_pct": 23.9,
       "first_seen_date": "2026-12-22",
-      "cum_ret_pct": 0.0,
+      "cum_ret_pct": -1.1,
       "max_ret_pct": 0.0,
       "entry_signal": "⚠️ 과열 주의",
       "signal_prio": 0,
@@ -183,11 +204,11 @@
     }
   ],
   "burn_track_summary": {
-    "total": 19,
+    "total": 20,
     "wins": 12,
-    "win_rate": 63.2,
-    "avg_ret": 2.06,
-    "avg_mfe": 4.31
+    "win_rate": 60.0,
+    "avg_ret": 1.88,
+    "avg_mfe": 4.09
   },
   "stock_boost_map": {
     "상상인": {
@@ -199,6 +220,11 @@
       "boost_score": 10,
       "tag": "🔥 시총 7.63% 소각 예정 (D-7)",
       "reason": "자사주 시총 7.63% 영구소각 호재"
+    },
+    "펄어비스": {
+      "boost_score": 7,
+      "tag": "🔥 시총 5.62% 소각 예정 (D-2)",
+      "reason": "자사주 시총 5.62% 영구소각 호재"
     },
     "온타이드": {
       "boost_score": 10,
