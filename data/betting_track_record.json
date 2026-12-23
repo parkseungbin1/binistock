@@ -1919,7 +1919,16 @@
           "chart_url": "https://m.stock.naver.com/domestic/stock/053300/total",
           "gap_d5_block": "이격과열상투(20일선+29.6%, 60일선+74.8%)",
           "status": "🛡️ AI 리스크 차단 (미매수 사후추적)",
-          "risk_score": 80
+          "risk_score": 80,
+          "open_price": 10700,
+          "next_high_price": 10760,
+          "next_low_price": 9640,
+          "gap_pct": -2.9,
+          "high_pct": -2.36,
+          "low_pct": -12.52,
+          "path_whipsaw": false,
+          "is_success": false,
+          "plan_return_pct": -3.13
         },
         {
           "code": "340450",
@@ -1960,12 +1969,23 @@
           "chart_url": "https://m.stock.naver.com/domestic/stock/340450/total",
           "gap_d5_block": "캔들기준미달(윗꼬리 58%/몸통 9%) · 이격과열상투(20일선+41.7%, 60일선+66.4%)",
           "status": "🛡️ AI 리스크 차단 (미매수 사후추적)",
-          "risk_score": 80
+          "risk_score": 80,
+          "open_price": 13990,
+          "next_high_price": 14700,
+          "next_low_price": 13360,
+          "gap_pct": -10.95,
+          "high_pct": -6.43,
+          "low_pct": -14.96,
+          "path_whipsaw": false,
+          "is_success": false,
+          "plan_return_pct": -11.18
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": true,
-      "risk_score": 80
+      "risk_score": 80,
+      "success_count": 0,
+      "total_count": 2
     },
     {
       "date": "2026-12-23",
