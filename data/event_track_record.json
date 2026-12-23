@@ -248,9 +248,9 @@
     "first_seen_price": 6210,
     "initial_ai_score": 81,
     "latest_date": "2026-12-23",
-    "latest_price": 6180,
+    "latest_price": 6070,
     "latest_ai_score": 71,
-    "cum_ret_pct": -0.48,
+    "cum_ret_pct": -2.25,
     "max_ret_pct": 0.16,
     "status": "TRACKING"
   },
@@ -263,9 +263,9 @@
     "first_seen_price": 1877,
     "initial_ai_score": 71,
     "latest_date": "2026-12-23",
-    "latest_price": 1888,
-    "latest_ai_score": 71,
-    "cum_ret_pct": 0.59,
+    "latest_price": 1851,
+    "latest_ai_score": 55,
+    "cum_ret_pct": -1.39,
     "max_ret_pct": 0.59,
     "status": "TRACKING"
   },
@@ -278,9 +278,9 @@
     "first_seen_price": 1269,
     "initial_ai_score": 56,
     "latest_date": "2026-12-23",
-    "latest_price": 1241,
-    "latest_ai_score": 51,
-    "cum_ret_pct": -2.21,
+    "latest_price": 1190,
+    "latest_ai_score": 63,
+    "cum_ret_pct": -6.23,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   },
@@ -293,10 +293,10 @@
     "first_seen_price": 28800,
     "initial_ai_score": 54,
     "latest_date": "2026-12-23",
-    "latest_price": 28800,
+    "latest_price": 28850,
     "latest_ai_score": 49,
-    "cum_ret_pct": 0.0,
-    "max_ret_pct": 0.0,
+    "cum_ret_pct": 0.17,
+    "max_ret_pct": 0.17,
     "status": "TRACKING"
   },
   "DB손해보험_2026-12-28": {
@@ -308,10 +308,10 @@
     "first_seen_price": 170900,
     "initial_ai_score": 100,
     "latest_date": "2026-12-23",
-    "latest_price": 170900,
+    "latest_price": 174700,
     "latest_ai_score": 100,
-    "cum_ret_pct": 0.0,
-    "max_ret_pct": 0.0,
+    "cum_ret_pct": 2.22,
+    "max_ret_pct": 2.22,
     "status": "TRACKING"
   }
 }
