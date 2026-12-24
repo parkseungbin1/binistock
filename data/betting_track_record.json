@@ -1974,7 +1974,16 @@
           "next_resistance": "4,085원 (+4.2% 여유)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/018880/total",
           "gap_d5_block": "회전율부족(1.20%)",
-          "status": "⏸️ 필터 관망 (회전율부족(1.20%)) · AI 82점 · 사후추적"
+          "status": "⏸️ 필터 관망 (회전율부족(1.20%)) · AI 82점 · 사후추적",
+          "open_price": 3930,
+          "next_high_price": 3975,
+          "next_low_price": 3815,
+          "gap_pct": 0.13,
+          "high_pct": 1.27,
+          "low_pct": -2.8,
+          "path_whipsaw": false,
+          "is_success": false,
+          "plan_return_pct": -2.23
         },
         {
           "code": "347700",
@@ -2014,12 +2023,23 @@
           "next_resistance": "신고가 영역 (상방 무저항)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/347700/total",
           "gap_d5_block": "회전율부족(3.67%) · 악재공시((주)스피어코퍼레이션 [투자주의])",
-          "status": "⏸️ 필터 관망 (회전율부족(3.67%) · 악재공시((주)스피어코퍼레이션 [투자주의])) · AI 74점 · 사후추적"
+          "status": "⏸️ 필터 관망 (회전율부족(3.67%) · 악재공시((주)스피어코퍼레이션 [투자주의])) · AI 74점 · 사후추적",
+          "open_price": 28500,
+          "next_high_price": 28950,
+          "next_low_price": 26550,
+          "gap_pct": 0.71,
+          "high_pct": 2.3,
+          "low_pct": -6.18,
+          "path_whipsaw": true,
+          "is_success": false,
+          "plan_return_pct": -2.23
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
-      "risk_score": 59
+      "risk_score": 59,
+      "success_count": 0,
+      "total_count": 2
     },
     {
       "date": "2026-12-24",
