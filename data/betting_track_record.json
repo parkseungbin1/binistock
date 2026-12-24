@@ -1,59 +1,6 @@
 {
   "history": [
     {
-      "date": "2026-11-23",
-      "picks": [
-        {
-          "code": "278470",
-          "name": "에이피알",
-          "market": "KOSPI",
-          "sector": "화학/소재",
-          "catalyst": "한중 FTA 훈풍에 화장품주 강세…에이피알 9%대↑ [종목NOW]",
-          "catalyst_url": "https://n.news.naver.com/mnews/article/014/0005608280",
-          "catalyst_source": "파이낸셜뉴스",
-          "catalyst_body": "에이피알이 23일 오후 장 들어 9% 넘게 오르고 있다. 한중 자유무역협정(FTA) 서비스·투자 후속협상의 실질 타결로 중국 소비시장 회복과 K뷰티 수요 확대에 대한 기대가 투자심리를 뒷받침하는 모",
-          "close_price": 256000,
-          "price": 256000,
-          "change_pct": 9.98,
-          "amount_eok": 1315,
-          "marcap": 9696482145000,
-          "marcap_str": "9조 6,965억",
-          "target_1": 263680,
-          "target_1_pct": "+2.0%",
-          "target_2": 268800,
-          "target_2_pct": "+5.0%",
-          "stop_loss": 250880,
-          "stop_loss_pct": "-2.0%",
-          "score": 90,
-          "reason": "거래대금 1,315억 폭발(시총회전율 1.4%) · 고가 마감 양봉(윗꼬리 8%) · 차트: ⚡ 20일선 지지 우상향 파동 · 당일 VWAP 상회(+2.4% · 고점 14:57) · 🔥당일 주도섹터(화학/소재) 동조화 · 👑주도섹터(화학/소재) 1등 대장주",
-          "holding_period": "당일 15:10~15:30 매수 → 익일 09:00~09:20 전량 분할 매도",
-          "tags": [
-            "거래대금폭발",
-            "단단한양봉",
-            "익일시초가노림",
-            "20일선지지",
-            "우상향파동",
-            "섹터1등대장"
-          ],
-          "sr_status": "⚡ 20일선 지지 우상향 파동",
-          "support_price": 250880,
-          "next_resistance": "293,000원 (+13.1%)",
-          "chart_url": "https://m.stock.naver.com/domestic/stock/278470/total",
-          "open_price": 254500,
-          "next_high_price": 264500,
-          "gap_pct": -0.59,
-          "high_pct": 3.32,
-          "is_success": true,
-          "plan_return_pct": 0.71
-        }
-      ],
-      "evaluated": true,
-      "blocked": false,
-      "risk_score": 59,
-      "success_count": 1,
-      "total_count": 1
-    },
-    {
       "date": "2026-11-24",
       "picks": [
         {
@@ -2073,6 +2020,52 @@
       "evaluated": false,
       "blocked": false,
       "risk_score": 59
+    },
+    {
+      "date": "2026-12-24",
+      "picks": [
+        {
+          "code": "125490",
+          "name": "한라캐스트",
+          "market": "KOSDAQ",
+          "sector": "자동차/부품",
+          "catalyst": "한라캐스트 — 당일 개별 뉴스·공시 없음 (순수 수급·차트 포착)",
+          "catalyst_url": "https://m.stock.naver.com/domestic/stock/125490/news",
+          "catalyst_source": "뉴스 없음 · 수급/차트",
+          "catalyst_body": "별도 단독 뉴스·공시 없이 거래대금·수급·차트 조건으로 포착된 종목입니다.",
+          "close_price": 14770,
+          "price": 14770,
+          "change_pct": 5.8,
+          "amount_eok": 360,
+          "marcap": 539139739040,
+          "marcap_str": "5,391억",
+          "target_1": 15065,
+          "target_1_pct": "+2.0%",
+          "target_2": 15508,
+          "target_2_pct": "+5.0%",
+          "stop_loss": 14474,
+          "stop_loss_pct": "-2.0%",
+          "score": 86,
+          "reason": "거래대금 360억 폭발(시총회전율 6.7%) · 고가 마감 양봉(윗꼬리 30%) · 차트: ⚡ 20일선 지지 우상향 파동 · 당일 VWAP 상회(+0.5% · 고점 10:17) · 막판 동시호가 수급 유입(+0.34%) · 🧠30일 고승률 섹터 자가보정 · 👑외인·기관 쌍끌이 수급 유입(+7.0점)",
+          "holding_period": "당일 15:10~15:30 매수 → 익일 09:00~09:20 전량 분할 매도",
+          "tags": [
+            "👑수급S+ 쌍끌이(소량2.3%)",
+            "거래대금폭발",
+            "단단한양봉",
+            "익일시초가노림",
+            "20일선지지",
+            "우상향파동"
+          ],
+          "sr_status": "⚡ 20일선 지지 우상향 파동",
+          "support_price": 13751,
+          "next_resistance": "15,790원 (+6.9%)",
+          "chart_url": "https://m.stock.naver.com/domestic/stock/125490/total",
+          "gap_d5_block": ""
+        }
+      ],
+      "evaluated": false,
+      "blocked": false,
+      "risk_score": 53
     }
   ]
 }
