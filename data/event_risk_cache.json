@@ -1,11 +1,11 @@
 {
-  "updated_at": "2026-12-25 19:42:32",
+  "updated_at": "2026-12-26 07:01:46",
   "overnight_risk": {
-    "score": 20,
-    "level": "YELLOW",
-    "recommendation": "BLOCK_BETTING",
-    "status_message": "주말 65시간 미대응 리스크 방어 (100% 현금 보존 권장)",
-    "is_friday": true,
+    "score": 0,
+    "level": "GREEN",
+    "recommendation": "NORMAL_BETTING",
+    "status_message": "오늘 밤 위험 경제지표 없음 ➔ 정상 오버나잇 베팅 허용",
+    "is_friday": false,
     "detected_events": []
   },
   "derivatives": {
@@ -13,7 +13,7 @@
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 20,
+      "d_day": 19,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -21,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 76,
+      "d_day": 75,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +30,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 20,
+        "d_day": 19,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -38,7 +38,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 21,
+        "d_day": 20,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -46,7 +46,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 48,
+        "d_day": 47,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -54,7 +54,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-02-19",
-        "d_day": 56,
+        "d_day": 55,
         "is_quadruple": false,
         "country": "미국"
       }
@@ -65,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 12,
+      "d_day": 11,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 20,
+      "d_day": 19,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -96,7 +96,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "세미콘 코리아 (Semicon Korea)",
       "date": "2027-02-05",
-      "d_day": 42,
+      "d_day": 41,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -114,11 +114,11 @@
       "corp_name": "DB손해보험",
       "ratio_pct": 7.28,
       "burn_date": "2026-12-28",
-      "d_day": 3,
+      "d_day": 2,
       "boost_score": 10,
-      "tag": "🔥 시총 7.28% 소각 예정 (D-3)",
+      "tag": "🔥 시총 7.28% 소각 예정 (D-2)",
       "code": "005830",
-      "ai_score": 97,
+      "ai_score": 92,
       "ai_verdict": "🟢 진입유효",
       "price": 175700,
       "day_chg_pct": -0.45,
@@ -135,9 +135,9 @@
       "corp_name": "이녹스",
       "ratio_pct": 7.63,
       "burn_date": "2026-12-29",
-      "d_day": 4,
+      "d_day": 3,
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-4)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-3)",
       "code": "088390",
       "ai_score": 71,
       "ai_verdict": "🟡 관망",
@@ -156,9 +156,9 @@
       "corp_name": "상상인",
       "ratio_pct": 13.7,
       "burn_date": "2027-01-07",
-      "d_day": 13,
+      "d_day": 12,
       "boost_score": 10,
-      "tag": "🔥 시총 13.70% 소각 예정 (D-13)",
+      "tag": "🔥 시총 13.70% 소각 예정 (D-12)",
       "code": "038540",
       "ai_score": 55,
       "ai_verdict": "🔴 선반영·유동성주의",
@@ -177,9 +177,9 @@
       "corp_name": "그린플러스",
       "ratio_pct": 6.2,
       "burn_date": "2027-01-07",
-      "d_day": 13,
+      "d_day": 12,
       "boost_score": 7,
-      "tag": "🔥 시총 6.20% 소각 예정 (D-13)",
+      "tag": "🔥 시총 6.20% 소각 예정 (D-12)",
       "code": "186230",
       "ai_score": 49,
       "ai_verdict": "🔴 선반영·유동성주의",
@@ -198,9 +198,9 @@
       "corp_name": "미창석유공업",
       "ratio_pct": 9.68,
       "burn_date": "2027-01-18",
-      "d_day": 24,
+      "d_day": 23,
       "boost_score": 10,
-      "tag": "🔥 시총 9.68% 소각 예정 (D-24)"
+      "tag": "🔥 시총 9.68% 소각 예정 (D-23)"
     }
   ],
   "burn_track_summary": {
@@ -213,27 +213,27 @@
   "stock_boost_map": {
     "DB손해보험": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.28% 소각 예정 (D-3)",
+      "tag": "🔥 시총 7.28% 소각 예정 (D-2)",
       "reason": "자사주 시총 7.28% 영구소각 호재"
     },
     "이녹스": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.63% 소각 예정 (D-4)",
+      "tag": "🔥 시총 7.63% 소각 예정 (D-3)",
       "reason": "자사주 시총 7.63% 영구소각 호재"
     },
     "상상인": {
       "boost_score": 10,
-      "tag": "🔥 시총 13.70% 소각 예정 (D-13)",
+      "tag": "🔥 시총 13.70% 소각 예정 (D-12)",
       "reason": "자사주 시총 13.70% 영구소각 호재"
     },
     "그린플러스": {
       "boost_score": 7,
-      "tag": "🔥 시총 6.20% 소각 예정 (D-13)",
+      "tag": "🔥 시총 6.20% 소각 예정 (D-12)",
       "reason": "자사주 시총 6.20% 영구소각 호재"
     },
     "미창석유공업": {
       "boost_score": 10,
-      "tag": "🔥 시총 9.68% 소각 예정 (D-24)",
+      "tag": "🔥 시총 9.68% 소각 예정 (D-23)",
       "reason": "자사주 시총 9.68% 영구소각 호재"
     }
   }
