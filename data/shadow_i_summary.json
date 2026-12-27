@@ -1,5 +1,5 @@
 {
- "days": 4,
+ "days": 7,
  "live": {
   "n": 0,
   "mean": null,
@@ -152,7 +152,7 @@
    }
   }
  },
- "gate_days": 3,
+ "gate_days": 6,
  "live_lead_day": {
   "n": 0,
   "mean": null,
@@ -242,5 +242,134 @@
   "mean": null,
   "total": 0
  },
- "updated": "2026-12-17 16:34"
+ "leader_pass": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "leader_overheat": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "leader_webblock": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "leader_lowscore": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "leader_botblock": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "leader_no_card": {
+  "n": 0,
+  "mean": null,
+  "total": 0
+ },
+ "leader_half": {
+  "days": 1,
+  "base_total": 0,
+  "half_total": 0
+ },
+ "sw_box": {
+  "n": 0,
+  "base_total": 0,
+  "B1": {
+   "box": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "nobox": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "half_total": 0
+  },
+  "B2": {
+   "box": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "nobox": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "half_total": 0
+  },
+  "B3": {
+   "box": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "nobox": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "half_total": 0
+  },
+  "B4": {
+   "box": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "nobox": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "half_total": 0
+  },
+  "B5": {
+   "box": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "nobox": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "half_total": 0
+  },
+  "B6": {
+   "box": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "nobox": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "half_total": 0
+  },
+  "S": {
+   "hit": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   },
+   "nohit": {
+    "n": 0,
+    "mean": null,
+    "total": 0
+   }
+  }
+ },
+ "updated": "2026-12-28 07:48"
 }

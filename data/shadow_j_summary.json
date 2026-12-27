@@ -1,0 +1,59 @@
+{
+ "updated": "2026-12-28 07:49",
+ "days_logged": 5,
+ "settled_days": 2,
+ "all_s1": {
+  "mean_pct": -0.69,
+  "n": 2,
+  "pf": 0.0,
+  "total_pct": -1.37,
+  "win_pct": 0.0,
+  "worst_pct": -1.07
+ },
+ "non_pool_only": {
+  "mean_pct": -0.69,
+  "n": 2,
+  "pf": 0.0,
+  "total_pct": -1.37,
+  "win_pct": 0.0,
+  "worst_pct": -1.07
+ },
+ "fill_empty_day": {
+  "mean_pct": -0.3,
+  "n": 1,
+  "pf": 0.0,
+  "total_pct": -0.3,
+  "win_pct": 0.0,
+  "worst_pct": -0.3
+ },
+ "kq20_ok": {
+  "mean_pct": -0.69,
+  "n": 2,
+  "pf": 0.0,
+  "total_pct": -1.37,
+  "win_pct": 0.0,
+  "worst_pct": -1.07
+ },
+ "recent": [
+  {
+   "amt_eok": 132.0,
+   "code": "009900",
+   "date": "20261221",
+   "in_live_pool": false,
+   "live_empty_day": false,
+   "name": "명신산업",
+   "net_pct": -1.07,
+   "vol_ratio": 5.07
+  },
+  {
+   "amt_eok": 59.5,
+   "code": "338220",
+   "date": "20261218",
+   "in_live_pool": false,
+   "live_empty_day": true,
+   "name": "뷰노",
+   "net_pct": -0.3,
+   "vol_ratio": 3.65
+  }
+ ]
+}
