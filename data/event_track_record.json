@@ -248,9 +248,9 @@
     "first_seen_price": 6210,
     "initial_ai_score": 81,
     "latest_date": "2026-12-28",
-    "latest_price": 6150,
-    "latest_ai_score": 61,
-    "cum_ret_pct": -0.97,
+    "latest_price": 6080,
+    "latest_ai_score": 45,
+    "cum_ret_pct": -2.09,
     "max_ret_pct": 0.16,
     "status": "TRACKING"
   },
@@ -308,10 +308,10 @@
     "first_seen_price": 170900,
     "initial_ai_score": 100,
     "latest_date": "2026-12-28",
-    "latest_price": 176800,
+    "latest_price": 178500,
     "latest_ai_score": 91,
-    "cum_ret_pct": 3.45,
-    "max_ret_pct": 3.98,
+    "cum_ret_pct": 4.45,
+    "max_ret_pct": 4.45,
     "status": "COMPLETED"
   },
   "그린플러스_2027-01-07": {
@@ -323,9 +323,9 @@
     "first_seen_price": 3950,
     "initial_ai_score": 65,
     "latest_date": "2026-12-28",
-    "latest_price": 3850,
+    "latest_price": 3810,
     "latest_ai_score": 49,
-    "cum_ret_pct": -2.53,
+    "cum_ret_pct": -3.54,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   },
@@ -353,10 +353,10 @@
     "first_seen_price": 9040,
     "initial_ai_score": 81,
     "latest_date": "2026-12-28",
-    "latest_price": 9020,
+    "latest_price": 9150,
     "latest_ai_score": 81,
-    "cum_ret_pct": -0.22,
-    "max_ret_pct": 0.0,
+    "cum_ret_pct": 1.22,
+    "max_ret_pct": 1.22,
     "status": "TRACKING"
   }
 }
