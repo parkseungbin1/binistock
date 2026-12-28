@@ -1761,12 +1761,23 @@
           "support_price": 13751,
           "next_resistance": "15,790원 (+6.9%)",
           "chart_url": "https://m.stock.naver.com/domestic/stock/125490/total",
-          "gap_d5_block": ""
+          "gap_d5_block": "",
+          "open_price": 14900,
+          "next_high_price": 16000,
+          "next_low_price": 14830,
+          "gap_pct": 0.88,
+          "high_pct": 8.33,
+          "low_pct": 0.41,
+          "path_whipsaw": false,
+          "is_success": true,
+          "plan_return_pct": 3.77
         }
       ],
-      "evaluated": false,
+      "evaluated": true,
       "blocked": false,
-      "risk_score": 53
+      "risk_score": 53,
+      "success_count": 1,
+      "total_count": 1
     },
     {
       "date": "2026-12-28",
