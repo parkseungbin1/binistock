@@ -248,9 +248,9 @@
     "first_seen_price": 6210,
     "initial_ai_score": 81,
     "latest_date": "2026-12-28",
-    "latest_price": 6190,
-    "latest_ai_score": 71,
-    "cum_ret_pct": -0.32,
+    "latest_price": 6150,
+    "latest_ai_score": 61,
+    "cum_ret_pct": -0.97,
     "max_ret_pct": 0.16,
     "status": "TRACKING"
   },
@@ -308,9 +308,9 @@
     "first_seen_price": 170900,
     "initial_ai_score": 100,
     "latest_date": "2026-12-28",
-    "latest_price": 177000,
-    "latest_ai_score": 87,
-    "cum_ret_pct": 3.57,
+    "latest_price": 176800,
+    "latest_ai_score": 91,
+    "cum_ret_pct": 3.45,
     "max_ret_pct": 3.98,
     "status": "COMPLETED"
   },
@@ -323,9 +323,9 @@
     "first_seen_price": 3950,
     "initial_ai_score": 65,
     "latest_date": "2026-12-28",
-    "latest_price": 3855,
+    "latest_price": 3850,
     "latest_ai_score": 49,
-    "cum_ret_pct": -2.41,
+    "cum_ret_pct": -2.53,
     "max_ret_pct": 0.0,
     "status": "TRACKING"
   },
@@ -343,5 +343,20 @@
     "cum_ret_pct": 0.98,
     "max_ret_pct": 1.22,
     "status": "COMPLETED"
+  },
+  "디오_2027-01-12": {
+    "corp_name": "디오",
+    "code": "039840",
+    "burn_date": "2027-01-12",
+    "ratio_pct": 7.67,
+    "first_seen_date": "2026-12-28",
+    "first_seen_price": 9040,
+    "initial_ai_score": 81,
+    "latest_date": "2026-12-28",
+    "latest_price": 9020,
+    "latest_ai_score": 81,
+    "cum_ret_pct": -0.22,
+    "max_ret_pct": 0.0,
+    "status": "TRACKING"
   }
 }
