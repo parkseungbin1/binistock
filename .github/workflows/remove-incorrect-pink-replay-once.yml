@@ -1,0 +1,37 @@
+name: One-time Remove Incorrect Historical Pink Replay
+
+on:
+  push:
+    paths:
+      - '.github/workflows/remove-incorrect-pink-replay-once.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  remove:
+    if: "github.event.head_commit.message == 'fix: remove accidental Dec 28 pink replay message once'"
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+    steps:
+      - name: Delete only the mistakenly replayed past recommendation
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, sys, urllib.request, urllib.error
+          token = os.environ.get('TELEGRAM_BOT_TOKEN', '').strip()
+          if not token:
+              print('DELETE_FAILED: missing token'); sys.exit(1)
+          payload = json.dumps({'chat_id': -1003844905961, 'message_id': 1176}).encode('utf-8')
+          request = urllib.request.Request('https://api.telegram.org/bot' + token + '/deleteMessage', data=payload, headers={'Content-Type':'application/json'})
+          try:
+              with urllib.request.urlopen(request, timeout=20) as response:
+                  d = json.load(response)
+          except urllib.error.HTTPError as exc:
+              print('DELETE_FAILED: Telegram HTTP', exc.code); sys.exit(1)
+          if d.get('ok') and d.get('result') is True:
+              print('REMOVED_ACCIDENTAL_HISTORICAL_MESSAGE: message_id=1176'); sys.exit(0)
+          print('DELETE_FAILED: unexpected Telegram reply'); sys.exit(1)
+          PY
