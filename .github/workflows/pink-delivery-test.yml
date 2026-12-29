@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   test:
-    if: github.event.head_commit.message == 'test: one-shot pink telegram delivery'
+    if: "github.event.head_commit.message == 'test: one-shot pink telegram delivery'"
     runs-on: ubuntu-latest
     timeout-minutes: 3
     env:
