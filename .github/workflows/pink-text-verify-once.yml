@@ -1,0 +1,62 @@
+name: Pink Telegram Visible Text Test (one time)
+on:
+  push:
+    paths:
+      - '.github/workflows/pink-text-verify-once.yml'
+permissions:
+  contents: read
+jobs:
+  send-pink-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Send and verify complete Korean Telegram text
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          CHAT_ID: '-1003844905961'
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os, sys, re, html, urllib.parse, urllib.request, urllib.error
+          token=os.environ.get('BOT_TOKEN','').strip()
+          chat_id=os.environ.get('CHAT_ID','').strip()
+          if not token:
+              print('ERROR: TELEGRAM_BOT_TOKEN secret missing'); sys.exit(1)
+          def api(method,args):
+              req=urllib.request.Request('https://api.telegram.org/bot'+token+'/'+method, data=urllib.parse.urlencode(args).encode('utf-8'))
+              try:
+                  with urllib.request.urlopen(req,timeout=18) as r:
+                      out=json.load(r)
+                  if not out.get('ok'): raise ValueError('Telegram ok=false')
+                  return out['result']
+              except urllib.error.HTTPError as e:
+                  print('ERROR HTTP STATUS:', e.code); raise
+          title=api('getChat',{'chat_id':chat_id}).get('title','')
+          if ''.join(title.lower().split()) != '주식알리미binistock':
+              print('ERROR unexpected chat title; no message sent');sys.exit(2)
+          sender=api('getMe',{}).get('username','')
+          msg=(
+              '🌸 <b>분홍봉찾기 텔레그램 알림 테스트</b>\n'
+              '📅 2026년 12월 29일 (화)\n'
+              '✅ 수신방: 주식 알리미 binistock\n'
+              '⏰ 정규 추천 예정: 오후 3시 9분~11분경\n'
+              '🔎 15:00 1차 조건검색 / 15:08:30 2차 조건검색\n'
+              '📋 본문 표시 확인: 종목명 · 현재가 · V5 점수 · 추천 주수\n'
+              '🔤 한글, 숫자, 이모지, 줄바꿈 및 굵은 제목 테스트\n'
+              '⚠️ <b>실제 추천 종목이나 매수·매도 신호가 아닌 테스트 메시지입니다.</b>'
+          )
+          result=api('sendMessage',{'chat_id':chat_id,'text':msg,'parse_mode':'HTML'})
+          expected=html.unescape(re.sub(r'<[^>]+>','',msg))
+          echo=result.get('text','')
+          sent_chat=result.get('chat') or {}
+          ok=(echo==expected and str(sent_chat.get('id'))==chat_id)
+          print('DESTINATION_TITLE:',title)
+          print('SENDER_BOT:',sender)
+          print('MESSAGE_ID:',result.get('message_id'))
+          print('FULL_TEXT_MATCH:',ok)
+          print('ECHO_MESSAGE_START')
+          print(echo)
+          print('ECHO_MESSAGE_END')
+          if not ok:sys.exit(3)
+          print('PINK_TEXT_TEST_SUCCESS')
+          PY
