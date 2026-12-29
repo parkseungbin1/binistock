@@ -1868,6 +1868,53 @@
       "evaluated": false,
       "blocked": true,
       "risk_score": 61
+    },
+    {
+      "date": "2026-12-29",
+      "picks": [
+        {
+          "code": "466100",
+          "name": "클로봇",
+          "market": "KOSDAQ",
+          "sector": "AI/로봇",
+          "catalyst": "클로봇, 보스턴다이내믹스 &#x27;스팟&#x27; 통합 파트너 자격 갱신",
+          "catalyst_url": "https://n.news.naver.com/mnews/article/092/0002451164",
+          "catalyst_source": "지디넷코리아",
+          "catalyst_body": "지능형 로봇 서비스 기업 클로봇이 보스턴다이내믹스의 사족보행 로봇 &#x27;스팟&#x27; 공인 시스템 통합 파트너(Certified Integrator) 자격을 갱신했다. 클로봇은 지난해에 이어 2년 연속 파트너",
+          "close_price": 28675,
+          "price": 28675,
+          "change_pct": 13.12,
+          "amount_eok": 490,
+          "marcap": 894057509575,
+          "marcap_str": "8,941억",
+          "target_1": 29248,
+          "target_1_pct": "+2.0%",
+          "target_2": 30108,
+          "target_2_pct": "+5.0%",
+          "stop_loss": 28101,
+          "stop_loss_pct": "-2.0%",
+          "score": 98,
+          "reason": "거래대금 490억 폭발(시총회전율 5.5%) · 고가 마감 양봉(윗꼬리 14%) · 차트: 🔥 60일 신고가 대돌파 (상방 매물 100% 공백) · 상대거래량 RVOL 2.7배(회전율 5.5%) · 당일 VWAP 상회(+3.1% · 고점 14:02) · 🔥당일 주도섹터(AI/로봇) 동조화 · 🔥S급 첫출발 기준봉(5일선이격 +11.9%) · 👑외인·기관 쌍끌이 수급 유입(+7.0점)",
+          "holding_period": "당일 15:10~15:30 매수 → 익일 09:00~09:20 전량 분할 매도",
+          "tags": [
+            "👑수급S+ 쌍끌이(소량2.0%)",
+            "거래대금폭발",
+            "단단한양봉",
+            "익일시초가노림",
+            "60일신고가대돌파",
+            "매물100%공백",
+            "S급기준봉"
+          ],
+          "sr_status": "🔥 60일 신고가 대돌파 (상방 매물 100% 공백)",
+          "support_price": 28400,
+          "next_resistance": "신고가 영역 (상방 무저항)",
+          "chart_url": "https://m.stock.naver.com/domestic/stock/466100/total",
+          "gap_d5_block": ""
+        }
+      ],
+      "evaluated": false,
+      "blocked": false,
+      "risk_score": 40
     }
   ]
 }
