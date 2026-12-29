@@ -2539,6 +2539,146 @@
       "evaluated": true,
       "success_count": 5,
       "total_count": 10
+    },
+    {
+      "date": "2026-12-29",
+      "cond_name": "60일이상추가 1000억",
+      "risk_score": 43,
+      "picks": [
+        {
+          "code": "466100",
+          "name": "클로봇",
+          "market": "KOSDAQ",
+          "sector": "AI/로봇",
+          "close_price": 29650,
+          "change_pct": 16.96,
+          "amount_eok": 582,
+          "marcap_str": "9,245억",
+          "score": 99,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "475150",
+          "name": "SK이터닉스",
+          "market": "KOSPI",
+          "sector": "건물 건설업",
+          "close_price": 37500,
+          "change_pct": 13.81,
+          "amount_eok": 673,
+          "marcap_str": "1조 2,775억",
+          "score": 97,
+          "is_double_confirmed": true
+        },
+        {
+          "code": "347700",
+          "name": "스피어",
+          "market": "KOSDAQ",
+          "sector": "방산/우주",
+          "close_price": 31500,
+          "change_pct": 23.05,
+          "amount_eok": 1345,
+          "marcap_str": "1조 6,239억",
+          "score": 84,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "009830",
+          "name": "한화솔루션",
+          "market": "KOSPI",
+          "sector": "화학/소재",
+          "close_price": 27550,
+          "change_pct": 21.37,
+          "amount_eok": 3446,
+          "marcap_str": "6조 1,958억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "178320",
+          "name": "서진시스템",
+          "market": "KOSDAQ",
+          "sector": "IT/SW",
+          "close_price": 35150,
+          "change_pct": 29.94,
+          "amount_eok": 2357,
+          "marcap_str": "2조 2,399억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "272210",
+          "name": "한화시스템",
+          "market": "KOSPI",
+          "sector": "기계/장비",
+          "close_price": 79100,
+          "change_pct": 12.84,
+          "amount_eok": 1092,
+          "marcap_str": "14조 9,435억",
+          "score": 79,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "322000",
+          "name": "HD현대에너지솔루션",
+          "market": "KOSPI",
+          "sector": "반도체",
+          "close_price": 110800,
+          "change_pct": 28.84,
+          "amount_eok": 1281,
+          "marcap_str": "1조 2,410억",
+          "score": 77,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "006800",
+          "name": "미래에셋증권",
+          "market": "KOSPI",
+          "sector": "금융 지원",
+          "close_price": 26850,
+          "change_pct": 6.34,
+          "amount_eok": 429,
+          "marcap_str": "14조 5,801억",
+          "score": 75,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "486990",
+          "name": "노타",
+          "market": "KOSDAQ",
+          "sector": "AI/로봇",
+          "close_price": 23550,
+          "change_pct": 20.83,
+          "amount_eok": 612,
+          "marcap_str": "5,060억",
+          "score": 74,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "060720",
+          "name": "KH바텍",
+          "market": "KOSDAQ",
+          "sector": "전자부품",
+          "close_price": 20850,
+          "change_pct": 11.32,
+          "amount_eok": 2630,
+          "marcap_str": "4,937억",
+          "score": 71,
+          "is_double_confirmed": false
+        },
+        {
+          "code": "229640",
+          "name": "LS에코에너지",
+          "market": "KOSPI",
+          "sector": "기타 금융업",
+          "close_price": 57000,
+          "change_pct": 4.01,
+          "amount_eok": 3078,
+          "marcap_str": "1조 7,456억",
+          "score": 44,
+          "is_double_confirmed": false
+        }
+      ],
+      "evaluated": false
     }
   ]
 }
