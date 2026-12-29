@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 08:02:22",
+  "updated_at": "2026-12-30 08:31:19",
   "overnight_risk": {
     "score": 80,
     "level": "RED",
@@ -213,12 +213,12 @@
       "code": "186230",
       "ai_score": 49,
       "ai_verdict": "🔴 선반영·유동성주의",
-      "price": 3820,
-      "day_chg_pct": -0.26,
+      "price": 3860,
+      "day_chg_pct": 0.78,
       "val_eok": 0.2,
-      "disp20_pct": -1.9,
+      "disp20_pct": -0.9,
       "first_seen_date": "2026-12-24",
-      "cum_ret_pct": -3.29,
+      "cum_ret_pct": -2.28,
       "max_ret_pct": 0.0,
       "entry_signal": "⏳ 눌림 대기",
       "signal_prio": 1,
@@ -229,7 +229,7 @@
     "total": 26,
     "wins": 17,
     "win_rate": 65.4,
-    "avg_ret": 1.55,
+    "avg_ret": 1.59,
     "avg_mfe": 3.65
   },
   "stock_boost_map": {
