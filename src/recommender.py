@@ -1397,6 +1397,13 @@ def is_swing_operating_profit_positive(code: str, ref_dt=None) -> bool:
         return True
 
 
+def _operating_profit_reason(code):
+    verified = profit_verified(code)
+    if verified is None:
+        return '⚠️DART 영업이익 미확인'
+    return '💰영업이익 흑자 검증' if verified else 'DART 영업이익 비흑자'
+
+
 def evaluate_supply_grade(
     major_flow: dict,
     track: str = 'closing',
@@ -2155,7 +2162,7 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
                 logger.info(f"[스윙 시황 주의] {name}({code}): AI 리스크 {risk_val}점 (>60점) ➔ 종목·점수는 표시하되 자동매수는 보류")
 
             score = 68.0 + min(amount_eok / 70, 15.0) + max(0.0, 5.0 - dist_ma20) * 3.5
-            reasons = [f"20일선({int(ma20):,}원) 눌림목 지지", f"이격도 {dist_ma20:.1f}% 안정 구간", "💰영업이익 흑자 검증"]
+            reasons = [f"20일선({int(ma20):,}원) 눌림목 지지", f"이격도 {dist_ma20:.1f}% 안정 구간", _operating_profit_reason(code)]
             if dist_ma20 <= 2.0:
                 score += 3.0
                 reasons.append("20일선 초밀착 지지(+3점)")

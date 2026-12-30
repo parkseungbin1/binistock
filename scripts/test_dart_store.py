@@ -20,6 +20,14 @@ def response(status='000', amount='1,100'):
 
 
 class DartTests(unittest.TestCase):
+    def test_profit_reason_follows_the_verified_result(self):
+        for amount,ok,display in [(None,True,'미확인'),(12,True,'흑자 검증'),(0,False,'비흑자'),(-2,False,'비흑자')]:
+            with self.subTest(amount=amount),patch.object(rec,'_fetch_dart_operating_profit',return_value=amount):
+                self.assertEqual(rec.is_swing_operating_profit_positive('000001',self.day),ok)
+                self.assertIn(display,rec._operating_profit_reason('000001'))
+                if amount is None:
+                    self.assertNotIn('흑자',rec._operating_profit_reason('000001'))
+
     def setUp(self):
         tmp=tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
