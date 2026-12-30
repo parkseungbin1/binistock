@@ -1605,6 +1605,9 @@ def generate_html():
     arch_tab_html = build_encrypted_architecture_tab_html()
     from src.theme_bubble import build_theme_bubble_tab_html
     theme_bubble_html = build_theme_bubble_tab_html()
+    from src.pink_view import build_pink_tab
+    pink_tab_html = build_pink_tab()
+    pink_css = (Path(__file__).resolve().parent / 'src' / 'pink_view.css').read_text(encoding='utf-8')
 
     # HTML 템플릿
     html = f"""<!DOCTYPE html>
@@ -4178,7 +4181,7 @@ def generate_html():
         .nav-big-btn.active .nav-big-cnt {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
         .nav-secondary-row {{
             display: grid;
-            grid-template-columns: repeat(8, minmax(0, 1fr));
+            grid-template-columns: repeat(9, minmax(0, 1fr));
             width: 100%;
             box-sizing: border-box;
             gap: 8px;
@@ -4189,7 +4192,7 @@ def generate_html():
         }}
         @media (max-width: 1080px) {{
             .nav-secondary-row {{
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }}
         }}
         .nav-sub-btn {{
@@ -4545,10 +4548,6 @@ def generate_html():
             .nav-sub-btn .nav-cnt {{
                 display: none;
             }}
-            /* 모바일은 아키텍처가 숨겨져 7개 → 매매공식을 2칸으로 넓혀 4칸 x 2줄 정렬 */
-            .nav-sub-btn[data-track="playbook"] {{
-                grid-column: span 2;
-            }}
             .nav-sub-btn {{
                 width: 100% !important;
                 min-width: 0 !important;
@@ -4721,15 +4720,15 @@ def generate_html():
                 font-size: 0.76rem !important;
                 margin-bottom: 8px !important;
             }}
-            /* 스마트폰 하단 고정 4대 핵심 앱 버튼 독(Dock) — 4등분 완벽 균등 격자 */
+            /* 스마트폰 하단 메뉴 가운데에 분홍봉 배치 */
             .mobile-bottom-nav {{
                 display: grid !important;
-                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
                 position: fixed;
                 left: 0;
                 right: 0;
                 bottom: 0;
-                height: 66px;
+                height: calc(66px + env(safe-area-inset-bottom, 0px));
                 box-sizing: border-box !important;
                 z-index: 9999;
                 background: rgba(9, 14, 26, 0.97);
@@ -4856,6 +4855,7 @@ def generate_html():
                 white-space: nowrap;
             }}
         }}
+        {pink_css}
     </style>
 </head>
 <body>
@@ -4923,6 +4923,7 @@ def generate_html():
             </button>
         </div>
         <div class="nav-secondary-row">
+            <button type="button" class="top-nav-pill nav-sub-btn" data-track="pink" onclick="switchRecTrack('pink', this, true)">🌸 분홍봉</button>
             <button class="top-nav-pill nav-sub-btn" data-track="breakout" onclick="switchRecTrack('breakout', this, true)">🔥 돌파·눌림<span class="nav-cnt">{len(breakout_picks) + len(pullback_picks)}</span></button>
             <button class="top-nav-pill nav-sub-btn" data-track="history" onclick="switchRecTrack('history', this, true)">📜 종가성과</button>
             <button class="top-nav-pill nav-sub-btn" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>
@@ -5207,6 +5208,9 @@ def generate_html():
     </details>
 
     <div id="rec-main-anchor"></div>
+    <div id="rec-pink-container" class="rec-container" style="display: none;">
+        {pink_tab_html}
+    </div>
     <!-- 시가총액 필터 바 (중복 대형 rec-nav 제거 → 상단 단일 탭바와 즉시 연결) -->
     <div class="marcap-filter-bar">
         <span class="mfilter-label">🏷️ 시가총액 필터:</span>
@@ -5823,6 +5827,11 @@ def generate_html():
         showGuide('{def_guide_key}', document.querySelectorAll('.tab-btn')[{def_guide_idx}]);
 
         function switchRecTrack(track, btn, scrollToMain) {{
+            document.getElementById('rec-pink-container').style.display = track === 'pink' ? 'block' : 'none';
+            document.body.classList.toggle('pk-open', track === 'pink');
+            if (scrollToMain && (track === 'pink' || location.hash === '#tab-pink')) {{
+                history.replaceState(null, '', location.pathname + location.search + (track === 'pink' ? '#tab-pink' : ''));
+            }}
             document.querySelectorAll('.rec-tab').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.top-nav-pill').forEach(b => {{
                 b.classList.toggle('active', b.getAttribute('data-track') === track);
@@ -5889,7 +5898,16 @@ def generate_html():
             }});
         }}
 
-        if (window.location.hash === '#tab-flow') {{
+        function openPinkLink() {{
+            if (window.location.hash !== '#tab-pink') return;
+            switchRecTrack('pink', null, false);
+            document.getElementById('rec-pink-container').scrollIntoView({{block: 'start'}});
+        }}
+        window.addEventListener('hashchange', openPinkLink);
+        if (window.location.hash === '#tab-pink') {{
+            openPinkLink();
+            if (document.readyState !== 'complete') window.addEventListener('load', openPinkLink, {{once:true}});
+        }} else if (window.location.hash === '#tab-flow') {{
             const flowTab = document.querySelector('.rec-tab.tab-rose');
             if (flowTab) switchRecTrack('flow', flowTab);
         }} else if (window.location.hash === '#tab-condition') {{
@@ -6151,6 +6169,7 @@ def generate_html():
     <nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
         <button type="button" class="top-nav-pill mob-tab-btn active" data-track="closing" onclick="switchRecTrack('closing', this, true)"><span class="mob-ico">⚡</span><span>종가</span></button>
         <button type="button" class="top-nav-pill mob-tab-btn" data-track="swing" onclick="switchRecTrack('swing', this, true)"><span class="mob-ico">🌊</span><span>스윙</span></button>
+        <button type="button" class="top-nav-pill mob-tab-btn" data-track="pink" onclick="switchRecTrack('pink', this, true)"><span class="mob-ico">🌸</span><span>분홍봉</span></button>
         <button type="button" class="top-nav-pill mob-tab-btn" data-track="condition" onclick="switchRecTrack('condition', this, true)"><span class="mob-ico">🎯</span><span>조건식</span></button>
         <button type="button" class="top-nav-pill mob-tab-btn" data-track="calendar" onclick="switchRecTrack('calendar', this, true)"><span class="mob-ico">🗓️</span><span>일정</span></button>
     </nav>
