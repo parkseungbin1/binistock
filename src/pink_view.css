@@ -1,5 +1,5 @@
 /* 분홍봉은 웹 신호 전용이며 매매봇 카드 클래스와 분리한다. */
-#rec-pink-container {scroll-margin-top:12px;min-width:0}
+#rec-pink-container {scroll-margin-top:36px;min-width:0}
 .pk {
   --paper:#121c2c;--ink:#f5f7fb;--dim:#acbad0;--border-pk:#2e3e55;--rose:#ff9ebb;
   --pos:#5be0b6;--neg:#ffc078;--rise:#ff91a2;--fall:#88baff;--tint:#311e34;

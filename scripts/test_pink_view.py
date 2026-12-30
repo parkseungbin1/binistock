@@ -45,6 +45,8 @@ class TabTest(unittest.TestCase):
         self.assertEqual(txt.count('data-track="pink" onclick='),2)
         self.assertIn('id="rec-pink-container"',txt)
         self.assertIn('#tab-pink',txt)
+        self.assertIn("window.addEventListener('pageshow'", txt)
+        self.assertIn("document.fonts.ready", txt)
 
 
 if __name__ == '__main__':

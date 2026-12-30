@@ -5906,7 +5906,19 @@ def generate_html():
         window.addEventListener('hashchange', openPinkLink);
         if (window.location.hash === '#tab-pink') {{
             openPinkLink();
-            if (document.readyState !== 'complete') window.addEventListener('load', openPinkLink, {{once:true}});
+            // 새로고침 위치 복원 및 웹폰트 적용 후에도 조회 시각을 보인다. 사용자가 이동했다면 그대로 둔다.
+            let moved = false;
+            for (const type of ['pointerdown', 'wheel', 'keydown', 'touchstart']) {{
+                window.addEventListener(type, () => {{ moved = true; }}, {{once:true, passive:true}});
+            }}
+            window.addEventListener('pageshow', async () => {{
+                if (document.fonts) await document.fonts.ready;
+                requestAnimationFrame(() => {{
+                    if (!moved && location.hash === '#tab-pink' && document.body.classList.contains('pk-open')) {{
+                        document.getElementById('rec-pink-container').scrollIntoView({{block:'start'}});
+                    }}
+                }});
+            }}, {{once:true}});
         }} else if (window.location.hash === '#tab-flow') {{
             const flowTab = document.querySelector('.rec-tab.tab-rose');
             if (flowTab) switchRecTrack('flow', flowTab);
@@ -6165,7 +6177,7 @@ def generate_html():
             }});
         }}
     </script>
-    <!-- 📱 모바일(≤640px) 전용 하단 고정 4대 핵심 탭 바 (PC에서는 display:none) -->
+    <!-- 📱 모바일(≤640px) 전용 하단 고정 5개 탭 (PC에서는 display:none) -->
     <nav class="mobile-bottom-nav" aria-label="모바일 하단 메뉴">
         <button type="button" class="top-nav-pill mob-tab-btn active" data-track="closing" onclick="switchRecTrack('closing', this, true)"><span class="mob-ico">⚡</span><span>종가</span></button>
         <button type="button" class="top-nav-pill mob-tab-btn" data-track="swing" onclick="switchRecTrack('swing', this, true)"><span class="mob-ico">🌊</span><span>스윙</span></button>
