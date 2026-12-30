@@ -9,6 +9,10 @@ from datetime import datetime, timedelta
 import requests
 KEY = os.environ['DART_API_KEY'].strip()
 codes = [c.strip() for c in sys.argv[1].split(',') if c.strip()]
+if codes[:1] == ['ASOF']:
+    from dart_history import run_cache
+    run_cache(codes[1:],KEY)
+    raise SystemExit(0)
 e_start, e_end = sys.argv[2], sys.argv[3]
 REPORTS = [(2024, '11011'), (2025, '11011'), (2025, '11012'), (2025, '11013'), (2025, '11014'), (2026, '11012'), (2026, '11013'), (2026, '11014')]
 
