@@ -68,5 +68,23 @@ class PublicTests(unittest.TestCase):
         self.assertNotIn('not-for-output',json.dumps(data))
         self.assertNotIn('000002',data['positive'])
 
+    @patch('requests.get')
+    def test_partial_timeout_and_multi_batch(self,get):
+        for i in range(4,154):
+            self.codes[f'{i:06d}']=f'{i+2000:08d}'
+        rec._DART_UNIVERSE[:]=list(self.codes)
+        def response(url,params,timeout):
+            batch=params['corp_code'].split(',')
+            self.assertLessEqual(len(batch),100)
+            if self.codes['000002'] in batch:
+                raise TimeoutError('public feed failure')
+            rev={v:k for k,v in self.codes.items()}
+            return Mock(status_code=200,json=lambda:{'status':'000','list':sum((self.rows(rev[c],'3') for c in batch),[])})
+        get.side_effect=response
+        data=dp.export(rec,self.now)
+        self.assertIs(data['positive'].get('000153'),True)
+        self.assertNotIn('000002',data['positive'])
+        self.assertLessEqual(get.call_count,10)
+
 if __name__=='__main__':
     unittest.main()

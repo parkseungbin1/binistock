@@ -16,32 +16,47 @@ def _complete(rec, now, checks, token):
     mapping = rec._get_dart_corp_code_map()
     pending = [c for c in dict.fromkeys(rec._DART_UNIVERSE)
                if c not in rec._PROFIT_VERIFIED and CODE.fullmatch(c) and mapping.get(c)][:600]
-    deadline = time.monotonic()+16
+    deadline = time.monotonic()+22
     for year, report in rec._dart_reports(now):
-        for i in range(0,len(pending),100):
+        unavailable = set()
+        for i in range(0,len(pending),50):
             if time.monotonic() >= deadline:
                 return
-            codes = pending[i:i+100]
-            resp = requests.get('https://opendart.fss.or.kr/api/fnlttMultiAcnt.json',
-                params=dict(crtfc_key=token,corp_code=','.join(mapping[c] for c in codes),
-                            bsns_year=year,reprt_code=report),timeout=4)
-            if resp.status_code != 200:
+            codes = pending[i:i+50]
+            try:
+                resp = requests.get('https://opendart.fss.or.kr/api/fnlttMultiAcnt.json',
+                    params=dict(crtfc_key=token,corp_code=','.join(mapping[c] for c in codes),
+                                bsns_year=year,reprt_code=report),timeout=4)
+                if resp.status_code in (401,403,429):
+                    return
+                if resp.status_code != 200:
+                    unavailable.update(codes)
+                    continue
+                d = resp.json()
+            except (OSError, ValueError):
+                unavailable.update(codes)
+                continue
+            if d.get('status') in ('010','011','012','020','800','901'):
                 return
-            d = resp.json()
             if d.get('status') == '013':
                 continue
             if d.get('status') != '000':
-                return
+                unavailable.update(codes)
+                continue
             grouped = defaultdict(list)
             for row in d.get('list') or []:
                 code = row.get('stock_code')
                 if code in codes and row.get('corp_code',mapping[code]) == mapping[code]:
                     grouped[code].append(row)
             for code, rows in grouped.items():
-                amount = rec._profit_amount(rows)
+                try:
+                    amount = rec._profit_amount(rows)
+                except (ValueError,OverflowError):
+                    unavailable.add(code)
+                    continue
                 if amount is not None:
                     checks[code] = amount > 0
-        pending = [c for c in pending if c not in checks]
+        pending = [c for c in pending if c not in checks and c not in unavailable]
         if not pending:
             break
 
