@@ -1606,7 +1606,7 @@ def generate_html():
     from src.theme_bubble import build_theme_bubble_tab_html
     theme_bubble_html = build_theme_bubble_tab_html()
     from src.pink_view import build_pink_tab
-    pink_tab_html = build_pink_tab()
+    pink_tab_html, pink_badge = build_pink_tab(with_badge=True)
     pink_css = (Path(__file__).resolve().parent / 'src' / 'pink_view.css').read_text(encoding='utf-8')
 
     # HTML 템플릿
@@ -4090,16 +4090,18 @@ def generate_html():
         }}
         .nav-primary-grid {{
             display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-columns: repeat(5, minmax(0, 1fr));
             width: 100%;
             box-sizing: border-box;
             gap: 12px;
         }}
-        @media (max-width: 820px) {{
+        @media (max-width: 1080px) {{
             .nav-primary-grid {{
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(6, minmax(0, 1fr));
                 gap: 9px;
             }}
+            .nav-primary-grid .nav-big-btn {{ grid-column: span 2; }}
+            .nav-primary-grid .nav-big-btn:nth-child(n+4) {{ grid-column: span 3; }}
         }}
         .nav-big-btn {{
             width: 100%;
@@ -4155,6 +4157,11 @@ def generate_html():
         }}
         .nav-big-btn.tone-amber {{ border-top: 3px solid #f59e0b; }}
         .nav-big-btn.tone-purple {{ border-top: 3px solid #a855f7; }}
+        .nav-big-btn.tone-pink {{ border-top: 3px solid #f472a1; }}
+        .nav-big-btn.active.tone-pink {{
+            background: linear-gradient(135deg, #702544, #271931);
+            border-color: #f472a1;
+        }}
         .nav-big-btn.tone-cyan {{ border-top: 3px solid #06b6d4; }}
         .nav-big-btn.tone-emerald {{ border-top: 3px solid #10b981; }}
         .nav-big-btn.active.tone-amber {{
@@ -4181,7 +4188,7 @@ def generate_html():
         .nav-big-btn.active .nav-big-cnt {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
         .nav-secondary-row {{
             display: grid;
-            grid-template-columns: repeat(9, minmax(0, 1fr));
+            grid-template-columns: repeat(8, minmax(0, 1fr));
             width: 100%;
             box-sizing: border-box;
             gap: 8px;
@@ -4192,7 +4199,7 @@ def generate_html():
         }}
         @media (max-width: 1080px) {{
             .nav-secondary-row {{
-                grid-template-columns: repeat(3, minmax(0, 1fr));
+                grid-template-columns: repeat(4, minmax(0, 1fr));
             }}
         }}
         .nav-sub-btn {{
@@ -4529,14 +4536,21 @@ def generate_html():
             #cloud-modal-btn, #cloud-modal {{
                 display: none !important;
             }}
-            /* 상단 4대 빅버튼은 하단 고정 4대 탭 바로 대체, 4대 기준 박스는 모바일 숨김 */
-            .nav-primary-grid, .criteria-card {{
+            /* 종가·스윙·분홍봉은 같은 줄에 두고 조건식은 하단에서 연다. */
+            .nav-primary-grid [data-track="condition"], .criteria-card {{
                 display: none !important;
             }}
+            .nav-primary-grid {{ gap: 5px; }}
+            .nav-primary-grid .nav-big-btn {{ padding: 9px 1px; border-radius: 11px; }}
+            .nav-primary-grid .nav-big-top {{ flex-direction: column; gap: 5px; }}
+            .nav-primary-grid .nav-big-title {{ font-size: clamp(11px, 3.4vw, 15px); white-space: nowrap; }}
+            .nav-primary-grid .nav-big-cnt {{ font-size: 11px; padding: 2px 6px; }}
+            .nav-primary-grid .nav-big-sub {{ display: none; }}
             .top-sticky-nav {{
                 margin: 6px 0 10px 0 !important;
             }}
-            /* 서브탭을 3열 균등 격자(3x2)로 깔끔하게 정렬 */
+            /* 보조 메뉴 7개를 두 줄로 정렬한다. */
+            .nav-sub-btn[data-track="playbook"] {{ grid-column: span 2; }}
             .nav-secondary-row {{
                 display: grid !important;
                 grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -4890,7 +4904,7 @@ def generate_html():
     </header>
     {today_box_html}
 
-    <!-- 🔝 메인 2계층 내비게이션: 핵심 4대 빅버튼 + 보조 6대 서브탭 -->
+    <!-- 🔝 메인 내비게이션: 핵심 5개 + 보조 8개 -->
     <nav class="top-sticky-nav" aria-label="메인 빠른 탭">
         <div class="nav-primary-grid">
             <button class="top-nav-pill nav-big-btn tone-amber active" data-track="closing" onclick="switchRecTrack('closing', this, true)">
@@ -4906,6 +4920,13 @@ def generate_html():
                     <span class="nav-big-cnt">{len(swing_picks)}종목</span>
                 </div>
                 <span class="nav-big-sub">2~5일 추세 · +3% 본절 · +6% 1차</span>
+            </button>
+            <button type="button" class="top-nav-pill nav-big-btn tone-pink" data-track="pink" onclick="switchRecTrack('pink', this, true)">
+                <div class="nav-big-top">
+                    <span class="nav-big-title">🌸 분홍봉</span>
+                    <span class="nav-big-cnt">{pink_badge}</span>
+                </div>
+                <span class="nav-big-sub">V5 점수 · 제외 사유 · 테마 순위</span>
             </button>
             <button class="top-nav-pill nav-big-btn tone-cyan" data-track="condition" onclick="switchRecTrack('condition', this, true)">
                 <div class="nav-big-top">
@@ -4923,7 +4944,6 @@ def generate_html():
             </button>
         </div>
         <div class="nav-secondary-row">
-            <button type="button" class="top-nav-pill nav-sub-btn" data-track="pink" onclick="switchRecTrack('pink', this, true)">🌸 분홍봉</button>
             <button class="top-nav-pill nav-sub-btn" data-track="breakout" onclick="switchRecTrack('breakout', this, true)">🔥 돌파·눌림<span class="nav-cnt">{len(breakout_picks) + len(pullback_picks)}</span></button>
             <button class="top-nav-pill nav-sub-btn" data-track="history" onclick="switchRecTrack('history', this, true)">📜 종가성과</button>
             <button class="top-nav-pill nav-sub-btn" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>

@@ -50,6 +50,14 @@ class TabTest(unittest.TestCase):
         # 하단 메뉴 HTML이 스크립트 뒤에 있으므로 처음 탭 선택은 DOM 완성 후 실행한다.
         self.assertIn("document.addEventListener('DOMContentLoaded', openPinkLink", txt)
 
+    def test_main_menu_order(self):
+        import re
+        txt = (Path(__file__).resolve().parents[1]/'generate_web.py').read_text(encoding='utf-8')
+        for selector in ('<div class="nav-primary-grid">','<nav class="mobile-bottom-nav"'):
+            menu = txt.split(selector,1)[1].split('</nav>',1)[0]
+            self.assertEqual(re.findall('data-track="([^"]+)"',menu)[:3],['closing','swing','pink'])
+        self.assertIn('tone-pink',txt)
+
 
 if __name__ == '__main__':
     unittest.main()

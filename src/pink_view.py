@@ -168,10 +168,17 @@ def render(data):
     <aside class="pk-side">{themes(d)}</aside></div></section>"""
 
 
-def build_pink_tab():
+def build_pink_tab(with_badge=False):
     path = HERE.parent / 'data' / 'pink_signals.json'
+    badge = '기록 없음'
     try:
-        return render(json.loads(path.read_text(encoding='utf-8')))
+        data = json.loads(path.read_text(encoding='utf-8'))
+        html = render(data)
+        if data.get('days'):
+            day = data['days'][0]
+            count = sum(1 for row in day['rows'] if row.get('picked'))
+            badge = '미리보기' if day.get('preview') else f'통과 {count}개'
     except (OSError, KeyError, ValueError, TypeError, AttributeError, IndexError) as exc:
         logging.warning('분홍봉 표시 자료 확인 불가 (%s)', type(exc).__name__)
-        return render({})
+        html = render({})
+    return (html, badge) if with_badge else html
