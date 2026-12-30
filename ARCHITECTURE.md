@@ -13,6 +13,7 @@
   - `src/kiwoom_api.py`: OAuth2 토큰 자동갱신(`401`/`8005`), 계좌 TR 19종 `1.15s` 유량제어, 주문 TR `allow_retry=False` (시장가 `[KRX]`, 지정가 `[SOR, NXT]`), 상시 WS(`04/0B/0D`) + 단발 조건식 WS(`CNSRLST`/`CNSRREQ`)
   - `src/dashboard_client.py`: 라이브 HTML(`?_nocache`) 파싱 + 로컬 `dist/` 폴백 + 15:27 로컬 `recommender.py`(125s) 폴백 + 누락 HTS 종목 45s 초고속 채점(`__COND_JSON__`) + 방식 C 예산 배분
   - `src/position_manager.py`: `07:35~20:05` 10단계 시간대 상태머신, `RLock` 직렬화, 원자적 JSON(`.tmp → replace`)
+  - `src/ledger_store.py`는 보유 장부와 매매 기록을 검증하고 개별 임시 파일에 기록한 뒤 `fsync`와 원자 교체를 수행한다. `data/ledger_backups/{positions,trade_history}/`에 최근 14개 저장일의 마지막 정상본과 직전본 `previous.json`을 보관한다. 매매에 과거 잔고가 유입되지 않도록 백업을 자동 적용하지 않는다.
 
 ## 2. 핵심 연동 계약 (Breaking Change 금지)
 - **`generate_web.py` ➔ `DashboardClient` 파싱 앵커**:
