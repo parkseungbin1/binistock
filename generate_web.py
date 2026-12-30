@@ -5905,7 +5905,7 @@ def generate_html():
         }}
         window.addEventListener('hashchange', openPinkLink);
         if (window.location.hash === '#tab-pink') {{
-            openPinkLink();
+            document.addEventListener('DOMContentLoaded', openPinkLink, {{once:true}});
             // 새로고침 위치 복원 및 웹폰트 적용 후에도 조회 시각을 보인다. 사용자가 이동했다면 그대로 둔다.
             let moved = false;
             for (const type of ['pointerdown', 'wheel', 'keydown', 'touchstart']) {{

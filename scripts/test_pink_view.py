@@ -47,6 +47,8 @@ class TabTest(unittest.TestCase):
         self.assertIn('#tab-pink',txt)
         self.assertIn("window.addEventListener('pageshow'", txt)
         self.assertIn("document.fonts.ready", txt)
+        # 하단 메뉴 HTML이 스크립트 뒤에 있으므로 처음 탭 선택은 DOM 완성 후 실행한다.
+        self.assertIn("document.addEventListener('DOMContentLoaded', openPinkLink", txt)
 
 
 if __name__ == '__main__':
