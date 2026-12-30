@@ -1609,6 +1609,9 @@ def generate_html():
     pink_tab_html, pink_badge = build_pink_tab(with_badge=True)
     pink_top_html = build_top_theme()
     pink_css = (Path(__file__).resolve().parent / 'src' / 'pink_view.css').read_text(encoding='utf-8')
+    live_css = (Path(__file__).resolve().parent / 'src' / 'live_view.css').read_text(encoding='utf-8')
+    live_js = (Path(__file__).resolve().parent / 'src' / 'live_view.js').read_text(encoding='utf-8')
+    build_stamp = int(now_kst.timestamp())
 
     # HTML 템플릿
     html = f"""<!DOCTYPE html>
@@ -4189,7 +4192,7 @@ def generate_html():
         .nav-big-btn.active .nav-big-cnt {{ background: rgba(255, 255, 255, 0.22); color: #ffffff; }}
         .nav-secondary-row {{
             display: grid;
-            grid-template-columns: repeat(8, minmax(0, 1fr));
+            grid-template-columns: repeat(9, minmax(0, 1fr));
             width: 100%;
             box-sizing: border-box;
             gap: 8px;
@@ -4200,7 +4203,7 @@ def generate_html():
         }}
         @media (max-width: 1080px) {{
             .nav-secondary-row {{
-                grid-template-columns: repeat(4, minmax(0, 1fr));
+                grid-template-columns: repeat(3, minmax(0, 1fr));
             }}
         }}
         .nav-sub-btn {{
@@ -4550,8 +4553,7 @@ def generate_html():
             .top-sticky-nav {{
                 margin: 6px 0 10px 0 !important;
             }}
-            /* 보조 메뉴 7개를 두 줄로 정렬한다. */
-            .nav-sub-btn[data-track="playbook"] {{ grid-column: span 2; }}
+            /* 보조 메뉴 8개를 두 줄로 정렬한다. */
             .nav-secondary-row {{
                 display: grid !important;
                 grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
@@ -4871,6 +4873,7 @@ def generate_html():
             }}
         }}
         {pink_css}
+        {live_css}
     </style>
 </head>
 <body>
@@ -4899,13 +4902,17 @@ def generate_html():
                 🌓 <span id="theme-btn-text">라이트모드</span>
             </button>
             <div class="time-badge">
-                <span class="live-dot"></span>{now_str}
+                <span class="live-dot"></span>정기판 {now_str}
             </div>
         </div>
     </header>
+    <div id="live-board" class="lv" data-build="{build_stamp}">
+        <div class="lv-line"><strong>10분 시황</strong><span id="live-status" role="status">07:00~20:00 · 확인 중</span></div>
+        <div id="live-market"></div>
+    </div>
     {today_box_html}
 
-    <!-- 🔝 메인 내비게이션: 핵심 5개 + 보조 8개 -->
+    <!-- 🔝 메인 내비게이션: 핵심 5개 + 보조 9개 -->
     <nav class="top-sticky-nav" aria-label="메인 빠른 탭">
         <div class="nav-primary-grid">
             <button class="top-nav-pill nav-big-btn tone-amber active" data-track="closing" onclick="switchRecTrack('closing', this, true)">
@@ -4950,6 +4957,7 @@ def generate_html():
             <button class="top-nav-pill nav-sub-btn" data-track="swing_history" onclick="switchRecTrack('swing_history', this, true)">📊 스윙성과</button>
             <button class="top-nav-pill nav-sub-btn" data-track="flow" onclick="switchRecTrack('flow', this, true)">💸 수급플로우</button>
             <button class="top-nav-pill nav-sub-btn" data-track="theme" onclick="switchRecTrack('theme', this, true)">🫧 테마</button>
+            <button class="top-nav-pill nav-sub-btn" data-track="disclosure" onclick="switchRecTrack('disclosure', this, true)">📢 공시</button>
             <button class="top-nav-pill nav-sub-btn" data-track="calendar" onclick="switchRecTrack('calendar', this, true)">🗓️ 주요일정</button>
             <button class="top-nav-pill nav-sub-btn" data-track="playbook" onclick="switchRecTrack('playbook', this, true)">📘 매매공식</button>
             <button class="top-nav-pill nav-sub-btn" data-track="arch" onclick="switchRecTrack('arch', this, true)">🛠️ 아키텍처</button>
@@ -5008,7 +5016,7 @@ def generate_html():
     <div class="risk-banner-card {risk_badge_class}">
         <div class="risk-left">
             <div class="risk-title-row">
-                <span class="risk-icon-pill">🛡️ AI 실시간 시장 안전점수 (높을수록 좋음)</span>
+                <span class="risk-icon-pill">🛡️ 정기판 시장 안전점수 (높을수록 좋음)</span>
                 <span class="risk-status-badge">{risk_grade}</span>
                 <button class="risk-quick-refresh-btn" onclick="refreshDashboardNow()" title="실시간 최신 데이터 동기화">🔄 새로고침</button>
             </div>
@@ -5230,6 +5238,10 @@ def generate_html():
 
     <div id="rec-main-anchor"></div>
     <div id="rec-pink-container" class="rec-container" style="display: none;">
+        <details class="pk pk-watch" id="live-pink" hidden>
+            <summary><span>🌸 장중 분홍봉 · 10분 간격</span><small id="live-pink-info"></small></summary>
+            <div id="live-pink-content"></div>
+        </details>
         {pink_top_html}
         {pink_tab_html}
     </div>
@@ -5740,6 +5752,7 @@ def generate_html():
     </details>
 
     <!-- 3. 핵심 공시 레이더 (실적 · 자사주/소각 · IR 카테고리 분리) -->
+    <div id="rec-disclosure-container" class="rec-container" style="display: none;">
     <div class="section-title">
         <span>📢 핵심 공시 레이더 (실적 · 자사주/소각 · IR)</span>
     </div>
@@ -5795,6 +5808,7 @@ def generate_html():
             {ir_html or "<div class='empty-card'>최근 24시간 내 등록된 IR 일정 공시가 없습니다.</div>"}
         </div>
     </details>
+    </div>
 
     <footer>
         비니stock 자동화 시스템 • 100% 무료 GitHub Pages 호스팅 • 매일 자동 업데이트
@@ -5849,6 +5863,8 @@ def generate_html():
         showGuide('{def_guide_key}', document.querySelectorAll('.tab-btn')[{def_guide_idx}]);
 
         function switchRecTrack(track, btn, scrollToMain) {{
+            document.getElementById('rec-disclosure-container').style.display = track === 'disclosure' ? 'block' : 'none';
+            document.body.classList.toggle('disclosure-open', track === 'disclosure');
             document.getElementById('rec-pink-container').style.display = track === 'pink' ? 'block' : 'none';
             document.body.classList.toggle('pk-open', track === 'pink');
             if (scrollToMain && (track === 'pink' || isPinkLink())) {{
@@ -6212,6 +6228,7 @@ def generate_html():
         <button type="button" class="top-nav-pill mob-tab-btn" data-track="condition" onclick="switchRecTrack('condition', this, true)"><span class="mob-ico">🎯</span><span>조건식</span></button>
         <button type="button" class="top-nav-pill mob-tab-btn" data-track="calendar" onclick="switchRecTrack('calendar', this, true)"><span class="mob-ico">🗓️</span><span>일정</span></button>
     </nav>
+    <script>{live_js}</script>
 </body>
 </html>
 """
@@ -6230,6 +6247,7 @@ def generate_html():
             _ver = _hl_split.sha256(_m.group(1).encode("ascii")).hexdigest()[:10]
             html = html[:_m.start(1)] + f"@./{_fname}?v={_ver}" + html[_m.end(1):]
     out_file.write_text(html, encoding="utf-8")
+    (out_dir / 'version.json').write_text(json.dumps({ 'build': build_stamp }), encoding='utf-8')
 
     # PWA 에셋 dist에 복사
     manifest_src = Path(__file__).parent / "manifest.json"

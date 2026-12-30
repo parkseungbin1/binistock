@@ -14,17 +14,18 @@
         parent.append(el);
         return el;
     }
-    function show(d) {
+    let liveMode='hit', liveTheme='';
+    function show(d, live=false) {
         if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d.date) || !Array.isArray(d.rows) ||
             !Array.isArray(d.top) || d.top.length!==10 || !Number.isInteger(d.count) ||
             !d.rows.every(r=>Array.isArray(r.groups) && r.groups.every(i=>d.top[i]))) return false;
-        if (current && (current.date>d.date || (current.date===d.date && !current.preview && d.preview))) return false;
+        if (!live && current && (current.date>d.date || (current.date===d.date && !current.preview && d.preview))) return false;
         const root = document.createDocumentFragment();
         const stage = d.preview ? '재현 예시' : (d.date===kst().slice(0,10) ? '15:10 관찰' : '지난 기록');
         const title = d.date.slice(5).replace('-','/')+' '+stage+' · 일봉 '+d.hits+'종목 · 5분봉 '+d.five_total+'회';
         const date = d.preview ? '16:07 테마 순위와 15:10 시세를 조합한 예시입니다. 당시 15:10 테마 순위는 미확인입니다.'
             : '테마 조회 '+ d.asof +' KST · 정규장 15:05 시작 봉까지 집계';
-        add(root,'p','pk-note',d.date+' · '+date);
+        add(root,'p','pk-note',live ? d.date+' '+d.asof+' · 네이버 정규장 봉 기준 · 5분봉은 15:15 시작 봉까지 집계합니다. 15:10 확정판과 다를 수 있습니다.' : d.date+' · '+date);
         add(root,'p','pk-watch-rule','상위 10개 테마 · 시총과 거래대금 하한 없음 · 자동 주문 없음');
         const stats = add(root,'div','pk-stats');
         for (const [name,num] of [['검색',d.count],['일봉',d.hits],['5분봉',d.five_count]]) {
@@ -42,7 +43,11 @@
         });
         const filters = add(root,'div','pk-choices');
         const cards = add(root,'div','pk-watch-cards');
-        let mode = 'hit';
+        let mode = live ? liveMode : 'hit';
+        if (live && liveTheme) {
+            const idx=d.top.findIndex(t=>t[1]===liveTheme);
+            if (idx>=0) picker.value=String(idx);
+        }
         const choices = [['hit','일봉 충족'], ['five','5분봉 포착'], ['hold','보류·미확인']];
         const buttons = choices.map(([value,label]) => {
             const btn=add(filters,'button','',label);
@@ -51,6 +56,10 @@
             return btn;
         });
         function draw() {
+            if (live) {
+                liveMode=mode;
+                liveTheme=picker.value===''?'':d.top[Number(picker.value)][1];
+            }
             buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed',String(choices[i][0]===mode)));
             cards.replaceChildren();
             const rows = d.rows.filter(r => (picker.value==='' || r.groups.includes(Number(picker.value))) &&
@@ -83,11 +92,18 @@
         add(rules,'summary','','분홍봉과 포착 횟수 읽는 법');
         add(rules,'p','','일봉은 직전 10거래일 평균 대비 거래량 5배 이상, 전일 대비 +5% 이상, 시가 대비 +1% 이상, 고가가 60일 지수이동평균을 넘을 때 표시합니다. V5 선정과 별개입니다.');
         add(rules,'p','','5분봉은 직전 7봉 평균 거래량의 3배 초과, 시가 대비 +1.5% 이상, 전봉 종가 대비 +1.2% 이상, RSI(7) 70 초과입니다. 시간은 봉 시작 기준입니다.');
+        if (live) {
+            document.getElementById('live-pink-content').replaceChildren(root);
+            document.getElementById('live-pink-info').textContent=d.asof+' · 일봉 '+d.hits+'종목 · 5분봉 '+d.five_total+'회';
+            document.getElementById('live-pink').hidden=false;
+            return true;
+        }
         content.replaceChildren(root);
         info.textContent = title;
         current = d;
         return true;
     }
+    window.renderLivePink=d=>show(d,true);
     try { show(JSON.parse(document.getElementById('pink-top-data').textContent)); } catch (_) {}
     if (!current) info.textContent='첫 정기 조회 대기 중';
     window.refreshPinkTop = async () => {
