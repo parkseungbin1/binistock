@@ -1605,8 +1605,9 @@ def generate_html():
     arch_tab_html = build_encrypted_architecture_tab_html()
     from src.theme_bubble import build_theme_bubble_tab_html
     theme_bubble_html = build_theme_bubble_tab_html()
-    from src.pink_view import build_pink_tab
+    from src.pink_view import build_pink_tab, build_top_theme
     pink_tab_html, pink_badge = build_pink_tab(with_badge=True)
+    pink_top_html = build_top_theme()
     pink_css = (Path(__file__).resolve().parent / 'src' / 'pink_view.css').read_text(encoding='utf-8')
 
     # HTML 템플릿
@@ -5229,6 +5230,7 @@ def generate_html():
 
     <div id="rec-main-anchor"></div>
     <div id="rec-pink-container" class="rec-container" style="display: none;">
+        {pink_top_html}
         {pink_tab_html}
     </div>
     <!-- 시가총액 필터 바 (중복 대형 rec-nav 제거 → 상단 단일 탭바와 즉시 연결) -->
@@ -5849,9 +5851,10 @@ def generate_html():
         function switchRecTrack(track, btn, scrollToMain) {{
             document.getElementById('rec-pink-container').style.display = track === 'pink' ? 'block' : 'none';
             document.body.classList.toggle('pk-open', track === 'pink');
-            if (scrollToMain && (track === 'pink' || location.hash === '#tab-pink')) {{
+            if (scrollToMain && (track === 'pink' || isPinkLink())) {{
                 history.replaceState(null, '', location.pathname + location.search + (track === 'pink' ? '#tab-pink' : ''));
             }}
+            if (track === 'pink' && window.refreshPinkTop) window.refreshPinkTop();
             document.querySelectorAll('.rec-tab').forEach(b => b.classList.remove('active'));
             document.querySelectorAll('.top-nav-pill').forEach(b => {{
                 b.classList.toggle('active', b.getAttribute('data-track') === track);
@@ -5918,13 +5921,17 @@ def generate_html():
             }});
         }}
 
+        function isPinkLink() {{
+            return ['#tab-pink','#tab-pink-top10'].includes(window.location.hash);
+        }}
         function openPinkLink() {{
-            if (window.location.hash !== '#tab-pink') return;
+            if (!isPinkLink()) return;
+            if (window.location.hash === '#tab-pink-top10') document.getElementById('pink-top-panel').open = true;
             switchRecTrack('pink', null, false);
             document.getElementById('rec-pink-container').scrollIntoView({{block: 'start'}});
         }}
         window.addEventListener('hashchange', openPinkLink);
-        if (window.location.hash === '#tab-pink') {{
+        if (isPinkLink()) {{
             document.addEventListener('DOMContentLoaded', openPinkLink, {{once:true}});
             // 새로고침 위치 복원 및 웹폰트 적용 후에도 조회 시각을 보인다. 사용자가 이동했다면 그대로 둔다.
             let moved = false;
@@ -5934,7 +5941,7 @@ def generate_html():
             window.addEventListener('pageshow', async () => {{
                 if (document.fonts) await document.fonts.ready;
                 requestAnimationFrame(() => {{
-                    if (!moved && location.hash === '#tab-pink' && document.body.classList.contains('pk-open')) {{
+                    if (!moved && isPinkLink() && document.body.classList.contains('pk-open')) {{
                         document.getElementById('rec-pink-container').scrollIntoView({{block:'start'}});
                     }}
                 }});

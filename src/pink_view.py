@@ -182,3 +182,20 @@ def build_pink_tab(with_badge=False):
         logging.warning('분홍봉 표시 자료 확인 불가 (%s)', type(exc).__name__)
         html = render({})
     return (html, badge) if with_badge else html
+
+
+def build_top_theme(data=None):
+    if data is None:
+        try:
+            data = json.loads((HERE.parent/'signals'/'pink_top10.json').read_text(encoding='utf-8'))
+        except (OSError, ValueError):
+            data = {}
+    seed = json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')
+    script = (HERE/'pink_top10.js').read_text(encoding='utf-8')
+    return f"""<details class="pk pk-watch" id="pink-top-panel">
+      <summary><span>🌸 상위 테마 분홍봉 · 5분봉</span><small id="pink-top-info">조회 기록 확인 중</small></summary>
+      <div id="pink-top-content"></div>
+      <p class="pk-note" id="pink-top-note" role="status"></p>
+    </details>
+    <script type="application/json" id="pink-top-data">{seed}</script>
+    <script>{script}</script>"""
