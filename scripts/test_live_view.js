@@ -16,6 +16,12 @@ assert.ok(!lib.valid({v:1,slot:'2026-12-30T15:10',market:{indices:[{},{}]}},now)
 assert.ok(!source.includes('innerHTML'));
 assert.match(source,/visibilitychange/);
 assert.match(source,/pageshow/);
+assert.equal(lib.profitText({profit:true}),'DART 흑자 확인');
+assert.equal(lib.profitText({profit:false}),'DART 비흑자');
+assert.equal(lib.profitText({profit:null}),'DART 영업이익 미확인');
+assert.equal(lib.profitText({}),'DART 영업이익 미확인');
+assert.match(source,/실적 일정 미확인/);
+assert.ok(!source.includes('DART 영업이익 재검증 제외'));
 assert.match(html,/data-track="disclosure"/);
 assert.match(html,/id="rec-disclosure-container"[^>]*display:\s*none[^>]*>[\s\S]*?핵심 공시 레이더[\s\S]*?ir_html[\s\S]*?<\/details>\s*<\/div>\s*<footer>/);
 assert.match(html,/track === 'disclosure'/);

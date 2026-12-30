@@ -13,8 +13,11 @@
         return !!(d && d.v===1 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d0$/.test(d.slot) &&
             when(d.slot)<=now+60000 && Array.isArray(d.market?.indices) && d.market.indices.length===2);
     }
+    function profitText(row) {
+        return row.profit===true?'DART 흑자 확인':row.profit===false?'DART 비흑자':'DART 영업이익 미확인';
+    }
     if (typeof module!=='undefined' && module.exports) {
-        Object.assign(module.exports,{status,valid});
+        Object.assign(module.exports,{status,valid,profitText});
         return;
     }
     const $=id=>document.getElementById(id);
@@ -97,20 +100,32 @@
             const line=add(root,'div','lv-line');
             add(line,'strong','',title+' 관찰 · '+rows.length+'종목');
             add(line,'span','',label(q.slot)+' · 10분 조회');
-            if (id==='condition') add(root,'p','lv-note',q.hts?'조건검색 명단 '+q.hts+' · 현재 시세 재채점':'오늘의 키움 조건검색 명단 대기 중');
+            const pause=q.pause?.[id==='condition'?'closing':id];
+            if (pause) add(root,'p','lv-warn','진입 보류 · '+pause);
+            if (id==='condition') {
+                const late=q.hts && when(q.slot)-when(q.hts.slice(0,16).replace(' ','T'))>40*60000;
+                add(root,'p',late?'lv-warn':'lv-note',q.hts?'키움 명단 '+q.hts+(late?' · 명단 갱신 지연':'')+' · 현재 시세로 재채점':'오늘의 키움 조건검색 명단 대기 중');
+            }
+            if (id==='swing') {
+                const stamp=q.dartAt?'정기판 '+label(q.dartAt)+' 기준':'당일 조회 기준';
+                add(root,'p',q.earnings?'lv-note':'lv-warn','금융감독원 OpenDART · '+stamp+' · '+(q.earnings?'실적 일정 확인':'실적 일정 미확인'));
+            }
+            if (q.limited && id!=='breakout') add(root,'p','lv-warn','일부 입력을 최신으로 확인하지 못했습니다. 정기판과 대조해 주세요.');
             const cards=add(root,'div','lv-cards');
             for (const r of rows) {
                 const card=add(cards,'article','lv-stock');
                 const name=add(card,'div','lv-name');
                 link(name,r.code,r.name);
                 add(name,'b','',r.score+'점'+(r.watch?' · 관찰':''));
+                if (r.decision) add(card,'p',r.watch?'lv-note':'lv-pass',r.decision+(r.planScore!==r.score?' · 경합 '+r.planScore+'점':''));
+                if (id==='swing') add(card,'p',r.profit===true?'lv-note':'lv-warn',profitText(r));
                 const price=add(card,'div','lv-price',money(r.price)+'원');
                 add(price,'span',r.chg>=0?'lv-up':'lv-down',signed(r.chg)+'%');
                 if (r.sector) add(card,'small','',r.sector);
                 if (r.reason) add(card,'p','lv-note',r.reason);
                 if (r.news) link(card,r.code,r.news,'news');
             }
-            add(root,'p','lv-note',(id==='swing'?'DART 영업이익 재검증 제외 · ':'')+'참고용 · 아래는 정기판입니다. 자동 주문에 반영되지 않습니다.');
+            add(root,'p','lv-note',id==='breakout'?'아래는 정기판입니다.':'현재 후보 순위입니다. 보유 종목·예산과 주문 직전 재검사는 반영하지 않습니다. 아래는 정기판입니다.');
             host.replaceChildren(root);
         }
     }

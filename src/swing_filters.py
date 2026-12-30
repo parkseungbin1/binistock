@@ -9,6 +9,11 @@ import threading
 import urllib.parse
 from datetime import datetime, timedelta
 
+try:
+    from src import dart_store
+except ImportError:  # 매매봇이 이 파일만 경로로 직접 가져오는 경우
+    dart_store = None
+
 def _load_dashboard_closing_filters():
     """같은 폴더의 대시보드 closing_filters. 매매봇 폴더에서 불릴 때 이름이 같은 봇 src/closing_filters 를 잡지 않게 확인."""
     try:
@@ -61,23 +66,45 @@ def fetch_last_year_earnings(today: str, days: int = 5) -> dict:
     api_key = os.getenv('DART_API_KEY', '').strip()
     if not api_key:
         raise ValueError('DART_API_KEY 없음')
+    store_key = 'I002:' + key
+    if dart_store:
+        hit, saved = dart_store.lookup(store_key)
+        if hit and isinstance(saved, dict):
+            with _lock:
+                _earn_cache[key] = saved
+            return saved
     s, e = earn_window(today, days)
     out, page = {}, 1
     while True:
         q = urllib.parse.urlencode(dict(crtfc_key=api_key, bgn_de=(s + timedelta(days=1)).strftime('%Y%m%d'), end_de=e.strftime('%Y%m%d'),
                                         pblntf_detail_ty='I002', page_no=page, page_count=100))
-        d = json.loads(closing_filters._get(f'https://opendart.fss.or.kr/api/list.json?{q}', timeout=10))
+        if dart_store:
+            dart_store.reserve()
+        try:
+            d = json.loads(closing_filters._get(f'https://opendart.fss.or.kr/api/list.json?{q}', timeout=10))
+        except Exception as exc:
+            if dart_store:
+                dart_store.check_limit(getattr(exc,'code',None))
+            raise ValueError('OpenDART 실적 일정 응답 오류') from None
+        if dart_store:
+            dart_store.check_limit(d.get('status'))
         if d.get('status') == '013':
             break
         if d.get('status') != '000':
-            raise ValueError(f"DART {d.get('status')} {d.get('message', '')}")
+            raise ValueError(f"DART {d.get('status')}")
         for x in d.get('list') or []:
             nm = x.get('report_nm', '')
             if '잠정' in nm and '실적' in nm and x.get('stock_code'):
                 out.setdefault(x['stock_code'], []).append(x['rcept_dt'])
-        if page >= int(d.get('total_page', 1) or 1) or page >= 30:
+        if page >= int(d.get('total_page', 1) or 1):
+            break
+        if page >= 30:
+            if dart_store and dart_store.enabled():
+                raise ValueError('OpenDART 실적 일정 일부 누락')
             break
         page += 1
+    if dart_store:
+        dart_store.save(store_key, out, 86400)
     with _lock:
         _earn_cache[key] = out
     return out

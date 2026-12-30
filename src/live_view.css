@@ -43,3 +43,8 @@ body.disclosure-open .marcap-filter-bar,#live-pink[hidden]{display:none!importan
 #rec-disclosure-container .category-header>div{flex-wrap:wrap;min-width:0}
 #rec-disclosure-container .disclosure-grid{grid-template-columns:minmax(0,1fr)}
 }
+.lv-warn,.lv-pass{font-size:13px;font-weight:650;line-height:1.55;margin:6px 0;overflow-wrap:anywhere}
+.lv-warn{color:#ffcc73}
+.lv-pass{color:#57e3b4}
+body.light-theme .lv-pass{color:#006e59}
+body.light-theme .lv-warn{color:#984408}

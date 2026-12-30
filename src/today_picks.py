@@ -32,6 +32,33 @@ def _cuts(risk):
     return None, None
 
 
+def fetch_index_states():
+    """코스피·코스닥 (5/20 데드크로스, 20일선 아래, 60일선 아래) — 매매봇 _is_index_below_ma(20·60) · _is_both_indices_dead_cross()와 같은 공식"""
+    try:
+        import re as _re
+        import requests as _req
+        states = {}
+        for _sym in ('KOSPI', 'KOSDAQ'):
+            _url = f"https://fchart.stock.naver.com/sise.nhn?symbol={_sym}&timeframe=day&count=62&requestType=0"
+            _r = _req.get(_url, timeout=4, headers={'User-Agent': 'Mozilla/5.0'})
+            if _r.status_code != 200:
+                return None
+            _closes = []
+            for _row in _re.findall(r'data="([^"]+)"', _r.text):
+                _parts = _row.split('|')
+                if len(_parts) >= 5 and _parts[4].replace('.', '', 1).isdigit():
+                    _closes.append(float(_parts[4]))
+            if len(_closes) < 60:
+                return None
+            _ma5 = sum(_closes[-5:]) / 5.0
+            _ma20 = sum(_closes[-20:]) / 20.0
+            _ma60 = sum(_closes[-60:]) / 60.0
+            states[_sym] = (_ma5 < _ma20, _closes[-1] < _ma20, _closes[-1] < _ma60)
+        return states
+    except Exception:
+        return None
+
+
 def index_reasons(states):
     """generate_web._fetch_index_states 결과 → (코스닥 20일선 아래 여부, 스윙 쉼 사유). 실패(None)면 (None, '')
     스윙 사유 규칙은 generate_web._build_index_badges 와 같음 (20일선 → 60일선 → 쌍데드크로스 순)."""

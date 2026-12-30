@@ -1244,6 +1244,14 @@ def fetch_stock_major_flow(code: str, toxic_lookback_days: int = 14) -> dict:
 
 
 _DART_CORP_CODE_MAP = None
+_PROFIT_VERIFIED = {}
+_SHARED_PROFIT = {}  # 당일 정기판 판정. 임시 조회 프로세스만 채운다.
+_DART_UNIVERSE = []
+
+
+def profit_verified(code):
+    """이 프로세스가 실제로 흑자/비흑자를 확인했는지 구분. None은 미확인."""
+    return _PROFIT_VERIFIED.get(str(code).zfill(6))
 
 
 def _get_dart_corp_code_map() -> dict:
@@ -1269,6 +1277,8 @@ def _get_dart_corp_code_map() -> dict:
         import zipfile
         import xml.etree.ElementTree as ET
         import requests
+        if _dash_sf.dart_store:
+            _dash_sf.dart_store.reserve()
         r = requests.get(f"https://opendart.fss.or.kr/api/corpCode.xml?crtfc_key={dart_key}", timeout=15)
         if r.status_code == 200 and r.content:
             with zipfile.ZipFile(io.BytesIO(r.content)) as zf:
@@ -1287,20 +1297,12 @@ def _get_dart_corp_code_map() -> dict:
             _DART_CORP_CODE_MAP = mp
             return _DART_CORP_CODE_MAP
     except Exception as e:
-        logger.debug(f"OpenDART corp_code 로드 실패(안전 폴백): {e}")
+        logger.debug("OpenDART corp_code 로드 실패(안전 폴백): %s", type(e).__name__)
     _DART_CORP_CODE_MAP = {}
     return _DART_CORP_CODE_MAP
 
 
-def _fetch_dart_operating_profit(code: str, ref_dt=None):
-    """매수 시점(Point-in-Time) 기준 OpenDART 최신 공시 영업이익 조회 (실패 시 None 반환)"""
-    dart_key = os.getenv("DART_API_KEY", "").strip()
-    if not dart_key:
-        return None
-    cc = _get_dart_corp_code_map().get(str(code).zfill(6))
-    if not cc:
-        return None
-    now_dt = ref_dt or datetime.now(KST)
+def _dart_reports(now_dt):
     yr = now_dt.year
     mmdd = now_dt.strftime("%m-%d")
     if mmdd >= "11-15":
@@ -1313,28 +1315,65 @@ def _fetch_dart_operating_profit(code: str, ref_dt=None):
         queries = [(yr - 1, "11011")]
     else:
         queries = [(yr - 1, "11014"), (yr - 2, "11011")]
+    return queries
+
+
+def _profit_amount(rows):
+    for fs in ("CFS", "OFS"):
+        for row in rows:
+            if row.get("fs_div") == fs and str(row.get("account_nm", "")).strip() == "영업이익":
+                raw = row.get("thstrm_add_amount") or row.get("thstrm_amount")
+                txt = str(raw or "").replace(",", "").strip()
+                if txt and txt != "-":
+                    return int(float(txt))
+    return None
+
+
+def _fetch_dart_operating_profit(code: str, ref_dt=None):
+    """매수 시점(Point-in-Time) 기준 OpenDART 최신 공시 영업이익 조회 (실패 시 None 반환)"""
+    dart_key = os.getenv("DART_API_KEY", "").strip()
+    if not dart_key:
+        return None
+    cc = _get_dart_corp_code_map().get(str(code).zfill(6))
+    if not cc:
+        return None
+    now_dt = ref_dt or datetime.now(KST)
+    queries = _dart_reports(now_dt)
 
     import requests
+    store = _dash_sf.dart_store
     for q_yr, q_rc in queries:
+        cache_key = f"op:{now_dt:%Y%m%d}:{cc}:{q_yr}:{q_rc}"
         try:
+            if store:
+                hit, amount = store.lookup(cache_key)
+                if hit:
+                    if type(amount) is int:
+                        return amount
+                    if amount is None:
+                        continue
+                store.reserve()
             url = (
                 f"https://opendart.fss.or.kr/api/fnlttSinglAcnt.json?"
                 f"crtfc_key={dart_key}&corp_code={cc}&bsns_year={q_yr}&reprt_code={q_rc}"
             )
             r = requests.get(url, timeout=3.0)
+            if store:
+                store.check_limit(r.status_code)
             if r.status_code != 200:
                 continue
             data = r.json()
+            if store:
+                store.check_limit(data.get('status'))
+                if data.get('status') == '013':
+                    store.save(cache_key, None, 1800)
             if data.get("status") != "000":
                 continue
-            rows = data.get("list") or []
-            for fs in ("CFS", "OFS"):
-                for row in rows:
-                    if row.get("fs_div") == fs and str(row.get("account_nm", "")).strip() == "영업이익":
-                        raw = row.get("thstrm_add_amount") or row.get("thstrm_amount")
-                        txt = str(raw or "").replace(",", "").strip()
-                        if txt and txt != "-":
-                            return int(float(txt))
+            amount = _profit_amount(data.get("list") or [])
+            if amount is not None:
+                if store:
+                    store.save(cache_key, amount, 3600)
+                return amount
         except Exception:
             continue
     return None
@@ -1342,10 +1381,17 @@ def _fetch_dart_operating_profit(code: str, ref_dt=None):
 
 def is_swing_operating_profit_positive(code: str, ref_dt=None) -> bool:
     """스윙 영업이익 흑자 전용 필터 (조회 불가/타임아웃 시 Fail-Safe로 True 반환)"""
+    key = str(code).zfill(6)
+    _PROFIT_VERIFIED[key] = None
     try:
+        shared = _SHARED_PROFIT.get(((ref_dt or datetime.now(KST)).strftime('%Y%m%d'),key))
+        if shared is not None:
+            _PROFIT_VERIFIED[key] = shared
+            return shared
         op_profit = _fetch_dart_operating_profit(code, ref_dt=ref_dt)
         if op_profit is None:
             return True
+        _PROFIT_VERIFIED[key] = op_profit > 0
         return op_profit > 0
     except Exception:
         return True
@@ -1560,6 +1606,8 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
 
     import FinanceDataReader as fdr
 
+    _PROFIT_VERIFIED.clear()
+    _DART_UNIVERSE.clear()
     regime = evaluate_market_regime(market_context)
 
     # 1. 네이버 증권 장중 실시간 시세 우선 수집 (15:05~15:10 장중 실시간 호가/거래대금 100% 반영)
@@ -2032,6 +2080,10 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
     # 거래대금 상위 45개 정예 후보로 압축 후 ThreadPoolExecutor(6스레드) 병렬 고속 분석 (네이버 fchart + FDR 폴백)
     # 내 조건식 종목은 순위 밖이어도 같은 심사를 받고, 통과하면 스윙 경합에 참가
     swing_pool = select_swing_pool(swing_pool, load_condition_codes())
+    # 정기판 추출이 끝난 뒤, 10분마다 달라지는 후보를 위해 조회할 범위를 보관한다.
+    _DART_UNIVERSE[:] = list(swing_pool['Code'].astype(str))
+    _DART_UNIVERSE.extend(common.loc[common['Marcap'].between(10000*1e8,300000*1e8)].nlargest(400,'Amount')['Code'].astype(str))
+    _DART_UNIVERSE.extend(common.loc[common['Marcap'] >= 1500*1e8].nlargest(150,'Amount')['Code'].astype(str))
     start_date_swing = (datetime.now() - timedelta(days=90)).strftime('%Y-%m-%d')
 
     def _evaluate_swing_candidate(row_dict: dict):
@@ -2329,6 +2381,8 @@ def get_recommendations(dart_disclosures=None, market_context=None, force_refres
             (common['ChagesRatio'] >= -4.0) &
             (common['ChagesRatio'] <= 5.5)
         ].sort_values(by='Amount', ascending=False).head(25)
+
+        _DART_UNIVERSE[:0] = list(pb_pool['Code'].astype(str))
 
         # Track 2 스윙과 동일한 10일 손절 쿨다운 적용
         try:
