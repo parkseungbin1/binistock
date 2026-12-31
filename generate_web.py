@@ -29,6 +29,7 @@ from src.market_score import (
     get_market_score_message,
 )
 from src import recommender
+from src.dashboard_view import attach_dashboard
 from src.closing_filters import MIN_SCORE as CLOSING_MIN_SCORE  # 종가 카드 기준 점수 (2026-12-11 90→85)
 
 KST = timezone(timedelta(hours=9))
@@ -5920,7 +5921,8 @@ def generate_html():
             if (!isPinkLink()) return;
             if (window.location.hash === '#tab-pink-top10') document.getElementById('pink-top-panel').open = true;
             switchRecTrack('pink', null, false);
-            document.getElementById('rec-pink-container').scrollIntoView({{block: 'start'}});
+            if (document.body.classList.contains('bv')) window.scrollTo(0, 0);
+            else document.getElementById('rec-pink-container').scrollIntoView({{block: 'start'}});
         }}
         window.addEventListener('hashchange', openPinkLink);
         if (isPinkLink()) {{
@@ -5934,7 +5936,8 @@ def generate_html():
                 if (document.fonts) await document.fonts.ready;
                 requestAnimationFrame(() => {{
                     if (!moved && isPinkLink() && document.body.classList.contains('pk-open')) {{
-                        document.getElementById('rec-pink-container').scrollIntoView({{block:'start'}});
+                        if (document.body.classList.contains('bv')) window.scrollTo(0, 0);
+                        else document.getElementById('rec-pink-container').scrollIntoView({{block:'start'}});
                     }}
                 }});
             }}, {{once:true}});
@@ -6222,6 +6225,7 @@ def generate_html():
             (out_dir / _fname).write_text(_m.group(1), encoding="ascii")
             _ver = _hl_split.sha256(_m.group(1).encode("ascii")).hexdigest()[:10]
             html = html[:_m.start(1)] + f"@./{_fname}?v={_ver}" + html[_m.end(1):]
+    html = attach_dashboard(html, Path(__file__).resolve().parent / 'data')
     out_file.write_text(html, encoding="utf-8")
     (out_dir / 'version.json').write_text(json.dumps({ 'build': build_stamp }), encoding='utf-8')
     # 정기판 추천이 끝난 후 공개 재무 판정만 전달한다. 배포에 키·원문 응답은 싣지 않는다.

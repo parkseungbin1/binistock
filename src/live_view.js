@@ -66,6 +66,7 @@
     }
     function market(m) {
         const box=$('live-market');
+        box.marketSnapshot=m;
         const root=document.createDocumentFragment();
         const grid=add(root,'div','lv-market');
         for (const [name,price,pct] of m.indices) {
@@ -181,13 +182,14 @@
         current=d;
     }
     const storageKey='binistock:view-state';
-    const selected=()=>document.querySelector('.top-nav-pill.active')?.dataset.track || 'closing';
+    const selected=()=>document.body.dataset.view || document.querySelector('.top-nav-pill.active')?.dataset.track || 'closing';
     function restore() {
         try {
             const state=JSON.parse(sessionStorage.getItem(storageKey));
             sessionStorage.removeItem(storageKey);
             if (!state || Date.now()-state.at>90000 || !/^[a-z_]+$/.test(state.tab) ||
-                    !document.querySelector('[data-track="'+state.tab+'"]')) return;
+                    (!document.querySelector('[data-track="'+state.tab+'"]') && !['home','macro','guide'].includes(state.tab))) return;
+            board.restoredTab=state.tab;
             switchRecTrack(state.tab,null,false);
             for (const id of state.opens) {
                 const node=$(id);
@@ -212,6 +214,7 @@
         if (!Number.isSafeInteger(build) || build<=Number(board.dataset.build)) return;
         const tab=selected();
         if (document.hidden || ['arch','pnl_cal'].includes(tab) || $('cloud-modal')?.style.display==='flex' ||
+                document.querySelector('dialog[open]') ||
                 document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')) return;
         if (sessionStorage.getItem('binistock:last-build')===String(build)) return;
         const opens=Array.from(document.querySelectorAll('details[id][open]'),n=>n.id);
