@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31 19:43:03",
+  "updated_at": "2026-12-31 21:37:44",
   "overnight_risk": {
     "score": 0,
     "level": "GREEN",
@@ -195,6 +195,27 @@
       "is_golden_burn": false
     },
     {
+      "corp_name": "KISCO홀딩스",
+      "ratio_pct": 18.52,
+      "burn_date": "2027-01-21",
+      "d_day": 21,
+      "boost_score": 10,
+      "tag": "🔥 시총 18.52% 소각 예정 (D-21)",
+      "code": "001940",
+      "ai_score": 50,
+      "ai_verdict": "🔴 선반영·유동성주의",
+      "price": 26250,
+      "day_chg_pct": -0.19,
+      "val_eok": 0.9,
+      "disp20_pct": -3.8,
+      "first_seen_date": "2026-12-31",
+      "cum_ret_pct": 0.0,
+      "max_ret_pct": 0.0,
+      "entry_signal": "⏳ 눌림 대기",
+      "signal_prio": 1,
+      "is_golden_burn": false
+    },
+    {
       "corp_name": "그린플러스",
       "ratio_pct": 6.2,
       "burn_date": "2027-01-07",
@@ -217,11 +238,11 @@
     }
   ],
   "burn_track_summary": {
-    "total": 26,
+    "total": 27,
     "wins": 18,
-    "win_rate": 69.2,
-    "avg_ret": 1.73,
-    "avg_mfe": 3.88
+    "win_rate": 66.7,
+    "avg_ret": 1.67,
+    "avg_mfe": 3.73
   },
   "stock_boost_map": {
     "강원랜드": {
@@ -243,6 +264,11 @@
       "boost_score": 10,
       "tag": "🔥 시총 13.70% 소각 예정 (D-7)",
       "reason": "자사주 시총 13.70% 영구소각 호재"
+    },
+    "KISCO홀딩스": {
+      "boost_score": 10,
+      "tag": "🔥 시총 18.52% 소각 예정 (D-21)",
+      "reason": "자사주 시총 18.52% 영구소각 호재"
     },
     "그린플러스": {
       "boost_score": 7,

@@ -388,5 +388,20 @@
     "cum_ret_pct": 0.51,
     "max_ret_pct": 0.95,
     "status": "TRACKING"
+  },
+  "KISCO홀딩스_2027-01-21": {
+    "corp_name": "KISCO홀딩스",
+    "code": "001940",
+    "burn_date": "2027-01-21",
+    "ratio_pct": 18.52,
+    "first_seen_date": "2026-12-31",
+    "first_seen_price": 26250,
+    "initial_ai_score": 50,
+    "latest_date": "2026-12-31",
+    "latest_price": 26250,
+    "latest_ai_score": 50,
+    "cum_ret_pct": 0.0,
+    "max_ret_pct": 0.0,
+    "status": "TRACKING"
   }
 }
