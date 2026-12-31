@@ -1,5 +1,5 @@
 {
- "days": 8,
+ "days": 9,
  "live": {
   "n": 1,
   "mean": -2.01,
@@ -152,7 +152,7 @@
    }
   }
  },
- "gate_days": 7,
+ "gate_days": 8,
  "live_lead_day": {
   "n": 0,
   "mean": null,
@@ -273,7 +273,7 @@
   "total": 16.23
  },
  "leader_half": {
-  "days": 2,
+  "days": 3,
   "base_total": -2.01,
   "half_total": -2.01
  },
@@ -371,5 +371,5 @@
    }
   }
  },
- "updated": "2026-12-30 16:02"
+ "updated": "2026-12-31 16:02"
 }
