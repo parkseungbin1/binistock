@@ -162,8 +162,53 @@
         const rows=past.rows.filter(r=>r.pass===true && stored(r));
         return rows.length?{date:past.date,rows}:null;
     }
+    // 첫 화면은 탭의 날짜 선택과 독립적으로 가장 최근 정기 조회만 사용한다.
+    function homeSummary(days,latest,now,feed,history,refDate) {
+        const day=rankDates(days,latest,now)[0];
+        const preview=latest?.preview && latest.date<=now.slice(0,10) &&
+            (latest.date<now.slice(0,10)||latest.time<=now.slice(11,19)) ? latest : null;
+        const phase=session(day,now);
+        const out={day,phase,preview,rows:[],pending:false};
+        if(!day)return out;
+        const ranks=compareRanks(day.rows);
+        out.pending=ranks.pending;
+        if(ranks.invalid)return out;
+        const same=latest && !latest.preview && latest.date===day.date && latest.time===day.time;
+        const manual=firstPicks(same?latest:day,now);
+        out.status=manual.status;
+        const lead=manual.rows.find(r=>r.manualStatus);
+        const codes=new Set([lead,...[0,1].flatMap(i=>[ranks.seven[i],ranks.v5[i]])].filter(Boolean).map(r=>r.code));
+        const record=(phase==='past'||phase==='closed')&&history.find(h=>h.date===day.date && h.time===day.time.slice(0,5));
+        const compared=feed.date===day.date && refDate===day.date && stamp.test(feed.time) && feed.time>=day.time &&
+            (day.date<now.slice(0,10)||feed.time<=now.slice(11,19)) && feed.hts && feed.time>='15:10:00';
+        for(const code of codes){
+            const r=day.rows.find(item=>item.code===code);
+            if(!r)continue;
+            const primary=lead?.code===code?lead:null;
+            const seven=ranks.seven.indexOf(r)+1, v5=ranks.v5.indexOf(r)+1;
+            const match=matchSignals(day,code,now,feed,history);
+            const archived=record && record.rows.some(item=>item.code===code && finite(item.pink));
+            const badge=match?.label || (archived||compared?'분홍봉 단독':phase==='live'?'대조 대기':'대조 미확인');
+            out.rows.push({code,name:r.name||code,seven,v5,common:ranks.common.includes(code),score:v5?r.score:null,
+                price:primary?.price??r.price,chg:primary?.chg??r.chg,manualStatus:primary?.manualStatus,match,badge});
+        }
+        return out;
+    }
+    function planSources(code,base,date,feed,summary,now) {
+        const keep=new Set(base.split(' '));
+        const same=date===feed.date && date===now.slice(0,10) && stamp.test(feed.time) && feed.time<=now.slice(11,19);
+        const item=same && feed.items?.[code];
+        const found=summary.rows.find(r=>r.code===code);
+        const pink=item && found?.match && ['live','closed'].includes(summary.phase) && summary.day?.date===date &&
+            feed.time>=summary.day.time;
+        const result=pink?['분홍봉']:[];
+        for(const [key,label] of Object.entries(fields)){
+            if(keep.has(key)||finite(item?.[key]))result.push(label);
+        }
+        return result;
+    }
     if (typeof document === 'undefined') {
-        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals,compareRanks,rankDates};
+        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals,compareRanks,rankDates,homeSummary,planSources};
         return;
     }
 
@@ -308,57 +353,109 @@
     };
     // 첫 화면과 분홍봉 탭이 같은 조회 결과와 같은 한국 시간을 쓴다.
     const first=document.getElementById('tp-pink');
+    const homeDetail=first?.querySelector('.tpf-head button');
+    if(homeDetail)homeDetail.onclick=()=>{
+        savedDate='';
+        drawRanks(kst());
+        window.switchRecTrack('pink',null,true);
+        const ranks=document.getElementById('pink-ranks');
+        requestAnimationFrame(()=>(ranks && !ranks.hidden?ranks:root).scrollIntoView({block:'start'}));
+    };
+    function openHomeStock(day,r) {
+        window.switchRecTrack('pink',null,true);
+        let dest=root;
+        const seedCard=day.date===seed?.date && day.time===seed.time &&
+            document.querySelector('.pk-main [data-pink-code="'+r.code+'"]');
+        if(!r.manualStatus && seedCard && (day.preview || r.v5)){
+            dest=seedCard;
+        }else if(day.preview || (!r.manualStatus && r.v5 && day.date===current?.date && day.time===current.time)){
+            const detail=Array.from(el('rows').children).find(n=>n.dataset.pinkCode===r.code);
+            if(detail){el('all').open=true;dest=detail;}
+        }else if(!r.manualStatus){
+            savedDate='';
+            drawRanks(kst());
+            dest=pr('grid')?.querySelector('[data-rank-code="'+r.code+'"]')||document.getElementById('pink-ranks')||root;
+        }
+        requestAnimationFrame(()=>{
+            dest.scrollIntoView({block:'center'});
+            dest.tabIndex=-1;
+            dest.focus({preventScroll:true});
+        });
+    }
+    function homeRow(day,r,live) {
+        const button=node('button','tpf-row'+(r.common?' tpf-common':''));
+        button.type='button';
+        button.dataset.homeCode=r.code;
+        const info=node('span','tpf-info');
+        info.append(node('strong','',r.name||r.code),node('small','',r.code));
+        if(r.badge){
+            const tone=r.match?(r.match.values.length>=3?' tpf-many':' tpf-two'):'';
+            info.append(node('span','tpf-badge'+tone,r.badge));
+        }
+        const flags=node('span','tpf-flags');
+        if(r.common)flags.append(node('span','tpf-both','✓ 공통'));
+        if(r.seven)flags.append(node('span','','7조건 '+r.seven+'위'));
+        if(r.v5||day.preview)flags.append(node('span','','V5'+(r.v5?' '+r.v5+'위':'')+(finite(r.score)?' · '+r.score+'점':'')));
+        const quote=node('span','tpf-quote');
+        quote.append(node('span','',won(r.price)),node('small',r.chg>0?'tpf-up':r.chg<0?'tpf-down':'',pct(r.chg)));
+        button.append(info,flags,quote,node('span','tpf-arrow','›'));
+        if(r.manualStatus){
+            flags.append(node('span',r.manualStatus==='ready'?'tpf-ok':'tpf-warning',
+                (live?'수동 1위':'당시 수동 1위')+' · '+labels[r.manualStatus]));
+        }
+        if(r.match){
+            const parts=signalLine(r.match,true);
+            parts.firstElementChild.remove();
+            button.append(parts);
+        }
+        button.onclick=()=>openHomeStock(day,r);
+        return button;
+    }
+    function updatePlan(summary,now) {
+        const parent=first.closest('#today-box');
+        for(const row of parent.querySelectorAll('.tp-row[data-tpsrc]')){
+            const names=planSources(row.dataset.tpcode,row.dataset.tpsrc,parent.dataset.today,source,summary,now);
+            const from=row.querySelector('.tp-src');
+            row.querySelector('.tp-confirm')?.remove();
+            if(!from)continue;
+            from.hidden=names.length>1;
+            if(names.length<=1){
+                if(names.length)from.textContent=names[0];
+                continue;
+            }
+            const badge=node('span','tp-confirm');
+            badge.append(node('b',names.length>=3?'tpf-many':'tpf-two',names.length+'중 컨펌'),
+                node('span','',names.join(' + ')));
+            row.append(badge);
+        }
+    }
     function drawFirst(now) {
         if(!first)return;
-        const {phase,status,rows}=firstPicks(current,now);
-        const live=phase==='live', preview=phase==='preview';
+        const summary=homeSummary(snapshots,current,now,source,history,first.closest('#today-box').dataset.today);
+        const {day,phase,rows,preview}=summary, live=phase==='live';
         first.dataset.phase=phase;
         const stamp=first.querySelector('#tpf-stamp'), box=first.querySelector('#tpf-rows');
-        const when=current && phase!=='wait'?current.date.slice(5).replace('-','/')+' '+current.time.slice(0,5)+' · ':'';
-        const stage=live?'정기 신호':phases[phase];
-        const note=preview?' · 오늘 신호 아님':phase==='past'||phase==='closed'?' · 당시 기록':
-            live&&rows.length&&status==='unknown'?' · 수동 순위 확인 보류':'';
-        stamp.textContent=when+stage+note;
+        first.querySelector('#tpf-mode').textContent=live?'오늘 수동 검토':phase==='past'?'지난 정기 기록':
+            phase==='closed'?'장 마감 기록':'정기 조회 대기';
+        const when=d=>d.date.replaceAll('-','.')+' · '+d.time.slice(0,5);
+        stamp.textContent=day?when(day)+(live?' 정기 신호':phase==='closed'?' · 매수 시간 종료':' · 오늘 후보 아님')+
+            (day.rows.some(r=>r.restored)?' · 5일 등락 복원':''):'정기 신호를 확인한 뒤 후보를 표시합니다.';
+        const expanded=box.querySelector('.tpf-preview')?.open;
         box.replaceChildren();
-        if(phase==='wait'){showPrior(box,now);return;}
-        if(!rows.length){
-            box.append(node('p','tpf-empty',preview?'미리보기 통과 종목 없음':
-                status==='unknown'?'수동 순위 확인 보류 · V5 통과 없음':'통과 종목 없음'));
+        if(summary.pending)box.append(node('p','tpf-empty','7조건 순위 확인 보류'));
+        if(live && summary.status==='unknown')box.append(node('p','tpf-empty','수동 1위 자료 미확인'));
+        if(day && !rows.length && !summary.pending)box.append(node('p','tpf-empty','이번 정기 조회에서 선정된 후보가 없습니다.'));
+        for(const r of rows)box.append(homeRow(day,r,live));
+        if(preview){
+            const fold=node('details','tpf-preview');
+            const sample=firstPicks(preview,now).rows;
+            fold.open=Boolean(expanded);
+            fold.append(node('summary','',preview.date.slice(5).replace('-','.')+' '+preview.time.slice(0,5)+' 마감 후 미리보기 · '+sample.length+'개'));
+            fold.append(node('p','tpf-empty','장 마감 후 조회로 순위와 컨펌 수에서 제외합니다.'));
+            for(const r of sample)fold.append(homeRow(preview,r,false));
+            box.append(fold);
         }
-        for(const r of rows){
-            const button=node('button','tpf-row');
-            button.type='button';
-            const info=node('span','tpf-info');
-            info.append(node('strong','',r.name||r.code),node('small','',r.code));
-            const flags=node('span','tpf-flags');
-            if(r.manualStatus){
-                flags.append(node('span',r.manualStatus==='ready'?'tpf-ok':'tpf-warning',
-                    (live?'수동 1위':'당시 1위')+' · '+labels[r.manualStatus]));
-            }
-            if(r.score!==null)flags.append(node('span','tpf-score','V5 '+r.score+'점'));
-            const quote=node('span','tpf-quote');
-            quote.append(node('span','',won(r.price)),node('small',r.chg>0?'tpf-up':r.chg<0?'tpf-down':'',pct(r.chg)));
-            button.append(info,flags,quote,node('span','tpf-arrow','›'));
-            addSignals(button,current,r.code,now);
-            button.onclick=()=>{
-                window.switchRecTrack('pink',null,true);
-                // 실시간 자료가 정기판보다 최신이면 지난 날짜의 카드로 이동하지 않는다.
-                const card=!r.manualStatus && current===seed &&
-                    document.querySelector('.pk-main [data-pink-code="'+r.code+'"]');
-                let dest=card||root;
-                if(!card && !r.manualStatus && current!==seed){
-                    const detail=Array.from(el('rows').children).find(n=>n.dataset.pinkCode===r.code);
-                    if(detail){el('all').open=true;dest=detail;}
-                }
-                requestAnimationFrame(()=>{
-                    dest.scrollIntoView({block:'center'});
-                    dest.tabIndex=-1;
-                    dest.focus({preventScroll:true});
-                });
-            };
-            box.append(button);
-        }
-        showPrior(box,now);
+        updatePlan(summary,now);
     }
     function draw() {
         const now=kst(),phase=session(current,now);

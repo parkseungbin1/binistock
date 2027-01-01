@@ -18,21 +18,37 @@ body.light-mode #tp-pink {--pf:#a21d60;--pf-text:#17243d;--pf-sub:#51627b}
 #tpf-stamp,#tp-pink .tpf-empty {font-size:13px;color:var(--pf-sub);margin:1px 0 3px;word-break:keep-all}
 #tp-pink .tpf-empty {margin:5px 0 1px}
 #tp-pink .tpf-row {
-  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(84px,auto) 10px;
-  width:100%;align-items:center;gap:3px 12px;border-top:1px solid #ea6ca628;padding:9px 0 6px
+  display:grid;grid-template-columns:minmax(0,1fr) auto 12px;grid-template-areas:'name quote arrow' 'flags quote arrow';
+  width:100%;align-items:center;gap:4px 12px;border-top:1px solid #ea6ca631;padding:12px 0;line-height:1.45
 }
-#tp-pink .tpf-row:hover,#tp-pink .tpf-head button:hover {background:#ea6ca614}
-#tp-pink .tpf-info,#tp-pink .tpf-quote {display:flex;flex-direction:column;min-width:0}
-#tp-pink .tpf-info strong {font-weight:650;font-size:16px;overflow-wrap:anywhere}
-#tp-pink small {font:500 13px/1.4 var(--num,sans-serif);color:var(--pf-sub)}
-#tp-pink .tpf-flags {display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px 6px;color:var(--pf);font-size:13px;max-width:170px;font-weight:600}
-#tp-pink .tpf-flags>span {white-space:nowrap}
-#tp-pink .tpf-ok {color:var(--bvMint,#53dab8)}
-#tp-pink .tpf-warning {color:var(--bvGold,#ffcb72)}
-#tp-pink .tpf-quote {text-align:right;font-variant-numeric:tabular-nums;font-weight:570}
+#tp-pink .tpf-row:hover,#tp-pink .tpf-head button:hover {background:#ea6ca613}
+#tp-pink .tpf-info {grid-area:name;display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;min-width:0}
+#tp-pink .tpf-info strong {font-weight:660;font-size:16px;overflow-wrap:anywhere}
+#tp-pink small {font:450 12px/1.4 var(--num,sans-serif);color:var(--pf-sub)}
+#tp-pink .tpf-badge,#today-box .tp-confirm b {font-size:12.5px;font-weight:620;letter-spacing:-.02em;white-space:nowrap;color:var(--pf-sub,var(--bvDesc,#d3dded))}
+#tp-pink .tpf-many,#today-box .tp-confirm .tpf-many,
+#tp-pink .tpf-two,#today-box .tp-confirm .tpf-two {border-radius:6px;padding:1px 7px}
+#tp-pink .tpf-many,#today-box .tp-confirm .tpf-many {color:var(--bvGold,#ffce83);background:var(--bvWarm,#f5be4920)}
+#tp-pink .tpf-two,#today-box .tp-confirm .tpf-two {color:var(--bvPink,#ffb3db);background:#f676b71a}
+body.light-mode #today-box .tpf-many {color:#8d4708}
+body.light-mode #today-box .tpf-two {color:#a21d60}
+#tp-pink .tpf-flags,#today-box .tp-confirm {display:flex;flex-wrap:wrap;gap:3px 10px;align-items:center;font-size:13px;word-break:keep-all}
+#tp-pink .tpf-flags {grid-area:flags;color:var(--pf-text);font-weight:530}
+#tp-pink .tpf-flags:empty {display:none}
+#tp-pink .tpf-both,#tp-pink .tpf-ok {color:var(--bvMint,#53dab8);font-weight:650}
+#tp-pink .tpf-warning {color:var(--bvGold,#ffcb72);font-weight:620}
+#tp-pink .tpf-quote {grid-area:quote;display:flex;flex-direction:column;text-align:right;font-variant-numeric:tabular-nums;font-weight:570;gap:1px}
+#tp-pink .tpf-quote small {font-weight:500;font-size:13px}
 #tp-pink .tpf-up {color:var(--bvRise,#ff95a3)}
 #tp-pink .tpf-down {color:var(--bvFall,#8dc0ff)}
-#tp-pink .tpf-arrow {font-size:20px;color:var(--pf-sub)}
+#tp-pink .tpf-arrow {grid-area:arrow;font-size:20px;color:var(--pf-sub)}
+#tp-pink .tpf-row .ps-line {margin:0;color:var(--pf-sub);font-size:13px;gap:2px 7px;word-break:keep-all}
+#tp-pink .tpf-preview {border-top:1px solid #ea6ca635;font-size:13px;line-height:1.5}
+#tp-pink .tpf-preview summary {display:flex;align-items:center;justify-content:space-between;min-height:38px;color:var(--pf-sub);cursor:pointer;gap:6px}
+#tp-pink .tpf-preview summary::after {content:'';width:7px;height:7px;flex:none;transform:rotate(45deg);border:solid currentColor;border-width:0 1.5px 1.5px 0;margin:-3px 3px 0}
+#tp-pink .tpf-preview[open] summary::after {transform:rotate(225deg);margin-top:3px}
+#tp-pink .tpf-preview .tpf-row {padding:8px 0 3px}
+#today-box .tp-src[hidden]{display:none}
 /* 분홍봉 점수와 다른 전략의 점수는 같은 줄에서 더하지 않는다. */
 :is(#tp-pink,.pk) .ps-line {
   display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;grid-column:1/-1;min-width:0;
@@ -56,9 +72,15 @@ body.light-mode :is(#tp-pink,.pk) .ps-watch {color:#8d4708}
 .pk .pm .pm-desc .ps-line {width:100%}
 #tp-pink {container-type:inline-size}
 @container (max-width:495px) {
-  #tp-pink .tpf-row {grid-template-columns:minmax(0,1fr) auto 10px;gap:3px 7px}
-  #tp-pink .tpf-flags {grid-row:2;grid-column:1/3;justify-content:flex-start;max-width:none}
-  #tp-pink .tpf-arrow {grid-column:3;grid-row:1}
+  #tp-pink .tpf-row {grid-template-columns:minmax(0,1fr) auto 9px;gap:4px 6px;padding:10px 0}
+  #tp-pink .tpf-info {gap:2px 5px}
+  #tp-pink .tpf-info strong {font-size:15px}
+  #tp-pink .tpf-flags {grid-column:1/-1;gap:3px 8px}
+  #tp-pink .tpf-quote {grid-row:1}
+  #tp-pink .tpf-arrow {grid-row:1}
+  #tp-pink .tpf-row .ps-line,#tp-pink .tpf-flags,#tp-pink .tpf-preview summary,#tpf-stamp {font-size:12.5px}
+  #tp-pink .tpf-info small {order:3;color:var(--bvHint,var(--pf-sub))}
+  #tp-pink .tpf-badge {font-size:12px}
 }
 @media(max-width:760px) {
   .bv #tp-pink {margin:3px 13px 10px}
@@ -67,6 +89,7 @@ body.light-mode :is(#tp-pink,.pk) .ps-watch {color:#8d4708}
   #tp-pink .tpf-head button {min-height:34px}
 }
 #rec-pink-container {scroll-margin-top:36px;min-width:0}
+#pink-ranks {scroll-margin-top:100px}
 .pk {
   --paper:#121c2c;--ink:#f5f7fb;--dim:#acbad0;--border-pk:#2e3e55;--rose:#ff9ebb;
   --pos:#5be0b6;--neg:#ffc078;--rise:#ff91a2;--fall:#88baff;--tint:#311e34;

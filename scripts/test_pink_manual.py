@@ -11,6 +11,23 @@ from src.today_picks import build_today_plan, render_today_box_html
 
 
 class ManualSection(unittest.TestCase):
+    def test_today_rest_and_signal_labels(self):
+        c = dict(code='000111',name='종목',score=90)
+        plan=build_today_plan([c],[dict(c,score=93)],[],36)
+        box=BeautifulSoup(render_today_box_html(plan,'갱신',today='2027-01-04'),'html.parser')
+        row=box.select_one('.tp-row')
+        self.assertEqual(row.get('data-tpkind'),'buy')
+        self.assertEqual(row.get('data-tpsrc'),'closing condition')
+        self.assertEqual(len(box.select('#tpf-mode')),1)
+        self.assertEqual(len(box.select('#tp-pink #tpf-rows')),1)
+        off=build_today_plan([],[],[],63,weekday=5,closing_ready=False)
+        closed=BeautifulSoup(render_today_box_html(off,'갱신'),'html.parser')
+        self.assertIn('주말 휴장',closed.select_one('#today-box').get_text())
+        self.assertNotIn('확정됩니다',closed.select_one('.tp-cols').get_text())
+        self.assertIn('95점',closed.select_one('.tp-off details').get_text())
+        self.assertIsNotNone(closed.select_one('#tp-real-form'))
+        self.assertIn('15:10',render_today_box_html(build_today_plan([],[],[],34,closing_ready=False),'갱신'))
+
     def test_regular_ranking_data_is_separate_and_public(self):
         row = dict(code='000111',name='가</script>나',picked=False,price=1000,score=1,
                    turn=23.6,r5=-2,arr='정배열',over15=12.7,th_ret=2.2,amt_eok=900,

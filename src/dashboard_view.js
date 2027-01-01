@@ -124,7 +124,7 @@ for(const sel of ['.tp-title','.tp-sec','.tp-st','.tp-off','.tp-src','.tp-realbt
 $('.tp-tog',today)?.setAttribute('role','button');
 const stateMini=$('.tp-mini',today);if(stateMini)stateMini.classList.add('summaryState');
 const statusOff=$('.tp-off',today),cols=$$('.tp-cols>div',today);
-if(cols[1]&&statusOff&&t(statusOff).includes('스윙'))cols[1].append(statusOff);
+if(cols[1]&&statusOff&&!statusOff.classList.contains('tp-paused')&&t(statusOff).includes('스윙 쉼'))cols[1].append(statusOff);
 if(cols[1]&&!$('.tp-row',cols[1]))cols[1].classList.add('noSwings');
 for(const c of $$('.tp-row',today)){
  c.setAttribute('role','button');c.tabIndex=0;c.title='해당 종목의 상세 카드 보기';
@@ -138,9 +138,14 @@ for(const el of $$('.tp-tog,.tp-realbtn,.tb-b,.tp-row')){
 $('.tp-title',today)?.prepend(create('span','headlineGlyph',icon('flag',18)));
 const stockData=[...$$('.rec-card[data-code]',tracks.closing),...$$('.rec-card[data-code]',tracks.condition)];
 const seen=new Set(stockData.map(n=>n.dataset.code)),total=seen.size,notifyText=t($('.tp-mini',today)).replace(/^[·\s]+/,'');
-if(total){const line=create('div','recap','<div class="recapText"><strong>종가·조건식 '+total+'종목</strong><span>'+esc(notifyText)+'</span></div>');
+{
+ const resting=!!$('.tp-paused',today);
+ const planned=!!$('.tp-row[data-tpkind="buy"]',today);
+ const label=resting?'종가·조건식 대조 '+total+'종목':total?'종가·조건식 '+total+'종목':'종가·스윙';
+ const line=create('div','recap','<div class="recapText"><strong>'+label+'</strong>'+(resting?'':'<span>'+esc(notifyText.replace(/^매수 예정/,'자동 매수 예정'))+'</span>')+'</div>');
  const tips=$('.tp-note',today);if(tips){const note=makeFold([tips],'후보 순서 안내','info','explainOrder');line.append(note)}
- $('.tp-cols',today)?.before(line);
+ const anchor=planned&&$('#tp-pink',today)||$('.tp-cols',today);
+ anchor?.before(line);
 }
 const tpToggleButton=$('.tp-tog',today);
 if(tpToggleButton){
@@ -607,7 +612,7 @@ const sameDay=!!pinkStamp&&pinkStamp===compareDate&&!previewNow;
 const selectedPink=$$('.pk-main>.pk-stock:not(.pk-out)',pk);
 const pinkCode=n=>$('.pk-name a',n)?.href.match(/stock\/([^/]+)/)?.[1]||t($('.pk-id',n)).split(/\s/).at(-1);
 const matchNow=sameDay?selectedPink.filter(n=>seen.has(pinkCode(n))):[];
-const candidateCaption=sameDay?'통과 '+selectedPink.length+' · 동시 포착 '+matchNow.length:
+const candidateCaption=sameDay?'통과 '+selectedPink.length+' · 종가와 공통 '+matchNow.length:
  (pinkStamp?prettyDay(pinkStamp)+(previewNow?' 미리보기':' 이전 기록'):'당일 자료 미확인');
 const compareTrigger=btn('pinkBrief','분홍봉과 종가 후보 대조',icon('pink',16)+'<b>분홍봉 V5</b><span class="crossTiny">'+esc(candidateCaption)+'</span><strong>종가와 대조 '+icon('right',14)+'</strong>');
 if(cols[0])cols[0].after(compareTrigger);
@@ -756,8 +761,8 @@ function showPairs(wanted=''){
   const signal=key=>p.items.find(r=>r.key===key);
   const cond=signal('condition'),ai=signal('closing'),swing=signal('swing'),pink=signal('pink'),breakout=signal('breakout');
   const tags=p.items.map(r=>$$('.rec-tag',r.node).map(t).join(' ')).join(' ');
-  const dc=/더블컨펌/.test(tags),plus=/종가더블컨펌|스윙더블컨펌/.test(tags);
-  const title=pink?new Set(p.items.map(r=>r.key)).size+'중 컨펌':dc?'더블컨펌':'함께 포착';
+  const plus=/종가더블컨펌|스윙더블컨펌/.test(tags);
+ const title=new Set(p.items.map(r=>r.key)).size+'중 컨펌';
   const line=create('section','pairCard','<div class="pairStock"><h3>'+esc(p.name)+'</h3><small>'+esc(p.id)+'</small><span>'+esc(title)+'</span></div>');
   for(const entry of p.items){
    const button=btn('pairChoice',p.name+' '+sourceLabels[entry.key]+' 카드 보기','<span>'+esc(sourceLabels[entry.key])+'</span><b>'+esc(entry.label||'점수 미표시')+'</b>'+icon('right',16));
@@ -790,10 +795,6 @@ for(const p of overlapStocks){
   b.onclick=()=>showPairs(p.id);b.setAttribute('aria-haspopup','dialog');
   const meta=$('.stockMeta',where);
   if(meta)meta.before(b);else where.append(b);
- }
- if(flags.has('pink'))for(const r of $$('.tp-row',today)){
-  if(r.dataset.tpcode!==p.id)continue;
-  const line=$('.subLine',r);if(line)line.append(create('span','samePink','분홍봉 통과'));
  }
 }
 if(overlapStocks.length){

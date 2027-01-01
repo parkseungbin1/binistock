@@ -264,8 +264,11 @@ def _row_html(r, track):
     dim = '' if r['kind'] in ('buy', 'alt') else ' tp-dim'
     detail = f'<span class="tp-sub tp-why">{html.escape(r["detail"])}</span>' if r.get('detail') else ''
     sec = html.escape(str(r.get('sector') or ''))
+    sources = {'🎯조건식':'condition', '🎯AI종가':'closing', '👑더블컨펌':'closing condition',
+               '🌊스윙':'swing', '📉눌림':'pullback'}.get(r['src'], '')
     return (
-        f'<div class="tp-row{dim}" data-tpcode="{html.escape(str(r.get("code") or ""))}" onclick="tpGo(\'{track}\')">'
+        f'<div class="tp-row{dim}" data-tpcode="{html.escape(str(r.get("code") or ""))}" '
+        f'data-tpkind="{r["kind"]}" data-tpsrc="{sources}" onclick="tpGo(\'{track}\')">'
         f'<span class="tp-rank">{r["rank"]}</span>'
         f'<span class="tp-main"><b>{html.escape(str(r["name"]))}</b> <span class="tp-src">{r["src"]}</span>'
         f'<span class="tp-sub">{r["score"]}점{chg_s}{" · " + sec if sec else ""}</span>'
@@ -279,17 +282,23 @@ def render_today_box_html(plan, ref_label, closing_track='closing', today=''):
     p = plan
     cl_off, sw_off = p['closing_off'], p['swing_off']
     if cl_off and sw_off:
-        head = f'<div class="tp-off">🚫 <b>오늘은 쉬는 날</b> · {html.escape(" · ".join(dict.fromkeys(cl_off + sw_off)))}</div>'
+        reasons = list(dict.fromkeys(cl_off + sw_off))
+        title = '주말 휴장' if '주말 휴장' in reasons else '종가·스윙 쉬는 날'
+        rules = ''.join(f'<li>{html.escape(msg)}</li>' for msg in reasons + p['notes'] if msg != title)
+        more = f'<details><summary>판정 근거</summary><ul>{rules}</ul></details>' if rules else ''
+        head = f'<div class="tp-off tp-paused"><b>{title}</b><span>자동 매수 없음</span>{more}</div>'
     else:
         head = ''
         if cl_off:
             head += f'<div class="tp-off">🚫 종가 쉼 · {html.escape(" · ".join(cl_off))}</div>'
         if sw_off:
             head += f'<div class="tp-off">🚫 스윙 쉼 · {html.escape(" · ".join(sw_off))}</div>'
-    if p['notes']:
+    if p['notes'] and not (cl_off and sw_off):
         head += f'<div class="tp-note-line">⚠️ {html.escape(" · ".join(p["notes"]))}</div>'
 
-    if p['closing_wait']:
+    if p['closing_wait'] and cl_off:
+        cl_body = '<div class="tp-empty">종가 매수 쉬는 날</div>'
+    elif p['closing_wait']:
         cl_body = '<div class="tp-empty">⏳ 오늘 종가 후보는 <b>15:10</b>에 확정됩니다</div>'
     elif p['closing_rows']:
         cl_body = ''.join(_row_html(r, 'condition' if r['src'] == '🎯조건식' else closing_track) for r in p['closing_rows'])
@@ -314,6 +323,11 @@ def render_today_box_html(plan, ref_label, closing_track='closing', today=''):
 .today-box .tp-note {{ font-size: 0.84rem; color: #94a3b8; margin: 2px 0 8px; }}
 .today-box .tp-off {{ background: rgba(127,29,29,0.35); border: 1px solid rgba(248,113,113,0.45); color: #fecaca; border-radius: 8px; padding: 6px 9px; font-size: 0.9rem; margin: 4px 0; }}
 .today-box .tp-note-line {{ color: #fde68a; font-size: 0.88rem; margin: 4px 0; }}
+.today-box .tp-paused {{ display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap }}
+.today-box .tp-paused details {{ margin-left:auto }}
+.today-box .tp-paused details[open] {{ flex-basis:100% }}
+.today-box .tp-paused summary {{ cursor:pointer }}
+.today-box .tp-paused ul {{ margin:4px 0 1px;padding-left:18px }}
 .today-box .tp-cols {{ display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }}
 .today-box .tp-sec {{ font-size: 0.92rem; color: #94a3b8; font-weight: 700; margin: 8px 0 4px; }}
 .today-box .tp-row {{ display: flex; align-items: center; gap: 8px; background: rgba(2,6,23,0.55); border: 1px solid rgba(148,163,184,0.25); border-radius: 10px; padding: 9px 12px; margin: 6px 0; cursor: pointer; }}
@@ -347,13 +361,13 @@ body.light-mode .today-box .tp-row {{ background: #f8fafc; }}
 </style>
 <section class="today-box" id="today-box" data-today="{html.escape(today)}" aria-label="오늘의 매수 후보">
   <div class="tp-title">🏆 오늘의 매수 후보<span class="tp-when">{html.escape(ref_label)}</span><span class="tp-mini">{html.escape(mini)}</span><span class="tp-tog" onclick="tpToggle()">접기/펼치기</span></div>
-  <div class="tp-note">분홍봉은 수동 검토용으로 먼저 표시합니다. 종가·스윙은 기존 봇 순서이며 15:20에 실시간 가격과 필터를 다시 확인합니다.</div>
+  <div class="tp-note">분홍봉은 수동 검토용입니다. 과거 7조건과 V5에 함께 들면 공통으로 표시하고, 컨펌 수는 분홍봉을 한 곳으로 셉니다. 종가와 스윙은 봇 순서대로 표시하며 거래일 15:20에 가격과 필터를 다시 확인합니다.</div>
   {head}
   <div id="tp-pink" role="group" aria-label="분홍봉 우선 검토">
-    <div class="tpf-head"><strong>분홍봉</strong><span>수동 검토</span>
+    <div class="tpf-head"><strong>분홍봉</strong><span id="tpf-mode">수동 검토</span>
       <button type="button" aria-label="분홍봉 상세 보기" onclick="switchRecTrack('pink', null, true)">상세 보기 ›</button>
     </div>
-    <div id="tpf-stamp">정기 조회 대기</div>
+    <div id="tpf-stamp" role="status">정기 조회 대기</div>
     <div id="tpf-rows"></div>
   </div>
   <div class="tp-cols">
