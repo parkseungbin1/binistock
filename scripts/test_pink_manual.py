@@ -11,6 +11,25 @@ from src.today_picks import build_today_plan, render_today_box_html
 
 
 class ManualSection(unittest.TestCase):
+    def test_bar_history_is_display_only_and_tied_to_exact_signal(self):
+        def pick(time='15:08:55', price=37000, **kwargs):
+            item = dict(code='475150', name='가상', picked=True, score=3, price=price, **kwargs)
+            day = dict(date='2026-12-29', time=time, rows=[item])
+            doc = BeautifulSoup(render(dict(days=[day])), 'html.parser')
+            self.assertIsNotNone(doc.select_one('dialog#pb-inspect'))
+            return json.loads(doc.select_one('#pink-rank-data').string)[0]['rows'][0]
+        row = pick()
+        self.assertEqual(row['pinkBarHistory']['count'], 3)
+        self.assertNotIn('pinkBarHistory', pick(time='15:08:54'))
+        self.assertNotIn('pinkBarHistory', pick(price=36900))
+        record = dict(row['pinkBarHistory'], qty=1, raw='비공개')
+        self.assertEqual(pick(r5=5, pinkBarHistory=record)['pinkBarHistory'], row['pinkBarHistory'])
+        for bad in (dict(code='000111'), dict(asof='2026-12-28'), dict(past=[['비공개']]),
+                    dict(through='20261229'), dict(count=4)):
+            result = pick(pinkBarHistory=dict(record, **bad))
+            self.assertNotIn('pinkBarHistory', result)
+            self.assertTrue(result['picked'])
+
     def test_today_rest_and_signal_labels(self):
         c = dict(code='000111',name='종목',score=90)
         plan=build_today_plan([c],[dict(c,score=93)],[],36)

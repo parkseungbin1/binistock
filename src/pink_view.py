@@ -108,6 +108,35 @@ def render_pink_sources(now, closing_date, hts_at, closing, condition, swing, br
     return f'<script type="application/json" id="pink-sources">{payload}</script>'
 
 
+def bar_history(value, day, code):
+    """정기 기록에 저장된 집계와 날짜·등락률만 공개한다. 잘못된 자료는 순위에서 분리한다."""
+    if not isinstance(value, dict) or value.get('code') != code or value.get('asof') != day:
+        return None
+    state = value.get('state')
+    if state in ('이력 부족', '갱신 대기') and 'through' not in value:
+        return dict(asof=day, code=code, state=state)
+    try:
+        through = value['through']
+        count, one, seen = value['count'], value['one'], value['seen']
+        past = value['past']
+        if (state not in ('양봉밀림패턴', '기준 미만', '이력 부족')
+                or not re.fullmatch(r'[0-9]{8}', through) or through >= day.replace('-', '')
+                or any(type(x) is not int for x in (count, one, seen))
+                or not 0 <= one <= count <= seen <= 550 or (count >= 2) != (state == '양봉밀림패턴')
+                or any(type(value[k]) is not bool for k in ('partial', 'onePartial'))
+                or not isinstance(past, list) or len(past) != count):
+            return None
+        for t, bottom, low, high, body in past:
+            if (not all(re.fullmatch(r'[0-9]{8}', s) for s in (t, bottom))
+                    or not t < bottom <= through or low > -10
+                    or not all(type(x) in (int, float) and math.isfinite(x) for x in (low, high, body))):
+                return None
+        return dict(code=code, asof=day, through=through, state=state, count=count, seen=seen, one=one,
+                    partial=value['partial'], onePartial=value['onePartial'], past=past)
+    except (TypeError, KeyError, ValueError, OverflowError):
+        return None
+
+
 def rank_panel(days):
     """정기 신호의 공개 항목만 비교한다. 복원한 값은 같은 시각·코드·가격에만 연결한다."""
     try:
@@ -124,8 +153,12 @@ def rank_panel(days):
             item = {k: row.get(k) for k in ('code', 'name', 'price', 'chg', 'score', 'picked', 'reason', 'cap',
                     'amt_eok', 'th_ret', 'flow', 'arr', 'over15', 'turn', 'r5', 'k_alert')}
             old = saved.get('rows', {}).get(row['code'])
-            if (old and saved.get('time') == day['time'] and old['price'] == item['price']
-                    and item['r5'] is None and old['base_close'] > 0):
+            same = old and saved.get('time') == day['time'] and old['price'] == item['price']
+            history = bar_history(row.get('pinkBarHistory', old.get('pinkBarHistory') if same else None),
+                                  day['date'], row['code'])
+            if history:
+                item['pinkBarHistory'] = history
+            if same and item['r5'] is None and old['base_close'] > 0:
                 for k in ('arr', 'over15', 'turn', 'k_alert'):
                     if item[k] is None:
                         item[k] = old[k]
@@ -141,10 +174,13 @@ def rank_panel(days):
       </div>
       <div class="pr-caption"><span id="pr-state" role="status">정기 조회 대기</span><strong id="pr-count"></strong></div>
       <div id="pr-grid"></div>
+      <div id="pr-watch"></div>
+      <dialog id="pb-inspect" aria-labelledby="pb-title"></dialog>
       <div id="pr-signals"></div>
       <button id="pr-exit" type="button" aria-controls="pink-exit" hidden>날짜별 매도표 보기 ↓</button>
       <details class="pk-fold" id="pr-why" hidden><summary id="pr-more">종목별 선정 이유</summary><div id="pr-reasons"></div></details>
       <details class="pk-fold" id="pr-guide"><summary>순위 기준과 2중·3중 컨펌 읽는 법</summary>
+        <p><b>양봉밀림패턴</b>은 최근 2년간 분홍봉급 양봉 종가에서 다음 5거래일 안에 저가가 10% 이상 내려간 사례가 2회 이상일 때 표시합니다. 경고를 누르면 날짜별 저가와 고가를 볼 수 있습니다. 순위와 컨펌 수, 매매에는 영향을 주지 않습니다.</p>
         <p><b>3중 컨펌</b>은 분홍봉, 내 조건식, AI 종가처럼 세 명단에 함께 잡힌 경우입니다. 분홍봉과 내 조건식 두 곳에만 잡히면 <b>2중 컨펌</b>입니다. 같은 날의 명단을 기준으로 하며 조회 시각은 다를 수 있습니다.</p>
         <p><b>공통 선정</b>은 같은 정기 조회에서 과거 7조건과 V5 모두 2위 안에 든 종목입니다. 점수를 더하거나 매수 비중을 늘리지 않습니다.</p>
         <p>7조건과 V5가 겹쳐도 분홍봉은 한 곳으로만 셉니다. ‘점수 미보관’은 포착 기록은 있지만 해당 명단에 점수가 남지 않았다는 뜻입니다.</p>

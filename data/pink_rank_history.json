@@ -9,7 +9,19 @@
         "turn": 10.145452922005447,
         "k_alert": false,
         "base_date": "20261221",
-        "base_close": 29700
+        "base_close": 29700,
+        "pinkBarHistory": {
+          "state": "기준 미만",
+          "count": 0,
+          "one": 0,
+          "seen": 0,
+          "partial": false,
+          "onePartial": false,
+          "past": [],
+          "through": "20261228",
+          "asof": "2026-12-29",
+          "code": "178320"
+        }
       },
       "322000": {
         "price": 108400,
@@ -18,7 +30,34 @@
         "turn": 8.56263899184581,
         "k_alert": false,
         "base_date": "20261221",
-        "base_close": 84200
+        "base_close": 84200,
+        "pinkBarHistory": {
+          "state": "양봉밀림패턴",
+          "count": 2,
+          "one": 2,
+          "seen": 6,
+          "partial": false,
+          "onePartial": false,
+          "past": [
+            [
+              "20260227",
+              "20260304",
+              -25.288,
+              22.212,
+              28.872
+            ],
+            [
+              "20260723",
+              "20260730",
+              -44.606,
+              23.907,
+              27.037
+            ]
+          ],
+          "through": "20261228",
+          "asof": "2026-12-29",
+          "code": "322000"
+        }
       },
       "475150": {
         "price": 37000,
@@ -27,7 +66,41 @@
         "turn": 4.246806822689409,
         "k_alert": false,
         "base_date": "20261221",
-        "base_close": 33250
+        "base_close": 33250,
+        "pinkBarHistory": {
+          "state": "양봉밀림패턴",
+          "count": 3,
+          "one": 2,
+          "seen": 11,
+          "partial": false,
+          "onePartial": false,
+          "past": [
+            [
+              "20250623",
+              "20250630",
+              -17.021,
+              8.511,
+              20.0
+            ],
+            [
+              "20260615",
+              "20260622",
+              -17.912,
+              26.714,
+              11.023
+            ],
+            [
+              "20260616",
+              "20260623",
+              -32.437,
+              4.301,
+              14.227
+            ]
+          ],
+          "through": "20261228",
+          "asof": "2026-12-29",
+          "code": "475150"
+        }
       },
       "060720": {
         "price": 20650,
@@ -36,7 +109,27 @@
         "turn": 51.375127838003685,
         "k_alert": false,
         "base_date": "20261221",
-        "base_close": 16610
+        "base_close": 16610,
+        "pinkBarHistory": {
+          "state": "기준 미만",
+          "count": 1,
+          "one": 1,
+          "seen": 5,
+          "partial": false,
+          "onePartial": false,
+          "past": [
+            [
+              "20260225",
+              "20260304",
+              -23.207,
+              9.543,
+              7.66
+            ]
+          ],
+          "through": "20261228",
+          "asof": "2026-12-29",
+          "code": "060720"
+        }
       },
       "009830": {
         "price": 27050,
@@ -45,7 +138,27 @@
         "turn": 4.60855127973304,
         "k_alert": false,
         "base_date": "20261221",
-        "base_close": 22800
+        "base_close": 22800,
+        "pinkBarHistory": {
+          "state": "기준 미만",
+          "count": 1,
+          "one": 0,
+          "seen": 5,
+          "partial": false,
+          "onePartial": false,
+          "past": [
+            [
+              "20250611",
+              "20250618",
+              -19.869,
+              -2.09,
+              15.557
+            ]
+          ],
+          "through": "20261228",
+          "asof": "2026-12-29",
+          "code": "009830"
+        }
       }
     }
   },
@@ -59,7 +172,27 @@
         "turn": 37.79500450045005,
         "k_alert": false,
         "base_date": "20261218",
-        "base_close": 15980
+        "base_close": 15980,
+        "pinkBarHistory": {
+          "state": "기준 미만",
+          "count": 1,
+          "one": 1,
+          "seen": 5,
+          "partial": false,
+          "onePartial": false,
+          "past": [
+            [
+              "20260225",
+              "20260304",
+              -23.207,
+              9.543,
+              7.66
+            ]
+          ],
+          "through": "20261224",
+          "asof": "2026-12-28",
+          "code": "060720"
+        }
       }
     }
   }

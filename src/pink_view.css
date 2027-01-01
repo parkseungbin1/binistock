@@ -469,6 +469,54 @@ body.pk-open .marcap-filter-bar {display:none!important}
 /* 매도 거래일과 세션별 수동 지정가 */
 .pk .pr #pr-exit {margin:9px 0 2px;padding:9px 12px;min-height:40px;width:100%;background:var(--tint);color:var(--rose);border:1px solid var(--border-pk);border-radius:9px;cursor:pointer;font:inherit;font-size:14px;font-weight:600}
 .pk .pr #pr-exit[hidden] {display:none}
+
+/* 과거 양봉의 밀림 경고. 순위·컨펌 색상과 구분하고 근거는 누르면 펼친다. */
+.pk .pb-chip,.pk .pb-close {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  width:fit-content;max-width:100%;min-height:34px;margin:3px 0;padding:5px 9px;
+  font:inherit;font-size:13px;line-height:1.4;font-weight:600;letter-spacing:-.02em;
+  color:var(--dim);border:1px solid var(--border-pk);background:var(--paper);border-radius:8px;
+  white-space:normal;word-break:keep-all;overflow-wrap:anywhere;text-align:left
+}
+.pk .pb-chip::after {content:'›';line-height:1;font-size:16px}
+.pk .pb-chip.pb-alert {color:var(--neg);border-color:color-mix(in srgb,var(--neg) 39%,var(--paper));
+  background:color-mix(in srgb,var(--neg) 9%,var(--paper))}
+.pk :is(.pb-chip,.pb-close):focus-visible {outline:2px solid var(--rose);outline-offset:2px}
+.pk :is(.pb-chip,.pb-close):hover {border-color:currentColor}
+.pk .pr-cell .pb-chip {grid-column:2;justify-self:start}
+.pk .pr-reason .pb-chip {grid-column:1;grid-row:2}
+.pk .pb-extra {display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;padding-top:8px;font-size:14px;color:var(--dim)}
+#tp-pink .tpf-info .pb-alert {font-weight:650;letter-spacing:-.02em;color:#ffc078;font-size:13px;word-break:keep-all}
+body.light-mode #tp-pink .tpf-info .pb-alert,body.light-theme #tp-pink .tpf-info .pb-alert,
+[data-theme="light"] #tp-pink .tpf-info .pb-alert {color:#914706}
+.pk #pb-inspect {box-sizing:border-box;width:min(440px,calc(100vw - 24px));max-width:none;max-height:86vh;
+  max-height:86dvh;overflow:auto;overscroll-behavior:contain;padding:0 21px 18px;margin:auto;
+  background:var(--paper);color:var(--ink);border:1px solid var(--border-pk);border-radius:17px;
+  box-shadow:0 20px 70px #0004;font-size:15px;line-height:1.55;text-align:left}
+.pk #pb-inspect::backdrop {background:rgba(4,12,24,.62)}
+.pk #pb-inspect .pb-top {display:flex;align-items:center;justify-content:space-between;gap:12px;
+  position:sticky;top:0;padding:14px 0 5px;background:var(--paper)}
+.pk #pb-inspect h3 {margin:0;font-size:19px;font-weight:670;letter-spacing:-.025em}
+.pk #pb-inspect .pb-close {flex:none;min-width:54px;min-height:38px;font-size:14px}
+.pk #pb-inspect p {font-size:14px;margin:9px 0 12px}
+.pk #pb-inspect .pb-sub {margin-top:0;color:var(--dim);font-size:13px}
+.pk #pb-inspect .pb-counts {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pk #pb-inspect .pb-counts div {display:grid;gap:2px;padding:10px 13px;color:var(--dim);font-size:13px;
+  border-radius:10px;background:color-mix(in srgb,var(--dim) 10%,var(--paper))}
+.pk #pb-inspect .pb-counts strong {font-size:18px;color:var(--ink);font-weight:670}
+.pk #pb-inspect .pb-counts div:last-child strong {color:var(--neg)}
+.pk #pb-inspect .pb-event {padding:10px 0;border-top:1px solid var(--border-pk);display:grid;
+  grid-template-columns:1fr auto;gap:3px 10px;align-items:center}
+.pk #pb-inspect .pb-event strong {color:var(--fall);font-size:16px}
+.pk #pb-inspect .pb-event b {font-weight:600}
+.pk #pb-inspect .pb-event small {grid-column:1/-1;font-size:13px;line-height:1.55}
+.pk #pb-inspect .pb-note,.pk #pb-inspect .pb-help p {color:var(--dim);font-size:13.5px}
+.pk #pb-inspect .pb-help summary {cursor:pointer;font-size:14px;font-weight:600;padding:7px 0}
+@media(max-width:700px){
+  .pk .pb-chip {font-size:12.5px;padding:6px;gap:3px;min-height:36px}
+  .pk #pb-inspect {padding:0 15px 15px}
+  .pk #pb-inspect .pb-close {min-height:42px}
+}
 .pk .px .px-choices {display:grid;grid-template-columns:minmax(0,170px) minmax(0,260px);gap:12px;margin-top:12px}
 .pk .px .px-choices label {display:grid;gap:4px;color:var(--px-sub);font-size:13px;font-weight:480}
 .pk .px .px-choices select {width:100%;border:1px solid var(--border-pk);border-radius:9px;background:var(--paper);padding:7px 10px;min-height:42px;color:var(--ink);font:inherit;font-size:14px;letter-spacing:-.025em;cursor:pointer}

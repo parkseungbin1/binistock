@@ -222,8 +222,45 @@
         }
         return result;
     }
+    // 과거 이력은 표시만 한다. 추천 순위와 신호 대조에는 넘기지 않는다.
+    function barHistory(day,r){
+        if(!day||day.preview||!r)return null;
+        const pending={label:'갱신 대기',warning:false};
+        const q=r.pinkBarHistory;
+        if(!q||q.code!==r.code||q.asof!==day.date||typeof day.date!=='string')return pending;
+        if(q.state==='이력 부족'&&!q.through)return {label:'이력 부족',warning:false};
+        const stamp=s=>{
+            if(typeof s!=='string'||!/^\d{8}$/.test(s))return NaN;
+            const t=Date.UTC(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6));
+            return new Date(t).toISOString().slice(0,10).replaceAll('-','')===s?t:NaN;
+        };
+        const now=stamp(day.date.replaceAll('-','')), age=now-stamp(q.through);
+        if(!(age>0&&age<=14*86400000)||![q.count,q.one,q.seen].every(Number.isInteger)||
+           q.one<0||q.one>q.count||q.count>q.seen||q.seen>550||
+           typeof q.partial!=='boolean'||typeof q.onePartial!=='boolean'||(q.onePartial&&!q.partial)||
+           !Array.isArray(q.past)||q.past.length!==q.count)return pending;
+        const cut=years=>{
+            const t=new Date(now), month=t.getUTCMonth();
+            t.setUTCFullYear(t.getUTCFullYear()-years);
+            if(t.getUTCMonth()!==month)t.setUTCDate(0);
+            return t.getTime();
+        };
+        const year=cut(1), start=cut(2);
+        let one=0,prev=0;
+        for(const p of q.past){
+            if(!Array.isArray(p)||p.length!==5||!p.slice(2).every(finite))return pending;
+            const t=stamp(p[0]), low=stamp(p[1]);
+            if(!(t>=start&&t>prev&&low>t&&p[1]<=q.through&&p[2]>=-100&&p[2]<=-10&&p[3]>=p[2]&&p[4]>=1))return pending;
+            if(t>=year)one++;
+            prev=t;
+        }
+        const warning=q.count>=2;
+        if(q.one!==one||q.state!==(warning?'양봉밀림패턴':q.partial?'이력 부족':'기준 미만'))return pending;
+        const count=(q.partial?'최소 ':'')+q.count+'회';
+        return {warning,info:q,label:warning?'양봉밀림패턴 '+count:q.partial?'이력 부족':'양봉밀림 '+count};
+    }
     if (typeof document === 'undefined') {
-        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals,compareRanks,exitRanks,rankDates,homeSummary,planSources};
+        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals,compareRanks,exitRanks,rankDates,homeSummary,planSources,barHistory};
         return;
     }
 
@@ -297,7 +334,63 @@
     const snapshots=JSON.parse(document.getElementById('pink-rank-data')?.textContent||'[]');
     let savedDate='';
     window.getPinkExitRanks=now=>exitRanks(snapshots,current,now);
-    function rankCell(r,i,isSeven,shared){
+    function showHistory(day,r,status){
+        const dialog=document.getElementById('pb-inspect');
+        if(!dialog)return;
+        const q=status.info;
+        const stamp=s=>s.slice(0,4)+'.'+s.slice(4,6)+'.'+s.slice(6);
+        const signed=n=>(n>0?'+':'')+n.toFixed(1)+'%';
+        const head=node('div','pb-top');
+        const title=node('h3','',r.name||r.code);
+        title.id='pb-title';
+        const close=node('button','pb-close','닫기');
+        close.type='button';
+        close.onclick=()=>dialog.close();
+        head.append(title,close);
+        dialog.replaceChildren(head,node('p','pb-sub',day.date+' 신호'+(q?' · '+stamp(q.through)+'까지 확인':'')));
+        if(q){
+            const counts=node('div','pb-counts');
+            for(const [label,num,partial] of [['최근 1년',q.one,q.onePartial],['최근 2년',q.count,q.partial]]){
+                const box=node('div','');
+                box.append(node('span','',label),node('strong','',partial&&!num?'확인 부족':(partial?'최소 ':'')+num+'회'));
+                counts.append(box);
+            }
+            const summary=q.seen?'확인한 분홍봉급 양봉 '+q.seen+'건 중 '+q.count+'건에서 10% 이상 밀렸습니다.':
+                q.partial?'이력 부족으로 2년 전체를 판단할 수 없습니다.':'최근 2년 중 관찰을 마친 분홍봉급 양봉이 없습니다.';
+            dialog.append(counts,node('p','pb-main',summary));
+            if(q.partial)dialog.append(node('p','pb-note','상장 기간이나 시세 공백으로 확인 가능한 구간만 셌습니다.'));
+            for(const [date,bottom,drop,high] of [...q.past].reverse()){
+                const event=node('div','pb-event');
+                event.append(node('b','',stamp(date)+' 양봉'),node('strong','',signed(drop)),
+                    node('small','',stamp(bottom)+' 저가 · 같은 5일간 고가 '+signed(high)));
+                dialog.append(event);
+            }
+        }else{
+            dialog.append(node('p','pb-main',status.label==='이력 부족'?'판단할 일봉이 부족합니다.':'이 날짜의 경고 자료가 아직 없습니다.'));
+        }
+        const detail=node('details','pb-help');
+        detail.append(node('summary','','분홍봉급 양봉을 찾는 기준'),
+            node('p','','전일 종가 대비 +5% 이상, 시가 대비 +1% 이상이고 고가가 60일 지수이평선보다 높아야 합니다. 거래량은 직전 10일 평균의 5배 이상, 거래대금은 400억 원 이상, 추정 시가총액은 3천억 원 이상입니다.'),
+            node('p','','정규장 수정 일봉으로 복원하고 당시 시총은 거래회전율로 추정합니다. 장중 실제 포착 기록과 다를 수 있습니다. 기간이 겹쳐도 양봉 날짜별로 셉니다.'));
+        dialog.append(node('p','pb-note','양봉 종가 대비 다음 5거래일 저가가 10% 이상 하락한 사례가 2년간 2회 이상이면 경고합니다. 순위나 주문은 바뀌지 않습니다.'),detail);
+        dialog.showModal();
+        dialog.scrollTop=0;
+    }
+    function addHistory(box,day,r,mode='rank'){
+        const status=barHistory(day,r);
+        if(!status||(!status.warning&&(mode==='warning'||(mode==='rank'&&status.info&&!status.info.partial))))return;
+        const button=node('button','pb-chip'+(status.warning?' pb-alert':''),status.label);
+        button.type='button';
+        button.dataset.barCode=r.code;
+        button.setAttribute('aria-haspopup','dialog');
+        button.setAttribute('aria-label',(r.name||r.code)+' · '+status.label+' · 근거 보기');
+        button.onclick=()=>showHistory(day,r,status);
+        box.append(button);
+    }
+    function fullSignal(day){
+        return snapshots.find(d=>d.date===day?.date&&d.time===day.time&&!day.preview)||day;
+    }
+    function rankCell(r,i,isSeven,shared,day){
         const cell=node('div','pr-cell'+(shared?' pr-common':''));
         const top=node('div','pr-order');
         top.append(node('b','',i+'위'));
@@ -310,6 +403,7 @@
         }
         cell.dataset.rankCode=r.code;
         cell.append(stock(r),node('span','pr-value',isSeven?'테마 '+pct(r.th_ret):'V5 '+(finite(r.score)?r.score+'점':'점수 미확인')));
+        addHistory(cell,day,r);
         return cell;
     }
     function drawRanks(now){
@@ -318,7 +412,8 @@
         const days=rankDates(snapshots,current,now);
         const d=days.find(day=>day.date===savedDate)||days[0];
         const grid=pr('grid'),signals=pr('signals'),reasons=pr('reasons');
-        for(const box of [picker,grid,signals,reasons])box.replaceChildren();
+        const watch=pr('watch');
+        for(const box of [picker,grid,signals,reasons,watch])box.replaceChildren();
         pr('why').hidden=true;
         pr('count').textContent='';
         picker.hidden=!d;
@@ -341,8 +436,8 @@
             const old=a.seven[i],v=a.v5[i];
             if(i && !old && !v)break;
             if(a.pending)grid.append(node('div','pr-cell pr-blank',i?'—':'순위 확인 보류'));
-            else grid.append(rankCell(old,i+1,true,a.common.includes(old?.code)));
-            grid.append(rankCell(v,i+1,false,a.common.includes(v?.code)));
+            else grid.append(rankCell(old,i+1,true,a.common.includes(old?.code),d));
+            grid.append(rankCell(v,i+1,false,a.common.includes(v?.code),d));
         }
         const shown=[...new Set([...a.seven,...a.v5])];
         for(const r of shown){
@@ -359,7 +454,14 @@
             line.append(node('b','',r.name||r.code),
                 node('span','','7조건 · '+(seven<0?a.reasons.get(r.code):seven+1+'위 · 테마 '+pct(r.th_ret))),
                 node('span','','V5 · '+(v5<0?r.reason||'미선정':v5+1+'위 · '+(finite(r.score)?r.score+'점':'점수 미확인'))));
+            addHistory(line,d,r,'all');
             reasons.append(line);
+            if(!shown.includes(r)&&barHistory(d,r)?.warning){
+                const extra=node('div','pb-extra');
+                extra.append(node('span','',(a.pending?'그 외 포착 · ':'순위 밖 · ')+(r.name||r.code)));
+                addHistory(extra,d,r);
+                watch.append(extra);
+            }
         }
         pr('more').textContent='종목별 순위와 제외 이유 · '+d.rows.length+'개';
         pr('why').hidden=!d.rows.length;
@@ -415,6 +517,8 @@
             const tone=r.match?(r.match.values.length>=3?' tpf-many':' tpf-two'):'';
             info.append(node('span','tpf-badge'+tone,r.badge));
         }
+        const status=barHistory(day,day.rows.find(item=>item.code===r.code));
+        if(status?.warning)info.append(node('span','pb-alert',status.label));
         const flags=node('span','tpf-flags');
         if(r.common)flags.append(node('span','tpf-both','✓ 공통'));
         if(r.seven)flags.append(node('span','','7조건 '+r.seven+'위'));
@@ -495,6 +599,7 @@
         showPrior(el('prior'),now);
         const content=el('feature');
         content.replaceChildren();
+        const full=phase==='wait'||phase==='preview'?null:fullSignal(current);
         if (lead && phase!=='preview' && phase!=='wait') {
             const m=lead.manual;
             const title=node('div','pm-line');
@@ -504,6 +609,7 @@
                        status==='caution'?'장중 평균가보다 3% 이상 높습니다. 과열에 주의하세요.':
                        '위쪽 매물 10% 미만 · 평균가 이격 +3% 미만';
             content.append(title);
+            addHistory(content,full,full?.rows.find(r=>r.code===lead.code),'warning');
             addSignals(content,current,lead.code,now);
             content.append(values(lead,true),node('p','pm-explain',live?text:'당시 판정 · '+labels[status]+'　'+text));
             const info=node('p','pm-info','NXT 장전 확인 · 고점 대비 '+pct(m.high)+' · 15:'+m.at.slice(2)+' 봉');
@@ -526,6 +632,7 @@
             const reason=phase==='preview'?'참고':phase==='wait'?'대기':
                 r.reason || (lead===r?(live?'1위 · ':'당시 1위 · ')+labels[status]:lead?'차순위':'순위 미확정');
             desc.append(node('span','',reason+' · '+won(m.price)+' '+pct(m.chg)));
+            addHistory(desc,full,full?.rows.find(item=>item.code===r.code),'warning');
             addSignals(desc,current,r.code,now);
             line.append(desc,values(r,false));rows.append(line);
         }
@@ -547,6 +654,10 @@
         draw();
         const now=kst();
         for(const card of document.querySelectorAll('.pk-main .pk-stock[data-pink-code]')){
+            const d=fullSignal(seed);
+            if(!['wait','preview'].includes(session(d,now))){
+                addHistory(card,d,d.rows.find(r=>r.code===card.dataset.pinkCode),'warning');
+            }
             const match=matchSignals(seed,card.dataset.pinkCode,now,source,history);
             if(match)card.querySelector('.pk-name')?.after(signalLine(match));
         }
