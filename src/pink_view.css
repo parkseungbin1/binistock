@@ -114,3 +114,79 @@ body.pk-open .marcap-filter-bar {display:none!important}
   .pk-choices {gap:4px}
   .pk-choices button {font-size:13px;padding:4px 1px}
 }
+
+/* 수동으로 판단할 1위와 전체 검색 종목 지표 */
+.pk .pm {
+  --pm-sub:var(--bvHint,var(--dim));--pm-text:var(--bvDesc,var(--ink));
+  --pm-soft:var(--bvLow,var(--tint));--pm-mark:var(--pm-sub);
+  background:var(--paper);color:var(--pm-text);border:1px solid var(--border-pk);border-radius:14px;
+  padding:17px 20px 0;margin:0 0 16px;line-height:1.55;font-size:15px;min-width:0
+}
+.pk .pm[data-state="ready"] {--pm-mark:var(--bvMint,var(--pos))}
+.pk .pm:is([data-state="hold"],[data-state="caution"],[data-state="unknown"]) {--pm-mark:var(--bvGold,var(--neg))}
+.pk .pm:is([data-state="ready"],[data-state="caution"]) {border-color:color-mix(in srgb,var(--pm-mark) 56%,var(--paper))}
+.pk .pm .pm-heading,.pk .pm-caption,.pk .pm-line,.pk .pm-pair {display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap}
+.pk .pm #pm-title {display:block;color:var(--ink);margin:0;font-size:18px;font-weight:620;line-height:1.5;letter-spacing:-.03em}
+.pk #pm-state {font-size:14px;color:var(--pm-mark);background:color-mix(in srgb,var(--pm-mark) 11%,var(--paper));border-radius:6px;padding:3px 9px;font-weight:560}
+.pk .pm #pm-refresh {margin-left:auto;min-height:36px;padding:5px 12px;color:var(--pm-text);background:var(--paper);border:1px solid var(--border-pk);border-radius:9px;font:inherit;font-size:14px;cursor:pointer}
+.pk .pm #pm-refresh:is(:hover,:focus-visible) {background:var(--pm-soft);color:var(--ink)}
+.pk .pm #pm-refresh:disabled {opacity:.55;cursor:wait}
+.pk .pm :focus-visible {outline:2px solid var(--bvFocus,var(--rose));outline-offset:2px}
+.pk .pm .pm-caption,.pk .pm .pm-info,.pk .pm .pm-code,.pk .pm .pm-desc>span {color:var(--pm-sub);font-size:13px;margin:2px 0 0}
+.pk #pm-feature {margin:10px 0 15px}
+.pk .pm .pm-line {margin:14px 0 11px;gap:5px 9px}
+.pk .pm .pm-rank {font-size:14px;font-weight:530;color:var(--pm-text)}
+.pk .pm .pm-name {color:var(--ink);text-decoration:none;font-size:16px;line-height:1.4;letter-spacing:-.025em;font-weight:600;overflow-wrap:anywhere}
+.pk .pm .pm-name:hover {text-decoration:underline}
+.pk .pm .pm-line .pm-name {font-size:21px}
+.pk .pm .pm-line b {font-size:17px;font-weight:570;margin-left:auto}
+.pk .pm .pm-values {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));text-align:right;line-height:1.5;gap:6px 16px;margin:0;min-width:0}
+.pk .pm .pm-values.pm-full {grid-template-columns:repeat(4,minmax(0,1fr));padding:14px 18px;gap:12px 22px;background:var(--pm-soft);border-radius:10px;text-align:left}
+.pk .pm .pm-values dt {color:var(--pm-sub);font-size:13px;font-weight:420}
+.pk .pm .pm-values dd {color:var(--ink);font-size:16px;font-weight:540;margin:1px 0 0;letter-spacing:0;font-variant-numeric:tabular-nums}
+.pk .pm .pm-full dd {font-size:19px;font-weight:600}
+.pk .pm .pm-warn dd {color:var(--bvGold,var(--neg))}
+.pk .pm .pm-explain {font-size:15px;margin:10px 0 4px;color:var(--pm-text)}
+.pk .pm .pm-row {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(280px,46%);gap:10px 20px;padding:12px 0;border-top:1px solid var(--border-pk)}
+.pk .pm .pm-desc {display:grid;gap:1px;justify-items:start}
+.pk .pm>.pk-fold {margin:0;padding:0;background:none;border:0;border-top:1px solid var(--border-pk);border-radius:0}
+.pk .pm>.pk-fold[hidden] {display:none}
+.pk #pm-guide ol,.pk #pm-guide p {color:var(--pm-text);font-size:14px;line-height:1.7;margin:0 0 12px}
+.pk #pm-guide ol {padding-left:20px}
+.pk #pm-guide li+li {margin-top:5px}
+.pk #pm-guide p:last-child {font-size:13px;color:var(--pm-sub);margin-bottom:15px}
+.pk .pm-calc {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px;align-items:start;background:var(--pm-soft);border-radius:10px;padding:12px 16px;margin:12px 0 8px;font-size:14px}
+.pk .pm-calc label,.pk .pm-calc>div {display:grid;gap:6px}
+.pk #pm-buy,.pk #pm-goal {height:42px;font:inherit;font-size:17px;color:var(--ink);min-width:0;line-height:1.4}
+.pk #pm-buy {box-sizing:border-box;width:100%;max-width:300px;background:var(--paper);border:1px solid var(--border-pk);border-radius:8px;padding:6px 10px}
+.pk #pm-goal {display:flex;align-items:center;font-weight:610}
+.pk .pm-pair {border-top:1px solid var(--border-pk);padding:11px 0;gap:5px 18px;font-size:13px;color:var(--bvHint,var(--dim))}
+.pk .pm-pair b {margin-left:4px;font-size:15px;font-weight:550;color:var(--ink);white-space:nowrap}
+.pk .pm-pair small {margin-left:auto;font-size:13px;color:inherit}
+@media(max-width:760px) {
+  .pk .pm {padding:14px 14px 0;margin-bottom:13px}
+  .pk .pm .pm-heading {gap:7px}
+  .pk .pm #pm-title {font-size:17px}
+  .pk #pm-state {font-size:13px;padding:3px 6px}
+  .pk .pm #pm-refresh {font-size:13px;padding:6px 9px;min-height:38px}
+  .pk .pm .pm-values.pm-full {grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 14px;gap:10px}
+  .pk .pm .pm-full dd {font-size:17px}
+  .pk .pm .pm-row {grid-template-columns:minmax(0,1fr);gap:9px;padding:13px 0}
+  .pk .pm .pm-desc {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:3px 8px}
+  .pk .pm .pm-values {text-align:left;gap:8px}
+  .pk .pm .pm-line .pm-name {font-size:19px}
+  .pk .pm .pm-line b {font-size:16px}
+  .pk .pm .pm-explain {font-size:14px}
+  .pk .pm-calc {padding:11px 12px;gap:10px;font-size:13px}
+  .pk .pm-pair {gap:4px 12px}
+}
+@media(max-width:395px) {
+  .pk .pm .pm-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+  .pk .pm #pm-state {grid-column:1;justify-self:start}
+  .pk .pm #pm-refresh {grid-column:2;grid-row:1 / 3}
+  .pk .pm .pm-caption {margin-top:6px}
+  .pk .pm .pm-line {gap:3px 6px}
+  .pk .pm .pm-values.pm-full {padding:10px}
+  .pk .pm #pm-goal,.pk .pm #pm-buy {font-size:16px}
+  .pk .pm-pair small {margin-left:0}
+}

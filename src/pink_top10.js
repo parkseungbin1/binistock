@@ -107,6 +107,7 @@
     try { show(JSON.parse(document.getElementById('pink-top-data').textContent)); } catch (_) {}
     if (!current) info.textContent='첫 정기 조회 대기 중';
     window.refreshPinkTop = async () => {
+        if (window.refreshPinkManual) window.refreshPinkManual();
         if (busy || Date.now()-last<30000 || document.hidden) return;
         last=Date.now();
         busy=true;

@@ -72,6 +72,65 @@ def details(row):
     return '<details class="pk-fold"><summary>점수와 공시 상세</summary><dl>'+''.join(lines)+'</dl></details>'
 
 
+def manual_panel(day):
+    """공개 신호 중 매수 전 검토에 필요한 값만 기존 V5 목록과 분리한다."""
+    seed = {}
+    if day:
+        rows = []
+        for row in day['rows']:
+            item = {k: row.get(k) for k in ('name', 'code')}
+            source = row.get('manual')
+            if isinstance(source, dict):
+                item['manual'] = {k: source.get(k) for k in
+                                  ('price', 'at', 'chg', 'turnover', 'high', 'over15', 'avg', 'gap', 'nxt', 'alert')}
+            rows.append(item)
+        seed = dict(date=day['date'], time=day['time'], preview=bool(day.get('preview')), rows=rows)
+    payload = json.dumps(seed, ensure_ascii=False, separators=(',', ':')).replace('<','\\u003c')
+    script = (HERE / 'pink_manual.js').read_text(encoding='utf-8')
+    return f"""<div class="pm" id="pink-manual" role="region" aria-labelledby="pm-title">
+      <div class="pm-heading"><h3 id="pm-title">수동 매수 검토</h3><strong id="pm-state" role="status">조회 대기</strong>
+        <button type="button" id="pm-refresh" aria-label="수동 매수 검토 자료 다시 확인">새로고침</button>
+      </div>
+      <div class="pm-caption"><span id="pm-time"></span><span id="pm-feedback" role="status"></span></div>
+      <div id="pm-feature"></div>
+      <details class="pk-fold" id="pm-all" hidden><summary id="pm-count">검색 종목 지표</summary><div id="pm-rows"></div></details>
+      <details class="pk-fold" id="pm-guide"><summary>매수 기준과 +4% 매도가 계산</summary>
+        <ol>
+          <li>분홍봉 찾기 전체에서 당일 NXT 장전 거래가 확인된 종목을 봅니다. 직전 7일 경보와 +29.5% 이상 급등은 제외합니다. V5 통과 여부와 별개입니다.</li>
+          <li>직전 최대 249거래일 고가보다 5% 이상 낮은 후보 중 상승률 1위를 고릅니다. 같으면 거래대금이 큰 순, 종목코드 오름차순입니다.</li>
+          <li>위쪽 매물 비중이 10% 이상이면 그날은 보류합니다. 차순위로 바꾸지 않습니다. 평균가 이격 +3% 이상은 주의 표시입니다.</li>
+        </ol>
+        <p>위쪽 매물 비중은 직전 최대 250거래일 중 대표가가 신호가보다 높고 +15% 이내인 날의 거래량 비율입니다. 대표가는 고가·저가·종가의 평균이며, 실제 매도 대기 수량과 다릅니다.</p>
+        <p>신호가는 15시 08분 전에 끝난 마지막 정규장 1분봉 종가입니다. 평균가 이격은 당일 해당 시점까지 1분봉 종가를 거래량으로 가중한 평균 대비 등락률입니다. V5 조회 시세와 다를 수 있습니다.</p>
+        <div class="pm-calc"><label for="pm-buy">실제 매수 단가(원)<input id="pm-buy" inputmode="decimal" autocomplete="off" placeholder="예) 14,090"></label>
+          <div><span>+4% 지정가</span><output for="pm-buy" id="pm-goal" aria-live="polite">—</output></div></div>
+        <p>종가 매수 다음 날부터 최대 5거래일 동안 NXT 장전(08:00~08:50)과 정규장에서 확인합니다. 세금·수수료 전 일반 주식 호가로 올립니다. 가격이 닿아도 체결이 보장되지는 않습니다.</p>
+      </details>
+    </div>
+    <script type="application/json" id="pink-manual-data">{payload}</script>
+    <script>{script}</script>"""
+
+
+def manual_metrics(row):
+    m = row.get('manual')
+    if not isinstance(m, dict):
+        m = {}
+    over = m.get('over15') if m else row.get('over15')
+    gap = m.get('gap')
+    over_text = fmt(over, '.2f', '%')
+    gap_text = pct(gap)
+    if over_text == '10.00%' and over < 10:
+        over_text = '10% 미만'
+    if gap_text == '+3.00%' and gap < 3-1e-8:
+        gap_text = '+3% 미만'
+    at = str(m.get('at') or '')
+    clock = '15:' + at[2:] + ' 봉' if re.fullmatch('150[0-7]', at) else '조회 시점'
+    return f"""<div class="pm-pair" aria-label="수동 검토 지표">
+      <span>위쪽 매물 <b>{over_text}</b></span>
+      <span>평균가 이격 <b>{gap_text}</b></span>
+      <small>{clock}</small></div>"""
+
+
 def card(row, count):
     picked = bool(row['picked'])
     score = row.get('score')
@@ -99,6 +158,7 @@ def card(row, count):
       <div class="pk-id"><span>{status}</span> {code}</div>
       <div class="pk-name"><h3>{title}</h3><b>{esc(score_label)}</b></div>
       <div class="pk-quote">{price} <b class="{tone}">{pct(chg)}</b></div>
+      {manual_metrics(row)}
       {theme}<p class="pk-why">{why}</p>{details(row)}
     </article>"""
 
@@ -139,7 +199,7 @@ def history(days):
 def render(data):
     days = data.get('days') or []
     if not days:
-        return '<section class="pk"><h2>분홍봉 찾기</h2><p>아직 표시할 정기 조회 기록이 없습니다.</p></section>'
+        return f'<section class="pk"><h2>분홍봉 찾기</h2><p>아직 표시할 정기 조회 기록이 없습니다.</p>{manual_panel(None)}</section>'
     d = days[0]
     date = datetime.strptime(d['date'],'%Y-%m-%d').date()
     today = datetime.now(KST).date()
@@ -156,10 +216,11 @@ def render(data):
     <div class="pk-head"><div><time>{stamps}</time><h2>분홍봉 찾기</h2></div>
       <div class="pk-stage"><strong>{status}</strong><small>{health}</small></div></div>
     <p class="pk-note">{notice} 자동 주문 없음.</p>
-    <div class="pk-stats"><span>검색 <b>{len(d['rows'])}</b></span><span>통과 <b>{len(picked)}</b></span><span>제외 <b>{len(out)}</b></span></div>
+    <div class="pk-stats"><span>검색 <b>{len(d['rows'])}</b></span><span>V5 통과 <b>{len(picked)}</b></span><span>V5 제외 <b>{len(out)}</b></span></div>
+    {manual_panel(d)}
     <div class="pk-grid"><div class="pk-main">
-      <h3>통과 종목 <small>3점 이상 45% · 2점 22.5%</small></h3>{show(picked) or empty}
-      <h3>제외 사유 <small>{len(out)}종목</small></h3>{show(out) or '<p class="pk-note">제외 종목 없음</p>'}
+      <h3>V5 통과 종목 <small>3점 이상 45% · 2점 22.5%</small></h3>{show(picked) or empty}
+      <h3>V5 제외 사유 <small>{len(out)}종목</small></h3>{show(out) or '<p class="pk-note">제외 종목 없음</p>'}
       <details class="pk-fold"><summary>V5 점수와 테마 순위 읽는 법</summary>
       <p>지수 상승, 직전 249거래일 고가보다 5% 이상 상승, 외국인·기관 동반 순매수, 같은 테마의 다른 종목 +2% 이상, 최근 7일 공시 없음에 각 1점을 줍니다.</p>
       <p>외국인 코스피200 선물 3,000계약 이상 순매도, 소외 테마 순환, 시장경보는 각 1점 감점합니다. 시장경보 등 필수 제외 조건이 우선입니다.</p>
