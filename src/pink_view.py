@@ -78,7 +78,7 @@ def manual_panel(day):
     if day:
         rows = []
         for row in day['rows']:
-            item = {k: row.get(k) for k in ('name', 'code')}
+            item = {k: row.get(k) for k in ('name', 'code', 'picked', 'score', 'price', 'chg')}
             source = row.get('manual')
             if isinstance(source, dict):
                 item['manual'] = {k: source.get(k) for k in
@@ -154,7 +154,7 @@ def card(row, count):
         status = '제외'
         why = esc(row.get('reason') or '선정 기준 미충족')
     score_label = f'V5 {score}점' if score is not None else '평가 보류'
-    return f"""<article class="pk-stock {grade}">
+    return f"""<article class="pk-stock {grade}" data-pink-code="{code}">
       <div class="pk-id"><span>{status}</span> {code}</div>
       <div class="pk-name"><h3>{title}</h3><b>{esc(score_label)}</b></div>
       <div class="pk-quote">{price} <b class="{tone}">{pct(chg)}</b></div>

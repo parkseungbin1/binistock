@@ -1,4 +1,4 @@
-/* 분홍봉 찾기 수동 검토용. 기존 V5 점수·비중·정기 기록은 읽거나 바꾸지 않는다. */
+/* 분홍봉 수동 검토와 첫 화면 요약. V5 결과는 표시만 하고 수동 순위에 반영하지 않는다. */
 (() => {
     'use strict';
     const finite = Number.isFinite;
@@ -52,8 +52,27 @@
         if(signed && value<3-1e-8 && value.toFixed(2)==='3.00')return '+3% 미만';
         return (signed && value>0?'+':'')+value.toFixed(2)+'%';
     }
+    function firstPicks(day, now) {
+        const phase=session(day,now), source=day?.rows||[];
+        const {lead,status}=review(source);
+        const result={phase,status,rows:[]};
+        if(phase==='wait')return result;
+        const shown=new Map();
+        if(lead && phase!=='preview'){
+            shown.set(lead.code,{code:lead.code,name:lead.name,price:lead.manual.price,chg:lead.manual.chg,
+                manualStatus:status,score:null});
+        }
+        for(const r of source){
+            if(r.picked!==true || !/^[0-9A-Z]{6}$/.test(r.code) || !finite(r.score))continue;
+            const item=shown.get(r.code)||{code:r.code,name:r.name,price:r.price,chg:r.chg,manualStatus:null};
+            item.score=r.score;
+            shown.set(r.code,item);
+        }
+        result.rows=[...shown.values()];
+        return result;
+    }
     if (typeof document === 'undefined') {
-        module.exports={review,session,target,measureText};
+        module.exports={review,session,target,measureText,firstPicks};
         return;
     }
 
@@ -90,8 +109,60 @@
         return grid;
     }
     let current=null, busy=false, last=0, previous='';
+    // 첫 화면과 분홍봉 탭이 같은 조회 결과와 같은 한국 시간을 쓴다.
+    const first=document.getElementById('tp-pink');
+    function drawFirst(now) {
+        if(!first)return;
+        const {phase,status,rows}=firstPicks(current,now);
+        const live=phase==='live', preview=phase==='preview';
+        first.dataset.phase=phase;
+        const stamp=first.querySelector('#tpf-stamp'), box=first.querySelector('#tpf-rows');
+        const when=current && phase!=='wait'?current.date.slice(5).replace('-','/')+' '+current.time.slice(0,5)+' · ':'';
+        const stage=live?'정기 신호':phases[phase];
+        const note=preview?' · 오늘 신호 아님':phase==='past'||phase==='closed'?' · 당시 기록':
+            live&&rows.length&&status==='unknown'?' · 수동 순위 확인 보류':'';
+        stamp.textContent=when+stage+note;
+        box.replaceChildren();
+        if(phase==='wait')return;
+        if(!rows.length){
+            box.append(node('p','tpf-empty',preview?'미리보기 통과 종목 없음':
+                status==='unknown'?'수동 순위 확인 보류 · V5 통과 없음':'통과 종목 없음'));
+        }
+        for(const r of rows){
+            const button=node('button','tpf-row');
+            button.type='button';
+            const info=node('span','tpf-info');
+            info.append(node('strong','',r.name||r.code),node('small','',r.code));
+            const flags=node('span','tpf-flags');
+            if(r.manualStatus){
+                flags.append(node('span',r.manualStatus==='ready'?'tpf-ok':'tpf-warning',
+                    (live?'수동 1위':'당시 1위')+' · '+labels[r.manualStatus]));
+            }
+            if(r.score!==null)flags.append(node('span','tpf-score','V5 '+r.score+'점'));
+            const quote=node('span','tpf-quote');
+            quote.append(node('span','',won(r.price)),node('small',r.chg>0?'tpf-up':r.chg<0?'tpf-down':'',pct(r.chg)));
+            button.append(info,flags,quote,node('span','tpf-arrow','›'));
+            button.onclick=()=>{
+                window.switchRecTrack('pink',null,true);
+                // 실시간 자료가 정기판보다 최신이면 지난 날짜의 카드로 이동하지 않는다.
+                const card=!r.manualStatus && current===seed &&
+                    document.querySelector('.pk-main [data-pink-code="'+r.code+'"]');
+                let dest=card||root;
+                if(!card && !r.manualStatus && current!==seed){
+                    const detail=Array.from(el('rows').children).find(n=>n.dataset.pinkCode===r.code);
+                    if(detail){el('all').open=true;dest=detail;}
+                }
+                requestAnimationFrame(()=>{
+                    dest.scrollIntoView({block:'center'});
+                    dest.tabIndex=-1;
+                    dest.focus({preventScroll:true});
+                });
+            };
+            box.append(button);
+        }
+    }
     function draw() {
-        const phase=session(current,kst());
+        const now=kst(),phase=session(current,now);
         previous=phase;
         const {lead,checked,status}=review(current?.rows||[]);
         const live=phase==='live';
@@ -99,6 +170,7 @@
         el('time').textContent=stampText;
         root.dataset.state=live?status:'history';
         el('state').textContent=live?labels[status]:phases[phase];
+        drawFirst(now);
         const content=el('feature');
         content.replaceChildren();
         if (lead && phase!=='preview' && phase!=='wait') {
@@ -125,6 +197,7 @@
         el('count').textContent='검색 종목 지표 · '+checked.length+'개';
         for(const r of checked){
             const m=r.manual||{},line=node('div','pm-row'),desc=node('div','pm-desc');
+            line.dataset.pinkCode=r.code;
             desc.append(/^[0-9A-Z]{6}$/.test(r.code)?stock(r):node('span','',r.name||'종목 미확인'));
             const reason=phase==='preview'?'참고':phase==='wait'?'대기':
                 r.reason || (lead===r?(live?'1위 · ':'당시 1위 · ')+labels[status]:lead?'차순위':'순위 미확정');
@@ -144,7 +217,8 @@
         if(document.hidden)return;
         const now=kst(), hm=now.slice(11,16);
         if(previous!==session(current,now))draw();
-        if (busy || (!force && (hm<'15:08' || hm>='15:30' || !root.getClientRects().length))
+        if (busy || (!force && (hm<'15:08' || hm>='15:30' ||
+            (!root.getClientRects().length && !first?.getClientRects().length)))
             || (!force && Date.now()-last<30000))return;
         busy=true;last=Date.now();
         const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6500);

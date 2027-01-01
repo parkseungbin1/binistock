@@ -347,8 +347,15 @@ body.light-mode .today-box .tp-row {{ background: #f8fafc; }}
 </style>
 <section class="today-box" id="today-box" data-today="{html.escape(today)}" aria-label="오늘의 매수 후보">
   <div class="tp-title">🏆 오늘의 매수 후보<span class="tp-when">{html.escape(ref_label)}</span><span class="tp-mini">{html.escape(mini)}</span><span class="tp-tog" onclick="tpToggle()">접기/펼치기</span></div>
-  <div class="tp-note">매매봇과 같은 순서입니다. 봇은 15:20에 실시간 가격·필터로 한 번 더 확인하고, 막히면 대체 순위로 넘어갑니다.</div>
+  <div class="tp-note">분홍봉은 수동 검토용으로 먼저 표시합니다. 종가·스윙은 기존 봇 순서이며 15:20에 실시간 가격과 필터를 다시 확인합니다.</div>
   {head}
+  <div id="tp-pink" role="group" aria-label="분홍봉 우선 검토">
+    <div class="tpf-head"><strong>분홍봉</strong><span>수동 검토</span>
+      <button type="button" aria-label="분홍봉 상세 보기" onclick="switchRecTrack('pink', null, true)">상세 보기 ›</button>
+    </div>
+    <div id="tpf-stamp">정기 조회 대기</div>
+    <div id="tpf-rows"></div>
+  </div>
   <div class="tp-cols">
     <div><div class="tp-sec">🎯 종가 자리 1개 (종가 + 조건식 경합)</div>{cl_body}</div>
     <div><div class="tp-sec">🌊 스윙 자리 2개</div>{sw_body}</div>

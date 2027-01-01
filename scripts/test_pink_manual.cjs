@@ -1,12 +1,38 @@
 // node --test scripts/test_pink_manual.cjs
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {review, session, target, measureText} = require('../src/pink_manual.js');
+const {review, session, target, measureText, firstPicks} = require('../src/pink_manual.js');
 const row = (code, changes = {}) => ({code, name:code, picked:false, manual:{
     price:11000, turnover:3000000, chg:10, high:-10, over15:8, avg:10900,
     gap:100*(11000/10900-1), at:'1507', alert:false, nxt:true, ...changes
 }});
 const day = {date:'2027-01-04', time:'15:09:40',rows:[]};
+const now='2027-01-04T15:10:00';
+test('첫 화면은 수동 1위와 V5 통과만 보여주고 겹치면 한 줄로 합친다',()=>{
+    const a={...row('000101'),picked:true,score:2};
+    const b={...row('000102',{chg:12}),picked:true,score:4};
+    const other=row('000103',{chg:7});
+    const list=firstPicks({...day,rows:[a,other,b]},now);
+    assert.equal(list.phase,'live');
+    assert.deepEqual(list.rows.map(r=>[r.code,r.manualStatus,r.score]),[['000102','ready',4],['000101',null,2]]);
+    assert.equal(firstPicks({...day,rows:[a,{...b,picked:false}]},now).rows[0].score,null);
+    assert.equal(a.picked,true);
+});
+test('보류·미리보기·장 마감·결측을 매수 예정으로 올리지 않는다',()=>{
+    const a=row('000101',{over15:12}),b={...row('000102',{chg:8}),picked:true,score:3};
+    const data={...day,rows:[a,b]};
+    assert.equal(firstPicks(data,now).rows[0].manualStatus,'hold');
+    const preview=firstPicks({...data,preview:true},now);
+    assert.equal(preview.phase,'preview');
+    assert.deepEqual(preview.rows.map(r=>r.code),['000102']);
+    assert.equal(firstPicks(data,'2027-01-05T10:00:00').phase,'past');
+    assert.equal(firstPicks(data,'2027-01-04T15:30:00').phase,'closed');
+    assert.deepEqual(firstPicks(data,'2027-01-04T14:00:00').rows,[]);
+    assert.deepEqual(firstPicks(null,now).rows,[]);
+    assert.deepEqual(firstPicks(day,now).rows,[]);
+    assert.deepEqual(firstPicks({...day,rows:[{code:'<img>',picked:true,score:3}]},now).rows,[]);
+    assert.equal(firstPicks({...day,rows:[{code:'000111',name:'이전 형식',picked:true,score:4}]},now).rows[0].score,4);
+});
 test('V5 제외도 경쟁하며 1위가 보류돼도 차순위로 교체하지 않는다',()=>{
     const low = {...row('000101',{chg:8}),picked:true,score:5};
     const first = row('000102',{chg:12,over15:10});
