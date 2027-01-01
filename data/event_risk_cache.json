@@ -1,11 +1,11 @@
 {
-  "updated_at": "2027-01-01 22:37:57",
+  "updated_at": "2027-01-02 00:49:12",
   "overnight_risk": {
-    "score": 20,
-    "level": "YELLOW",
-    "recommendation": "BLOCK_BETTING",
-    "status_message": "주말 65시간 미대응 리스크 방어 (100% 현금 보존 권장)",
-    "is_friday": true,
+    "score": 0,
+    "level": "GREEN",
+    "recommendation": "NORMAL_BETTING",
+    "status_message": "오늘 밤 위험 경제지표 없음 ➔ 정상 오버나잇 베팅 허용",
+    "is_friday": false,
     "detected_events": []
   },
   "derivatives": {
@@ -13,7 +13,7 @@
       "type": "KR_OPTION",
       "name": "국내 옵션만기일",
       "date": "2027-01-14",
-      "d_day": 13,
+      "d_day": 12,
       "is_quadruple": false,
       "country": "한국"
     },
@@ -21,7 +21,7 @@
       "type": "KR_QUADRUPLE",
       "name": "국내 선물·옵션 동시만기일 (네 마녀의 날)",
       "date": "2027-03-11",
-      "d_day": 69,
+      "d_day": 68,
       "is_quadruple": true,
       "country": "한국"
     },
@@ -30,7 +30,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-01-14",
-        "d_day": 13,
+        "d_day": 12,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -38,7 +38,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-01-15",
-        "d_day": 14,
+        "d_day": 13,
         "is_quadruple": false,
         "country": "미국"
       },
@@ -46,7 +46,7 @@
         "type": "KR_OPTION",
         "name": "국내 옵션만기일",
         "date": "2027-02-11",
-        "d_day": 41,
+        "d_day": 40,
         "is_quadruple": false,
         "country": "한국"
       },
@@ -54,7 +54,7 @@
         "type": "US_OPTION",
         "name": "미국 옵션만기일",
         "date": "2027-02-19",
-        "d_day": 49,
+        "d_day": 48,
         "is_quadruple": false,
         "country": "미국"
       }
@@ -65,7 +65,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "CES (국제전자제품박람회)",
       "date": "2027-01-06",
-      "d_day": 5,
+      "d_day": 4,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -82,7 +82,7 @@
       "category": "BOK_RATE",
       "title": "한국은행 금융통화위원회 기준금리 결정",
       "date": "2027-01-14",
-      "d_day": 13,
+      "d_day": 12,
       "impact": "HIGH",
       "is_catalyst": false,
       "is_risk": true,
@@ -96,7 +96,7 @@
       "category": "EXPO_CONFERENCE",
       "title": "세미콘 코리아 (Semicon Korea)",
       "date": "2027-02-05",
-      "d_day": 35,
+      "d_day": 34,
       "impact": "HIGH",
       "is_catalyst": true,
       "is_risk": false,
@@ -114,9 +114,9 @@
       "corp_name": "강원랜드",
       "ratio_pct": 9.4,
       "burn_date": "2027-01-15",
-      "d_day": 14,
+      "d_day": 13,
       "boost_score": 10,
-      "tag": "🔥 시총 9.40% 소각 예정 (D-14)",
+      "tag": "🔥 시총 9.40% 소각 예정 (D-13)",
       "code": "035250",
       "ai_score": 97,
       "ai_verdict": "🟢 진입유효",
@@ -135,9 +135,9 @@
       "corp_name": "디오",
       "ratio_pct": 7.67,
       "burn_date": "2027-01-12",
-      "d_day": 11,
+      "d_day": 10,
       "boost_score": 10,
-      "tag": "🔥 시총 7.67% 소각 예정 (D-11)",
+      "tag": "🔥 시총 7.67% 소각 예정 (D-10)",
       "code": "039840",
       "ai_score": 81,
       "ai_verdict": "🟢 진입유효",
@@ -177,9 +177,9 @@
       "corp_name": "KISCO홀딩스",
       "ratio_pct": 18.52,
       "burn_date": "2027-01-21",
-      "d_day": 20,
+      "d_day": 19,
       "boost_score": 10,
-      "tag": "🔥 시총 18.52% 소각 예정 (D-20)",
+      "tag": "🔥 시총 18.52% 소각 예정 (D-19)",
       "code": "001940",
       "ai_score": 55,
       "ai_verdict": "🔴 선반영·유동성주의",
@@ -198,9 +198,9 @@
       "corp_name": "상상인",
       "ratio_pct": 13.7,
       "burn_date": "2027-01-07",
-      "d_day": 6,
+      "d_day": 5,
       "boost_score": 10,
-      "tag": "🔥 시총 13.70% 소각 예정 (D-6)",
+      "tag": "🔥 시총 13.70% 소각 예정 (D-5)",
       "code": "038540",
       "ai_score": 55,
       "ai_verdict": "🔴 선반영·유동성주의",
@@ -219,9 +219,9 @@
       "corp_name": "그린플러스",
       "ratio_pct": 6.2,
       "burn_date": "2027-01-07",
-      "d_day": 6,
+      "d_day": 5,
       "boost_score": 7,
-      "tag": "🔥 시총 6.20% 소각 예정 (D-6)",
+      "tag": "🔥 시총 6.20% 소각 예정 (D-5)",
       "code": "186230",
       "ai_score": 49,
       "ai_verdict": "🔴 선반영·유동성주의",
@@ -247,12 +247,12 @@
   "stock_boost_map": {
     "강원랜드": {
       "boost_score": 10,
-      "tag": "🔥 시총 9.40% 소각 예정 (D-14)",
+      "tag": "🔥 시총 9.40% 소각 예정 (D-13)",
       "reason": "자사주 시총 9.40% 영구소각 호재"
     },
     "디오": {
       "boost_score": 10,
-      "tag": "🔥 시총 7.67% 소각 예정 (D-11)",
+      "tag": "🔥 시총 7.67% 소각 예정 (D-10)",
       "reason": "자사주 시총 7.67% 영구소각 호재"
     },
     "경동인베스트": {
@@ -262,17 +262,17 @@
     },
     "KISCO홀딩스": {
       "boost_score": 10,
-      "tag": "🔥 시총 18.52% 소각 예정 (D-20)",
+      "tag": "🔥 시총 18.52% 소각 예정 (D-19)",
       "reason": "자사주 시총 18.52% 영구소각 호재"
     },
     "상상인": {
       "boost_score": 10,
-      "tag": "🔥 시총 13.70% 소각 예정 (D-6)",
+      "tag": "🔥 시총 13.70% 소각 예정 (D-5)",
       "reason": "자사주 시총 13.70% 영구소각 호재"
     },
     "그린플러스": {
       "boost_score": 7,
-      "tag": "🔥 시총 6.20% 소각 예정 (D-6)",
+      "tag": "🔥 시총 6.20% 소각 예정 (D-5)",
       "reason": "자사주 시총 6.20% 영구소각 호재"
     }
   }
