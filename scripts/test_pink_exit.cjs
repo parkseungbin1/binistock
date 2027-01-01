@@ -92,3 +92,91 @@ test('매수일 저가나 매수 전 이탈을 적용하지 않고 휴장일에�
     const prices={...series,[calendar[4]]:[18000,25850]};
     assert.equal(simulate(4,'16:00',{},m,prices).broken,null);
 });
+
+const {sellDays}=require('../src/pink_exit.js');
+const {exitRanks}=require('../src/pink_manual.js');
+function schedule(i,hm,kind='both',style='base',prices=series,own={}){
+    return sellDays(m,calendar,prices,calendar[i]+'T'+hm+':00',own,kind,style);
+}
+test('두 목록의 같은 정기 신호만 공통으로 묶고 미리보기·미확정 순위를 분리한다',()=>{
+    const z=(code,picked,th_ret,turn=10)=>({code,picked,th_ret,turn,name:code,price:25400,chg:7,
+        cap:6400,amt_eok:670,r5:14,arr:'정배열',over15:4,k_alert:false,flow:'기관만'});
+    const rows=[z('000001',true,6),z('000002',true,2,42),z('000003',false,4),z('000004',false,2,51)];
+    const t={date:'2026-12-17',time:'15:08:00',rows};
+    const a=exitRanks([t,{...t,date:'2026-12-18',preview:true}],null,'2026-12-20T12:00:00');
+    assert.deepEqual([...a.values()].map(s=>s.kind),['both','v5','seven','outside']);
+    assert.equal(a.get('2026-12-17-000001').seven,1);
+    assert.equal(a.get('2026-12-17-000001').v5,1);
+    assert.equal(exitRanks([t],null,'2026-12-17T15:07:59').size,0);
+    const unknown={...t,rows:[{...rows[0],r5:null}]};
+    assert.equal(exitRanks([unknown],null,'2026-12-20T12:00:00').get('2026-12-17-000001').kind,'pending');
+    assert.equal(exitRanks([{...t,rows:[rows[0],rows[0]]}],null,'2026-12-20T12:00:00').size,0);
+});
+test('공통 종목은 첫날 +4%, 이후 전날 종가 약세에만 +2%, 회복한 날은 +4%',()=>{
+    const quotes={...series,[calendar[6]]:[25400,25900]};
+    const x=schedule(6,'08:20','both','base',quotes);
+    assert.deepEqual(x.days.map(d=>d.date),calendar.slice(5,10));
+    assert.equal(x.focus,1);
+    assert.deepEqual(x.days.map(d=>d.rate),[4,2,null,null,null]);
+    assert.equal(x.days[1].price,25950);
+    assert.equal(x.days[1].pre,2);
+    assert.equal(x.days[1].previous,25300);
+    assert.equal(schedule(6,'15:35','both','base',quotes).days[2].rate,4);
+    assert.equal(schedule(6,'10:12','seven').days[1].rate,2);
+    assert.equal(schedule(6,'10:12','v5').days[1].rate,3);
+    assert.equal(schedule(6,'10:12','outside').days[1].rate,4);
+    assert.equal(schedule(6,'10:12','pending').days[1].rate,null);
+});
+test('미래 일봉·미확정 종가·시세 누락으로 목표를 낮추지 않으며 실제 매수가로 다시 계산한다',()=>{
+    const a=schedule(5,'15:34');
+    assert.equal(a.days[1].rate,null);assert.equal(a.days[1].previous,null);
+    assert.equal(schedule(5,'15:35').days[1].rate,2);
+    assert.equal(schedule(6,'08:30','both','base',{...series,[calendar[5]]:null}).days[1].rate,null);
+    const b=schedule(6,'08:30','both','base',series,{buy:'25,200'});
+    assert.equal(b.days[1].rate,4);assert.equal(b.days[1].price,26250);
+    assert.equal(schedule(4,'15:21').days[0].price,null);
+    assert.equal(schedule(4,'15:21').days[0].rate,4);
+    assert.equal(schedule(9,'15:35').finished,true);
+    assert.equal(schedule(6,'10:12','both','base',series,{done:true}).finished,true);
+});
+test('장전 10%와 정규장 목표를 구분하고 09시 30분 당시 가격은 자동 단정하지 않는다',()=>{
+    const x=schedule(6,'09:29','both','nx'),y=x.days[1];
+    assert.equal(y.pre,10);assert.equal(y.prePrice,27950);
+    assert.equal(y.rate,4);assert.equal(y.price,26450);
+    assert.equal(y.ifWeak,3);assert.equal(y.weakPrice,26200);
+    assert.equal(y.after,'check');
+    assert.equal(schedule(6,'09:30','both','nx').days[1].after,'check');
+    const a=schedule(6,'09:29','both','am').days[1];
+    assert.deepEqual([a.pre,a.rate,a.price,a.after],[10,3,26200,'stop']);
+});
+test('연초 지연 개장·휴장일·종료일과 달력 부족을 구분한다',()=>{
+    const cal=['2026-12-21','2026-12-22','2026-12-23','2026-12-24','2026-12-28','2026-12-29','2026-12-30','2027-01-04','2027-01-05','2027-01-06','2027-01-07'];
+    const ss={...m,date:cal[5]},q=Object.fromEntries(cal.map(d=>[d,[25000,25400]]));
+    const a=sellDays(ss,cal,q,'2027-01-02T10:00:00',{},'both','nx');
+    assert.equal(a.focus,1);assert.equal(a.days[1].pre,null);assert.equal(a.days[1].after,'late');
+    assert.equal(a.days[1].rate,4);assert.equal(a.days[1].ifWeak,null);
+    assert.equal(sellDays(ss,cal,q,'2027-01-04T10:30:00',{},'both','am').days[1].rate,null);
+    assert.equal(sellDays(m,cal,q,'2027-01-04T10:00:00',{},'both','base').days.length,0);
+    assert.equal(sellDays(ss,cal.slice(0,8),q,'2027-01-02T10:00:00',{},'both','base').days.length,2);
+});
+
+test('선택일 전일까지의 5일선과 기본 정규장 도달 기록만 남기고 오전 체결을 추측하지 않는다',()=>{
+    const q={...series,[calendar[5]]:[25300,26450]};
+    const x=schedule(7,'11:00','both','base',q);
+    assert.equal(x.touch,calendar[5]);
+    assert.equal(x.days[0].ma,(19150+19460+19430+21350+25400)/5);
+    assert.equal(x.days[1].ma,(19460+19430+21350+25400+25300)/5);
+    assert.equal(x.days[3].ma,null);
+    assert.equal(schedule(5,'15:34','both','base',q).touch,null);
+    assert.equal(schedule(8,'11:00','both','am',q).touch,null);
+    assert.equal(schedule(8,'11:00','both','nx',q).touch,null);
+});
+test('휴장 다음 지연 개장일은 오전 모의에 사용하지 않는다',()=>{
+    for(const day of ['2026-01-02','2026-11-19']){
+        const cal=['2025-12-30',day];
+        const a=sellDays({...m,date:cal[0]},cal,{},day+'T08:30:00',{buy:12000},'both','am');
+        assert.equal(a.days[0].late,true);
+        assert.equal(a.days[0].pre,null);
+        assert.equal(a.days[0].rate,null);
+    }
+});

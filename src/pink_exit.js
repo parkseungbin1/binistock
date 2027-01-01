@@ -14,7 +14,7 @@
         const tick=v<2000?1:v<5000?5:v<20000?10:v<50000?50:v<200000?100:v<500000?500:1000;
         return Math.ceil(u/(tick*1000000))*tick;
     }
-    const sessionOpen=d=>d==='2027-01-04'?'10:00':'09:00';
+    const sessionOpen=d=>['2026-01-02','2026-11-19','2027-01-04'].includes(d)?'10:00':'09:00';
     const pair=v=>Array.isArray(v) && v.length===2 && v.every(x=>Number.isSafeInteger(x)&&x>0) && v[0]<=v[1];
     function plan(signal,calendar,prices,now,own={}) {
         const day=now.slice(0,10),hm=now.slice(11,16);
@@ -64,8 +64,41 @@
             buy,cost,first,high,ma:mean,broken,exit,touch,adjust,review,missing,status,
             next:calendar[i+2]||null,goal3,goal4,target,done,closed,noPre};
     }
+    // 매수일은 제외한다. 각 거래일의 목표는 직전 거래일까지 확정된 종가로만 정한다.
+    function sellDays(signal,calendar,prices,now,own={},kind='pending',style='base') {
+        const pos=calendar.indexOf(signal.date),today=now.slice(0,10),hm=now.slice(11,16);
+        if(pos<0 || signal.date>today)return {days:[],focus:-1,finished:false};
+        const close=d=>(d<today || (d===today && hm>='15:35')) && pair(prices[d])?prices[d][0]:null;
+        const buy=priceOf(own.buy)??close(signal.date);
+        const low={both:2,seven:2,v5:3,outside:4}[kind]??null;
+        const days=calendar.slice(pos+1,pos+6).map((date,i)=>{
+            const previous=close(calendar[pos+i]);
+            const late=sessionOpen(date)==='10:00';
+            const weak=!i?false:previous===null||!buy?null:previous<buy;
+            const cut=style==='am'?3:low;
+            let rate=weak===false||cut===4?4:weak===true?cut:null;
+            let after='hold',ifWeak=null;
+            if(style==='nx'){
+                rate=4;
+                after=late?'late':'check';
+                if(!late)ifWeak=3;
+            }else if(style==='am'){
+                after=late?'late':'stop';
+                if(late)rate=null;
+            }
+            const pre=late?null:style==='base'?rate:10;
+            const tail=calendar.slice(Math.max(0,pos+i-4),pos+i+1).map(close);
+            const ma=tail.length===5&&tail.every(finite)?tail.reduce((sum,n)=>sum+n,0)/5:null;
+            return {date,i:i+1,previous,ma,weak,late,rate,price:rate?goal(buy,rate):null,
+                pre,prePrice:pre?goal(buy,pre):null,after,ifWeak,weakPrice:ifWeak?goal(buy,ifWeak):null};
+        });
+        const at=days.findIndex(x=>x.date>today||x.date===today&&hm<'15:30');
+        const finished=own.done===true||days.length===5&&at<0;
+        const touch=style==='base'?days.find(t=>t.price&&close(t.date)!==null&&prices[t.date][1]>=t.price)?.date:null;
+        return {days,focus:at<0&&finished?days.length-1:at,finished,low,buy,touch:touch||null};
+    }
     if (typeof document==='undefined') {
-        module.exports={goal,priceOf,plan};
+        module.exports={goal,priceOf,plan,sellDays};
         return;
     }
 
@@ -103,6 +136,7 @@
     ];
     const priority={last:0,break:1,passed:2,lower:3,check:4,base:5,wait:6,missing:7,hit:8,end:9,done:10};
     let selected='active',all=false,priorClock='';
+    let pendingDate=false;
     function read(s) {
         const id=key(s);
         if(memory.has(id))return memory.get(id);
@@ -154,9 +188,9 @@
         meta.append(metric('신호일 종가',won(p.cost)),metric('신호 평균가 이격',num(s.gap)),
             metric('첫날 종가',won(p.first)),metric('첫날 정규장 고가',won(p.high)));
         body.append(meta);
-        if(!finite(s.gap))body.append(node('p','','신호 시점 이격이 없어 +3% 조정 여부는 미확인입니다.'));
-        if(p.broken)body.append(node('p','px-breakline',md(p.broken)+' 종가가 5일선 아래로 내려갔습니다. '+md(p.exit)+' 정규장 시가가 정리 기준입니다.'));
-        if(p.touch)body.append(node('p','',md(p.touch)+' 정규장 고가가 목표가에 닿았습니다. 실제 체결은 별도로 확인하세요.'));
+        if(mode()==='legacy'&&!finite(s.gap))body.append(node('p','','신호 시점 이격이 없어 +3% 조정 여부는 미확인입니다.'));
+        if(mode()==='legacy'&&p.broken)body.append(node('p','px-breakline',md(p.broken)+' 종가가 5일선 아래로 내려갔습니다. '+md(p.exit)+' 정규장 시가가 정리 기준입니다.'));
+        if(mode()==='legacy'&&p.touch)body.append(node('p','',md(p.touch)+' 정규장 고가가 목표가에 닿았습니다. 실제 체결은 별도로 확인하세요.'));
         if(!p.done&&!p.ended){
             const line=node('div','px-form');
             const label=node('label','','실제 매수가(원)');
@@ -177,7 +211,7 @@
             const alt=node('dl','px-extra px-alt');
             const calc=()=>{
                 const b=input.value.trim()?priceOf(input.value):p.cost;
-                alt.replaceChildren(...[4,3,5,2,1].map(rate=>metric('+'+rate+'%'+(rate<3||rate===5?' 비교':''),won(goal(b,rate)))));
+                alt.replaceChildren(...[4,3,5,2,1,10].map(rate=>metric('+'+rate+'%'+(rate<3||rate===5?' 비교':''),won(goal(b,rate)))));
             };
             input.oninput=calc;calc();body.append(alt);
         }
@@ -223,8 +257,119 @@
         a.append(bottom);
         return a;
     }
+    const groupText={both:'7조건 · V5 공통',seven:'7조건 단독',v5:'V5 단독',outside:'순위 밖',pending:'순위 확인 중'};
+    const modeText={
+        base:'첫날 +4% · 이후 전일 종가가 매수가 미만이면 공통과 7조건은 +2%, V5 단독은 +3%',
+        nx:'장전 +10% · 정규장 +4% · 09:30 직전 가격이 매수가 미만이면 그때부터 +3%',
+        am:'장전 +10% · 09:30 전까지 +4% · 둘째 날부터 전일 종가가 매수가 미만이면 정규장 +3%',
+        legacy:'기존 이격 기준 · 첫날 장전 미도달을 확인한 뒤 +3% 조정과 5일선 이탈을 검토합니다.'
+    };
+    const pickedDays=new Map();
+    const percent=n=>finite(n)?'+'+n+'%':'미정';
+    const mode=()=>el('mode').value;
+    function calendarCard(x,now) {
+        const {s,p,own,kind,table}=x;
+        const id=key(s),style=mode(),today=now.slice(0,10),hm=now.slice(11,16);
+        const a=node('article','px-item px-dated');
+        a.id='px-'+id;
+        a.dataset.kind=kind;
+        a.dataset.state=table.finished?(p.done?'done':'end'):p.broken?'break':x.reduced?'lower':'base';
+        const strip=node('div','px-strip'),identity=node('div','px-identity');
+        const name=node('a','px-name',s.name);
+        name.href='https://m.stock.naver.com/domestic/stock/'+s.code+'/total';
+        name.target='_blank';name.rel='noopener noreferrer';
+        const head=node('div','px-namebox');
+        head.append(name);
+        if(own.buy)head.append(node('span','px-mine','내 종목'));
+        identity.append(head,node('span','px-signal',md(s.date)+' 신호 · '+s.code));
+        const badge=node('span','px-badge',p.done?'매도 완료':p.ended?'기한 종료':groupText[kind]);
+        const numbers=node('dl','px-values');
+        strip.append(identity,badge,numbers);
+        const bar=node('div','px-days');
+        bar.setAttribute('role','group');bar.setAttribute('aria-label',s.name+' 매도 거래일');
+        const info=node('div','px-daynote');
+        info.setAttribute('aria-live','polite');
+        const at=table.days.findIndex(t=>t.date===pickedDays.get(id));
+        const selectedDay=at<0?table.focus:at;
+        const todayOrNext=table.days[table.focus];
+        const schedule=node('div','px-time');
+        schedule.append(node('b','',table.finished?(p.done?'완료 기록':'지난 일정'):todayOrNext?
+            (todayOrNext.date===today?'오늘 ':'다음 ')+md(todayOrNext.date)+' · '+todayOrNext.i+'일째':'거래일 확인 필요'),
+            node('span','','기한 '+md(p.end)),node('span','',p.priceDate?md(p.priceDate)+' 종가 '+won(p.close):'종가 확인 전'));
+        if(p.broken)schedule.append(node('strong','px-warning',md(p.broken)+' 5일선 이탈'));
+        if(table.touch&&!p.done)schedule.append(node('strong','px-review',md(table.touch)+' 정규장 도달 · 체결 확인'));
+        if(!table.finished&&todayOrNext?.i===5)schedule.append(node('strong','px-warning','마지막 날 · 잔량 확인'));
+        function show(j){
+            const d=table.days[j];
+            for(const b of bar.children)b.setAttribute('aria-pressed',String(b.dataset.date===d?.date));
+            numbers.replaceChildren(metric(own.buy?'내 매수가':'매수가 가정',won(p.buy)));
+            info.replaceChildren();
+            if(!d){
+                numbers.append(metric('5일선',won(p.ma)));
+                info.append(node('span','','달력이 부족해 다음 매도 날짜를 확인할 수 없습니다.'));
+                return;
+            }
+            const low=style==='am'?3:table.low;
+            const hint=[],base=style==='base',nx=style==='nx',hold=d.date===today&&!table.finished;
+            const avg=()=>metric('전일 5일선',won(d.ma),d.ma&&d.previous<d.ma?'px-low':'');
+            if(base){
+                if(!d.rate&&low){
+                    numbers.append(metric('기본 +4%',won(p.goal4)),metric('약세 '+percent(low),won(goal(p.buy,low)),'px-watch'),avg());
+                }else{
+                    numbers.append(metric('목표 '+percent(d.rate),won(d.price),d.rate===4?'px-goal':'px-watch'),
+                        metric('전일 종가',won(d.previous)),avg());
+                }
+            }else{
+                numbers.append(metric(d.late?'장전 휴장':'NXT +10%',won(d.prePrice),'px-goal'),
+                    metric(d.late&&!nx?'오전 주문':!d.rate?'기본 +4%':(d.late?'10시':'정규')+' '+percent(d.rate),
+                        d.late&&!nx?'없음':won(d.rate?d.price:p.goal4),d.rate===3?'px-watch':''),
+                    nx&&!d.late?metric('09:30 약세 +3%',won(d.weakPrice),'px-watch'):
+                        !d.late&&!d.rate?metric('약세 +3%',won(p.goal3),'px-watch'):avg());
+            }
+            if(!p.buy)hint.push('매수가를 입력하거나 신호일 종가를 기다리세요.');
+            if(d.late)hint.push('장전 휴장 · 10시 개장'+(style==='am'?'으로 오전 주문 없음':''));
+            if(nx&&!d.late){
+                hint.push('09:30 직전 '+(p.buy?won(p.buy):'매수가')+' 미만이면 +3%, 그 외 +4% 유지');
+                if(hold&&hm>='09:30')hint.push('당시 가격 직접 확인');
+            }else if(!nx&&(!d.late||base)){
+                if(!d.rate){
+                    if(!low)hint.push('7조건 자료 확인 전 · 약세 목표 보류');
+                    else hint.push((d.previous?'매수가':'전일 종가')+' 확인 전 · 기본 +4%, 약세 '+percent(low)+' '+won(goal(p.buy,low)));
+                }else if(d.i===1)hint.push('첫 거래일 · +4%');
+                else if(low===4)hint.push('두 순위 밖 · +4% 참고');
+                else hint.push('전일 종가 '+won(d.previous)+(d.weak?' < ':' ≥ ')+won(p.buy)+' · '+percent(d.rate));
+                if(!base)hint.push(hold&&hm>='09:30'?'오늘 오전 종료 · 잔량 확인':'09:30 전까지만');
+            }
+            if(!table.touch&&base&&d.price&&d.date<=p.priceDate&&pair(data.prices?.[s.code]?.[d.date])&&data.prices[s.code][d.date][1]>=d.price)
+                hint.push('정규장 고가 도달 · 체결 확인');
+            if(table.finished)hint.unshift('과거 기준');
+            info.append(node('b','',md(d.date)+' '+d.i+'일째'),node('span','',hint.join(' · ')));
+        }
+        for(const [j,d] of table.days.entries()){
+            const b=button('px-day','',()=>{
+                pickedDays.set(id,d.date);
+                show(j);
+            });
+            const cut=style==='am'?3:table.low;
+            const tag=d.late&&style==='am'?'오전 없음':d.rate?percent(d.rate):cut?'4% / '+cut+'%':'결정 전';
+            b.dataset.date=d.date;
+            b.dataset.cut=String(!!d.rate&&d.rate<4);
+            if(!d.rate&&!d.late&&cut)b.title='전일 종가 확인 전 · 기본 +4%, 약세 '+percent(cut);
+            if(!table.finished&&d.date===today)b.setAttribute('aria-current','date');
+            b.setAttribute('aria-label',d.date+' '+d.i+'일째 정규장 '+tag);
+            b.append(node('span','',md(d.date)),node('b','',tag));
+            bar.append(b);
+        }
+        show(selectedDay);
+        a.append(strip,schedule,bar,info);
+        const bottom=node('div','px-bottom');
+        if(!table.finished&&p.broken&&!table.touch)bottom.append(node('span','px-safety','이탈 후 잔량 확인'));
+        bottom.append(editor(x));
+        a.append(bottom);
+        return a;
+    }
     function phase(now) {
-        return now.slice(0,10)+'-'+['09:00','10:00','15:30','15:35'].filter(h=>h<=now.slice(11,16)).length;
+        return now.slice(0,10)+'-'+['08:00','08:50','09:00','09:30','10:00','15:30','15:35'].filter(h=>h<=now.slice(11,16)).length;
     }
     function draw() {
         const now=clock(),today=now.slice(0,10);
@@ -233,16 +378,43 @@
         const list=el('list'),tabs=el('tabs');
         const expired=!calendar.length || today>calendar[calendar.length-1] || today<calendar[0];
         const open=new Set([...list.querySelectorAll('details[open]')].map(d=>d.closest('article').id));
-        const rows=expired?[]:(data.signals||[]).filter(s=>s.date<=today&&calendar.includes(s.date)).map(s=>{
-            const own=read(s);
-            return {s,own,p:plan(s,calendar,data.prices?.[s.code]||{},now,own)};
+        const legacy=mode()==='legacy';
+        const ranks=window.getPinkExitRanks?.(now)||new Map();
+        const daily=(data.signals||[]).filter(s=>s.date<=today&&calendar.includes(s.date));
+        const existing=new Set(daily.map(key));
+        for(const [id,r] of ranks){
+            if(!legacy&&!existing.has(id)&&r.date===today&&calendar.includes(today))daily.push(r);
+        }
+        const picker=el('date'),prev=picker.value;
+        const days=[...new Set(daily.map(s=>s.date))].sort().reverse();
+        picker.replaceChildren(new Option('모든 신호일',''));
+        for(const d of days)picker.add(new Option(d.replaceAll('-','.'),d));
+        picker.value=days.includes(prev)?prev:'';
+        const rows=expired?[]:daily.filter(s=>!picker.value||s.date===picker.value).map(s=>{
+            const own=read(s),kind=ranks.get(key(s))?.kind||'pending';
+            const prices=data.prices?.[s.code]||{};
+            const p=plan(s,calendar,prices,now,own);
+            if(legacy)return {s,own,kind,p};
+            const table=sellDays(s,calendar,prices,now,own,kind,mode());
+            const due=table.days[table.focus];
+            const reduced=!!due?.rate&&due.rate<4&&!table.finished;
+            return {s,own,kind,p,table,reduced};
         });
+        if(pendingDate){
+            selected=rows.length&&rows.every(x=>x.p.done||x.p.ended)?'past':'active';
+            pendingDate=false;
+        }
+        el('rule').textContent=modeText[mode()];
         const latest=calendar.filter(d=>d<today || (d===today && now.slice(11,16)>='15:35')).at(-1);
         const stale=expired || !stamp || stamp<latest;
         el('stamp').textContent=stale?'새 정기판 대기':md(stamp)+'까지 정규장 기준';
         tabs.replaceChildren();
         let shown=[];
-        for(const [id,title,test] of filters){
+        const options=legacy?filters:[filters[0],
+            ['both','공통',x=>x.kind==='both'&&!x.table.finished],
+            ...(mode()==='nx'?[]:[['lower','약세 조정',x=>x.reduced]]),
+            filters[1],filters[3],filters[4]];
+        for(const [id,title,test] of options){
             const items=rows.filter(test);
             if(id===selected)shown=items;
             const b=button('px-filter',title,()=>{
@@ -251,32 +423,36 @@
             });
             b.dataset.filter=id;b.setAttribute('aria-pressed',String(selected===id));
             const relevant=rows.filter(x=>!x.p.ended&&!x.p.done);
-            const unknown=relevant.length>0 && (id==='lower'?relevant.every(x=>!finite(x.s.gap)||x.p.missing):
+            const unknown=legacy&&relevant.length>0 && (id==='lower'?relevant.every(x=>!finite(x.s.gap)||x.p.missing):
                 id==='break' && relevant.every(x=>x.p.missing));
             b.append(node('b','',unknown&&!items.length?'—':items.length));tabs.append(b);
         }
-        shown.sort((a,b)=>Number(!!b.own.buy)-Number(!!a.own.buy)||priority[a.p.status]-priority[b.p.status]||
+        const weight=x=>legacy?priority[x.p.status]:
+            x.table.finished?6:x.kind==='both'?0:x.reduced?1:x.p.broken?2:x.kind==='v5'||x.kind==='seven'?3:4;
+        shown.sort((a,b)=>Number(!!b.own.buy)-Number(!!a.own.buy)||weight(a)-weight(b)||
             b.s.date.localeCompare(a.s.date)||Number(b.s.picked)-Number(a.s.picked)||a.s.code.localeCompare(b.s.code));
         const info=el('info');
         const unmeasured=shown.filter(x=>!finite(x.s.gap)).length;
         const waiting=shown.filter(x=>x.p.missing).length;
         const notes=[selected==='past'?'최근 신호의 종료 기록':selected==='mine'?'이 브라우저에 저장한 매수가 기준':'정기 신호일 종가 가정 · 계좌 연동 없음'];
         if(waiting)notes.push('시세 미확인 '+waiting+'건');
-        if(unmeasured)notes.push('이격 미집계 '+unmeasured+'건은 +3% 판정 제외');
+        if(legacy&&unmeasured)notes.push('이격 미집계 '+unmeasured+'건은 +3% 판정 제외');
+        if(!legacy)notes.push('날짜를 눌러 확인 · NXT 가능 종목만 장전 적용');
         info.textContent=notes.join(' · ');
         list.replaceChildren();
-        const first=Math.min(shown.length,Math.max(3,shown.filter(x=>x.own.buy||x.p.broken||x.p.review||x.p.status==='last').length));
+        const first=Math.min(shown.length,Math.max(3,shown.filter(x=>x.own.buy||x.p.broken||(legacy?x.p.review:x.reduced||x.kind==='both')||x.p.status==='last').length));
         for(const x of shown.slice(0,all?shown.length:first)){
-            const a=card(x);
+            const a=legacy?card(x):calendarCard(x,now);
             if(open.has(a.id))a.querySelector('details').open=true;
             list.append(a);
         }
         if(!shown.length){
             const empty=stale?'최신 정기판을 새로고침해 주세요.':selected==='mine'?'전체에서 매수가를 입력하고 내 종목으로 저장하세요.':
-                selected==='lower'?'현재 확인된 +3% 조정 후보가 없습니다.':selected==='break'?'현재 확인된 5일선 이탈이 없습니다.':
+                selected==='both'?'이 기간에 확인된 공통 선정이 없습니다.':
+                selected==='lower'?(legacy?'현재 확인된 +3% 조정 후보가 없습니다.':'다음 매도일에 확인된 약세 조정 종목이 없습니다.'):selected==='break'?'현재 확인된 5일선 이탈이 없습니다.':
                 selected==='past'?'종료한 기록이 없습니다.':'최근 5거래일 안에 확인할 정기 신호가 없습니다.';
             list.append(node('p','px-empty',empty));
-            if((selected==='lower'||selected==='break')&&rows.some(x=>x.p.missing||selected==='lower'&&!finite(x.s.gap))){
+            if((selected==='lower'||selected==='break')&&rows.some(x=>x.p.missing||legacy&&selected==='lower'&&!finite(x.s.gap))){
                 info.textContent='자료가 부족한 종목은 전체에서 확인하세요.';
             }
         }
@@ -284,6 +460,25 @@
         more.hidden=shown.length<=first;
         more.textContent=all?'접기':'나머지 '+(shown.length-first)+'건 보기';
     }
+    const changeDate=()=>{
+        pickedDays.clear();pendingDate=true;all=false;el('feedback').textContent='';draw();
+    };
+    el('date').onchange=changeDate;
+    el('mode').onchange=changeDate;
+    document.addEventListener('pink-exit-refresh',()=>{
+        if(!root.querySelector('input:focus'))draw();
+    });
+    document.addEventListener('pink-exit-day',e=>{
+        const d=e.detail;
+        if(![...el('date').options].some(o=>o.value===d)){
+            el('feedback').textContent='선택한 신호일은 최근 10거래일 범위에 없습니다.';
+        }else{
+            el('date').value=d;
+            changeDate();
+        }
+        root.scrollIntoView({block:'start'});
+        el('date').focus({preventScroll:true});
+    });
     const jump=el('jump');
     if(jump)jump.onclick=()=>{
         root.scrollIntoView({block:'start'});
@@ -297,7 +492,7 @@
     el('more').onclick=()=>{all=!all;draw();};
     const refresh=()=>{
         if(document.hidden || root.contains(document.activeElement)&&document.activeElement.matches('input'))return;
-        if(priorClock!==phase(clock()))draw();
+        if(priorClock!==phase(clock())){pickedDays.clear();draw();}
     };
     document.addEventListener('visibilitychange',refresh);
     window.addEventListener('pageshow',refresh);

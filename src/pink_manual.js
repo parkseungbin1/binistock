@@ -121,6 +121,21 @@
         return {seven,v5,common:seven.filter(r=>v5.includes(r)).map(r=>r.code),reasons,pending};
     }
     const fields={condition:'내 조건식',closing:'AI 종가',swing:'AI 스윙',breakout:'돌파',pullback:'눌림'};
+    // 순위 비교와 같은 정기 시각·순서를 사용한다. 두 목록이 겹쳐도 매도표는 한 개다.
+    function exitRanks(days,latest,now){
+        const result=new Map();
+        for(const day of rankDates(days,latest,now)){
+            const a=compareRanks(day.rows);
+            if(a.invalid)continue;
+            for(const r of day.rows){
+                const seven=a.seven.indexOf(r)+1,v5=a.v5.indexOf(r)+1;
+                const kind=a.pending?'pending':seven&&v5?'both':seven?'seven':v5?'v5':'outside';
+                result.set(day.date+'-'+r.code,{date:day.date,code:r.code,name:r.name||r.code,
+                    picked:r.picked===true,kind,seven,v5});
+            }
+        }
+        return result;
+    }
     function signalText(entry,confirmed) {
         const values=['분홍봉'];
         // 지난 조건식 기록의 참 값은 저장 당시 AI 종가 포착을 뜻한다. 점수는 추정하지 않는다.
@@ -208,7 +223,7 @@
         return result;
     }
     if (typeof document === 'undefined') {
-        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals,compareRanks,rankDates,homeSummary,planSources};
+        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals,compareRanks,exitRanks,rankDates,homeSummary,planSources};
         return;
     }
 
@@ -281,6 +296,7 @@
     const pr=id=>document.getElementById('pr-'+id);
     const snapshots=JSON.parse(document.getElementById('pink-rank-data')?.textContent||'[]');
     let savedDate='';
+    window.getPinkExitRanks=now=>exitRanks(snapshots,current,now);
     function rankCell(r,i,isSeven,shared){
         const cell=node('div','pr-cell'+(shared?' pr-common':''));
         const top=node('div','pr-order');
@@ -306,6 +322,8 @@
         pr('why').hidden=true;
         pr('count').textContent='';
         picker.hidden=!d;
+        const exit=pr('exit');
+        if(exit)exit.hidden=true;
         if(!d){
             pr('state').textContent=current?.preview?'미리보기 제외 · 정기 기록 없음':'정기 조회 대기';
             return;
@@ -345,6 +363,11 @@
         }
         pr('more').textContent='종목별 순위와 제외 이유 · '+d.rows.length+'개';
         pr('why').hidden=!d.rows.length;
+        if(exit && d.rows.length){
+            exit.hidden=false;
+            exit.textContent=d.date.slice(5).replace('-','.')+' 신호 · 날짜별 매도표 보기 ↓';
+            exit.onclick=()=>document.dispatchEvent(new CustomEvent('pink-exit-day',{detail:d.date}));
+        }
     }
     if(pr('date'))pr('date').onchange=()=>{
         const latest=rankDates(snapshots,current,kst())[0];
@@ -551,6 +574,7 @@
             if(!current || day.date>current.date || (day.date===current.date &&
                 ((!day.preview && current.preview) || (Boolean(day.preview)===Boolean(current.preview) && day.time>current.time)))){
                 current=day;savedDate='';draw();
+                document.dispatchEvent(new Event('pink-exit-refresh'));
             }
             el('feedback').textContent=force?'확인 '+kst().slice(11,16):'';
         }catch(_){el('feedback').textContent='갱신 실패 · 조회 날짜 확인';}

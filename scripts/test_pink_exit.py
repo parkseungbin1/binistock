@@ -25,6 +25,18 @@ def day(date='2026-12-29', **extra):
 
 
 class ExitPanel(unittest.TestCase):
+    def test_dated_exit_modes_are_isolated_from_buy_cards(self):
+        items = [day()]
+        p = pink_exit.snapshot(items, clock('2027-01-02T14:00'))
+        html = BeautifulSoup(render(dict(days=items), exit_data=p), 'html.parser')
+        self.assertEqual([v.get('value') for v in html.select('#px-mode option')], ['base', 'nx', 'am', 'legacy'])
+        self.assertEqual(len(html.select('#pink-exit select#px-date[aria-label]')), 1)
+        self.assertEqual(len(html.select('#pr-exit[aria-controls="pink-exit"]')), 1)
+        self.assertFalse(html.select('#pink-exit .rec-card, #pink-exit [data-code]'))
+        self.assertNotIn('숨김', str(html.select_one('#pink-exit-data')))
+        self.assertIn('09:30', html.select_one('#px-guide').get_text())
+
+
     def test_regular_days_holiday_and_empty_view(self):
         seed=pink_exit.snapshot([day(), day('2026-12-30',preview=True)], clock('2027-01-01T12:33'))
         self.assertEqual(seed['asof'],'2026-12-30')

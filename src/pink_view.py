@@ -142,6 +142,7 @@ def rank_panel(days):
       <div class="pr-caption"><span id="pr-state" role="status">정기 조회 대기</span><strong id="pr-count"></strong></div>
       <div id="pr-grid"></div>
       <div id="pr-signals"></div>
+      <button id="pr-exit" type="button" aria-controls="pink-exit" hidden>날짜별 매도표 보기 ↓</button>
       <details class="pk-fold" id="pr-why" hidden><summary id="pr-more">종목별 선정 이유</summary><div id="pr-reasons"></div></details>
       <details class="pk-fold" id="pr-guide"><summary>순위 기준과 2중·3중 컨펌 읽는 법</summary>
         <p><b>3중 컨펌</b>은 분홍봉, 내 조건식, AI 종가처럼 세 명단에 함께 잡힌 경우입니다. 분홍봉과 내 조건식 두 곳에만 잡히면 <b>2중 컨펌</b>입니다. 같은 날의 명단을 기준으로 하며 조회 시각은 다를 수 있습니다.</p>
@@ -291,14 +292,26 @@ def exit_panel(data):
         <button type="button" id="px-help" aria-controls="px-guide" aria-expanded="false">매도 기준</button>
       </div>
       <div id="px-guide" hidden>
+        <p>매수 다음 거래일부터 5거래일을 셉니다. 첫 기준은 신호일 정규장 종가입니다. 실제 매수가를 저장하면 모든 날짜의 목표가를 다시 계산합니다.</p>
         <ol>
-          <li>정기 신호일 종가에 샀다고 가정합니다. 매수일은 0일, 다음 거래일부터 최대 5거래일입니다. 실제 단가를 입력하면 목표가를 다시 계산합니다.</li>
-          <li>기본은 +4%입니다. 신호 당시 평균가 이격이 +3% 이상이고 첫날 정규장 고가가 목표가 미만이며 종가가 매수가보다 낮으면 ‘+3% 검토’에 표시합니다. 첫날 장전도 미도달했는지 확인하면 둘째 날부터 +3%를 표시합니다.</li>
-          <li>1~4일째 종가가 당일 포함 최근 5개 정규장 종가의 평균보다 낮으면 다음 장전까지 목표가를 시도한 뒤 정규장 시가에 잔량을 정리하는 기준입니다. 5일째 남은 수량은 종가 정리 기준입니다.</li>
+          <li><b>기본</b>은 장전과 정규장 모두 첫날 +4%입니다. 2~5일째는 전일 종가가 매수가보다 낮을 때에만 공통·7조건 단독은 +2%, V5 단독은 +3%입니다. 매수가 이상으로 회복하면 +4%로 돌아갑니다. 두 순위 밖은 +4% 비교용입니다.</li>
+          <li><b>장전 +10% · 09:30 판단</b>은 매일 장전 +10%, 정규장 +4%입니다. 09:30 직전 가격이 매수가 미만일 때만 09:30부터 마감까지 +3%로 바꾸는 기준입니다. 이 가격은 직접 확인하세요.</li>
+          <li><b>장전 +10% · 오전만</b>은 매일 장전 +10%, 정규장은 09:30 전까지 +4%입니다. 전날 종가가 매수가 미만이면 다음 날 정규장만 +3%입니다. 미체결 주문을 걷고 다음 거래일에 다시 확인합니다.</li>
+          <li><b>기존 기준</b>은 신호 평균가 이격 +3% 이상, 첫날 정규장 +4% 미도달과 종가 하락, 장전 미도달 확인 후 둘째 날부터 +3%입니다. 1~4일째 종가가 5일선을 이탈하면 다음 장전 후 정규장 시가에 남은 수량을 확인합니다.</li>
         </ol>
-        <p>호가에 맞춰 올린 비용 전 가격입니다. 정규장 고가 도달만으로 매도 완료를 판정하지 않습니다. NXT 장전과 주문 체결은 직접 확인하세요.</p>
-        <p>신호·시세는 정기 배포 때 갱신됩니다. ‘내 종목’과 매수가는 이 브라우저에만 저장되며 다른 기기에 전송되지 않습니다.</p>
+        <p>장전은 NXT 거래 가능일의 08:00~08:50만 해당합니다. 그 외에는 정규장만 보세요. 오전 주문과 09:30 판단은 지연 개장일에 적용하지 않습니다. 마지막 날 남은 수량은 종가 정리 가정입니다.</p>
+        <p>비용을 빼기 전 호가로 올림합니다. 고가 도달로 체결을 확정하지 않습니다. 기록은 정기 배포 때 갱신되며 매수가와 완료 표시는 이 기기에만 저장됩니다.</p>
       </div>
+      <div class="px-choices">
+        <label>신호일<select id="px-date" aria-label="매도표에서 볼 신호일"><option value="">모든 신호일</option></select></label>
+        <label>매도 방식<select id="px-mode" aria-label="매도 목표 계산 방식">
+          <option value="base">기본 · 전일 종가 기준</option>
+          <option value="nx">장전 +10% · 09:30 판단</option>
+          <option value="am">장전 +10% · 오전만</option>
+          <option value="legacy">기존 기준 · 이격과 5일선</option>
+        </select></label>
+      </div>
+      <p class="px-rule" id="px-rule"></p>
       <div id="px-tabs" role="group" aria-label="확인할 매도 조건"></div>
       <p class="px-caption" id="px-info"></p>
       <div id="px-list"></div>
