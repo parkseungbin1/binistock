@@ -627,7 +627,8 @@ if(sameDay){
  for(const n of selectedPink){
   const id=pinkCode(n),tag=t($('.pk-name b',n));
   const sources= ['closing','condition'].filter(key=>$$('.rec-card[data-code]',tracks[key]).some(item=>item.dataset.code===id));
-  const b=btn('todayMatch','분홍봉 근거 보기','<b>'+esc(t($('.pk-name a',n)))+'</b><span>'+esc(tag)+'</span><span>'+esc(sources.map(s=>names[s]).join(' · ')||'분홍봉 단독')+'</span>');
+  const label=sources.length?(1+sources.length)+'중 컨펌 · 분홍봉 + '+sources.map(s=>s==='closing'?'AI 종가':'내 조건식').join(' + '):'분홍봉 단독';
+  const b=btn('todayMatch','분홍봉 근거 보기','<b>'+esc(t($('.pk-name a',n)))+'</b><span>'+esc(tag)+'</span><span>'+esc(label)+'</span>');
   b.onclick=()=>{crossLayer.close();go('pink');jump(n,'center');highlight(n)};nameRows.append(b)
  }
  crossNotice.append(nameRows)
@@ -653,17 +654,19 @@ function showComparison(example){
   const tab=create('table','crossTable','<thead><tr><th scope="col">종목명</th><th scope="col">분홍봉 V5</th><th scope="col">종가 기록</th><th scope="col">내 조건식</th></tr></thead>');
   const body=create('tbody');tab.append(body);
   for(const row of rows){
-   const note=row.double===true?'<span class="recordPair">'+sharedIcon+'더블컨펌</span>':'';
-   const tr=create('tr','dataTr','<th scope="row">'+esc(row.name)+note+'</th><td>'+value(row.pink)+'</td><td>'+value(row.ai)+'</td><td>'+value(row.cond)+'</td>');tr.dataset.matchId=row.code;body.append(tr);
+   const sources=Number(row.pass!==null)+Number(row.cond!=null||row.double===true)+Number(row.ai!=null||row.double===true);
+   const note=sources>1?'<span class="recordPair">'+sharedIcon+sources+'중 컨펌</span>':'';
+   const ai=row.ai==null&&row.double===true?'포착':value(row.ai);
+   const tr=create('tr','dataTr','<th scope="row">'+esc(row.name)+note+'</th><td>'+value(row.pink)+'</td><td>'+ai+'</td><td>'+value(row.cond)+'</td>');tr.dataset.matchId=row.code;body.append(tr);
    if(displayReason&&row.why){tr.classList.add('hasWhy');body.append(create('tr','whyTr','<td colspan="4">제외 사유　'+esc(row.why)+'</td>'))}
   }
   return tab
  };
  block.append(head,tally);
  if(picks.length)block.append(tableFor(picks,false));
- block.append(create('p','crossExplain','더블컨펌은 당시 내 조건식 기록의 표시입니다. 분홍봉 가점은 없습니다.'));
+ block.append(create('p','crossExplain','분홍봉·AI 종가·내 조건식 중 함께 잡힌 명단 수입니다. 세 곳이면 3중 컨펌입니다. 분홍봉에 추가 점수는 없습니다.'));
  if(example.rows.some(r=>r.double&&r.ai==null)){
-  block.append(create('details','pairRules timeSources','<summary>더블컨펌인데 종가 기록이 빈 이유'+icon('down',16)+'</summary><p>AI 종가와 내 조건식의 저장 시각이 다를 수 있습니다. 두 기록에 남은 점수와 표시를 그대로 보여 줍니다. — 는 해당 기록에 점수가 없다는 뜻입니다.</p>'));
+  block.append(create('details','pairRules timeSources','<summary>종가 점수 대신 포착으로 표시된 이유'+icon('down',16)+'</summary><p>내 조건식 저장 당시 AI 종가에도 있던 종목입니다. 따로 저장한 AI 종가 명단에는 점수가 남지 않아 포착으로 표시했습니다. 두 명단의 저장 시각은 다를 수 있습니다.</p>'));
  }
  for(const [label,rows,reason] of [['분홍봉 제외 사유',rejected,true],['분홍봉에 없던 종가·조건식 종목',others,false]]){
   if(!rows.length)continue;
@@ -754,7 +757,7 @@ function showPairs(wanted=''){
   const cond=signal('condition'),ai=signal('closing'),swing=signal('swing'),pink=signal('pink'),breakout=signal('breakout');
   const tags=p.items.map(r=>$$('.rec-tag',r.node).map(t).join(' ')).join(' ');
   const dc=/더블컨펌/.test(tags),plus=/종가더블컨펌|스윙더블컨펌/.test(tags);
-  const title=dc?'더블컨펌':pink?'분홍봉 통과':'함께 포착';
+  const title=pink?new Set(p.items.map(r=>r.key)).size+'중 컨펌':dc?'더블컨펌':'함께 포착';
   const line=create('section','pairCard','<div class="pairStock"><h3>'+esc(p.name)+'</h3><small>'+esc(p.id)+'</small><span>'+esc(title)+'</span></div>');
   for(const entry of p.items){
    const button=btn('pairChoice',p.name+' '+sourceLabels[entry.key]+' 카드 보기','<span>'+esc(sourceLabels[entry.key])+'</span><b>'+esc(entry.label||'점수 미표시')+'</b>'+icon('right',16));

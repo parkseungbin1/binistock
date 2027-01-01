@@ -11,6 +11,25 @@ from src.today_picks import build_today_plan, render_today_box_html
 
 
 class ManualSection(unittest.TestCase):
+    def test_regular_ranking_data_is_separate_and_public(self):
+        row = dict(code='000111',name='가</script>나',picked=False,price=1000,score=1,
+                   turn=23.6,r5=-2,arr='정배열',over15=12.7,th_ret=2.2,amt_eok=900,
+                   flow='둘다',k_alert=False,cap=7800,chg=5,secret='비공개',qty=997733)
+        regular = dict(date='2026-12-29',time='15:08:55',rows=[row])
+        preview = dict(date='2026-12-30',time='16:07:22',preview=True,rows=[dict(row,score=4)])
+        doc = BeautifulSoup(render(dict(days=[preview,regular])), 'html.parser')
+        self.assertIsNotNone(doc.select_one('#pink-ranks'))
+        self.assertEqual(len(doc.select('#pr-date')),1)
+        days = json.loads(doc.select_one('#pink-rank-data').string)
+        self.assertEqual([d['date'] for d in days], [regular['date']])
+        r = days[0]['rows'][0]
+        self.assertEqual((r['r5'], r['k_alert'], r['name']),(-2,False,'가</script>나'))
+        self.assertFalse({'qty','secret','amount','seed'} & r.keys())
+        self.assertFalse(doc.select('#pink-ranks .rec-card, #pink-ranks [data-code]'))
+        self.assertIn('내 조건식',doc.get_text())
+        self.assertIn('AI 종가',doc.get_text())
+        self.assertIsNotNone(BeautifulSoup(render({}),'html.parser').select_one('#pink-ranks'))
+
     def test_pink_sources_allowlist_and_date(self):
         c = dict(code='000101', score=97, tags=['👑종가더블컨펌'], private='공개금지')
         def pack(closing_date='2027-01-04', hts_time='2027-01-04 15:05:30'):

@@ -1,7 +1,7 @@
 // node --test scripts/test_pink_manual.cjs
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const {review, session, target, measureText, firstPicks, matchSignals, priorSignals} = require('../src/pink_manual.js');
+const {review, session, target, measureText, firstPicks, matchSignals, priorSignals, compareRanks, rankDates} = require('../src/pink_manual.js');
 const row = (code, changes = {}) => ({code, name:code, picked:false, manual:{
     price:11000, turnover:3000000, chg:10, high:-10, over15:8, avg:10900,
     gap:100*(11000/10900-1), at:'1507', alert:false, nxt:true, ...changes
@@ -18,12 +18,56 @@ const history=[{date:'2026-12-29',time:'15:08',rows:[
     {code:'000101',pass:true,pink:3,cond:97,ai:null,double:true},
     {code:'000102',pass:true,pink:2,cond:88,ai:82,double:false},
     {code:'000103',pass:false,pink:1,cond:90,ai:80,double:true}]}];
+const candidate=(code,changes={})=>({code,name:code,price:10000,chg:8,cap:5100,amt_eok:800,turn:16,
+    flow:'외인만',th_ret:3,arr:'혼합',over15:9,k_alert:false,r5:11,picked:false,score:1,...changes});
+test('7조건은 V5 점수 밖에서도 독립 선정, V5는 발송 순서 보존, 교집합은 두 상위 명단만',()=>{
+    const rows=[candidate('000101',{picked:true,score:4,turn:40}),candidate('000102',{picked:true,score:3}),
+        candidate('000103',{score:0,th_ret:5}),candidate('000104',{th_ret:2.5})];
+    const copy=JSON.stringify(rows);
+    const a=compareRanks(rows);
+    assert.deepEqual(a.seven.map(r=>r.code),['000103','000102']);
+    assert.deepEqual(a.v5.map(r=>r.code),['000101','000102']);
+    assert.deepEqual(a.common,['000102']);
+    assert.match(a.reasons.get('000101'),/40%/);
+    assert.match(a.reasons.get('000104'),/순위 밖/);
+    assert.equal(JSON.stringify(rows),copy);
+    assert.deepEqual(compareRanks([]).common,[]);
+    assert.deepEqual(compareRanks(rows.slice(0,1)).seven,[]);
+    assert.deepEqual(compareRanks([rows[1],rows[1]]).common,[]);
+});
+test('과거 일곱 조건의 경계와 자료 누락, 테마 동률은 당시 거래대금 오름차순',()=>{
+    const ok=candidate('000001',{chg:29.49,th_ret:2,r5:49.999,turn:39.99,k_alert:false});
+    assert.equal(compareRanks([ok]).seven.length,1);
+    for(const bad of [{chg:29.5},{th_ret:1.99},{flow:'둘다아님'},{flow:null},{over15:10},{turn:40},
+                     {r5:50},{k_alert:true},{k_alert:0},{k_alert:null},{r5:null},{r5:NaN},{price:0},{cap:2999}]){
+        assert.equal(compareRanks([{...ok,...bad}]).seven.length,0,JSON.stringify(bad));
+    }
+    assert.equal(compareRanks([{...ok,arr:'정배열',over15:88}]).seven.length,1);
+    const a=candidate('000002',{amt_eok:710,th_ret:2}), b=candidate('000003',{th_ret:7,r5:null,picked:true,score:5});
+    assert.deepEqual(compareRanks([ok,a]).seven.map(r=>r.code),['000002','000001']);
+    const absent=compareRanks([ok,a,b]);
+    assert.equal(absent.pending,true);
+    assert.equal(absent.seven.length,0);
+    assert.equal(absent.v5.length,1);
+    assert.equal(absent.common.length,0);
+});
+test('지난 정기 자료와 당일 갱신을 날짜별로 구분하고 미리보기와 미래 신호를 빼고 비교한다',()=>{
+    const older={...day,date:'2026-12-29',time:'15:08:55'}, previous={...older,date:'2026-12-28',time:'15:07:32'};
+    const preview={...day,preview:true,time:'16:12:00'}, future={...day,time:'15:15:30'};
+    assert.deepEqual(rankDates([previous,older,future],preview,now),[older,previous]);
+    assert.deepEqual(rankDates([older,preview],day,now),[day,older]);
+    const recent={...day,time:'15:09:59',rows:[candidate('000001')]};
+    assert.deepEqual(rankDates([day],recent,now),[recent]);
+    assert.deepEqual(rankDates([recent],day,now),[recent]);
+    assert.deepEqual(rankDates([],preview,now),[]);
+    assert.deepEqual(rankDates([older],{...day,time:'15:07:00'},now),[older]);
+});
 test('더블컨펌은 기존 가점 태그를 따라 한 번만 표시하고 V5는 건드리지 않는다',()=>{
     const before=JSON.stringify([day,feed]);
     const hit=code=>matchSignals(day,code,now,feed,[]);
-    assert.deepEqual(hit('000101'),{label:'종가 더블컨펌',double:true,values:['내 조건식 97점','AI 종가 92점','AI 스윙 82점']});
-    assert.equal(hit('000103').label,'스윙 더블컨펌');
-    assert.deepEqual(hit('000102'),{label:'동시 포착',double:false,values:['내 조건식 71점','돌파 83점','눌림 0점']});
+    assert.deepEqual(hit('000101'),{label:'4중 컨펌',double:true,pair:'내 조건식 + AI 종가',values:['분홍봉','내 조건식 97점','AI 종가 92점','AI 스윙 82점']});
+    assert.equal(hit('000103').pair,'내 조건식 + AI 스윙');
+    assert.deepEqual(hit('000102'),{label:'4중 컨펌',double:false,pair:'',values:['분홍봉','내 조건식 71점','돌파 83점','눌림 0점']});
     assert.equal(hit('000104').double,false);
     assert.equal(hit('000105').double,false);
     assert.equal(JSON.stringify([day,feed]),before);
@@ -38,7 +82,13 @@ test('이전 날짜, 갱신 전, 미래, 미리보기, 잘못된 코드에서 �
 test('지난 정기 기록은 저장된 표시를 따르고 미보관 점수와 탈락 종목은 추가하지 않는다',()=>{
     const d={...day,date:history[0].date,time:'15:08:43'};
     const hit=c=>matchSignals(d,c,now,feed,history);
-    assert.deepEqual(hit('000101'),{label:'더블컨펌 기록',double:true,values:['내 조건식 97점']});
+    assert.deepEqual(hit('000101'),{label:'3중 컨펌',double:true,pair:'내 조건식 + AI 종가',values:['분홍봉','내 조건식 97점','AI 종가 점수 미보관']});
+    assert.equal(hit('000102').label,'3중 컨펌');
+    assert.deepEqual(matchSignals(d,'000102',now,feed,[{...history[0],rows:[{code:'000102',pink:3,cond:71,double:false}]}]),
+        {label:'2중 컨펌',double:false,pair:'',values:['분홍봉','내 조건식 71점']});
+    const confirmed=matchSignals(d,'000102',now,feed,[{...history[0],rows:[{code:'000102',pink:3,cond:97,ai:87,double:true}]}]);
+    assert.equal(confirmed.label,'3중 컨펌');
+    assert.equal(confirmed.values.filter(s=>s.includes('종가')).length,1);
     assert.equal(hit('000102').double,false);
     assert.equal(matchSignals({...d,preview:true},'000101',now,feed,history),null);
     assert.equal(matchSignals({...d,time:'15:09:36'},'000101',now,feed,history),null);

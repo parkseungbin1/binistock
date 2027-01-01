@@ -108,6 +108,53 @@ def render_pink_sources(now, closing_date, hts_at, closing, condition, swing, br
     return f'<script type="application/json" id="pink-sources">{payload}</script>'
 
 
+def rank_panel(days):
+    """정기 신호의 공개 항목만 비교한다. 복원한 값은 같은 시각·코드·가격에만 연결한다."""
+    try:
+        archive = json.loads((HERE.parent / 'data' / 'pink_rank_history.json').read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        archive = {}
+    records = []
+    for day in days[:20]:
+        if day.get('preview'):
+            continue
+        saved = archive.get(day['date'], {})
+        rows = []
+        for row in day['rows']:
+            item = {k: row.get(k) for k in ('code', 'name', 'price', 'chg', 'score', 'picked', 'reason', 'cap',
+                    'amt_eok', 'th_ret', 'flow', 'arr', 'over15', 'turn', 'r5', 'k_alert')}
+            old = saved.get('rows', {}).get(row['code'])
+            if (old and saved.get('time') == day['time'] and old['price'] == item['price']
+                    and item['r5'] is None and old['base_close'] > 0):
+                for k in ('arr', 'over15', 'turn', 'k_alert'):
+                    if item[k] is None:
+                        item[k] = old[k]
+                item['r5'] = (item['price'] / old['base_close'] - 1) * 100
+                item['restored'] = True
+            rows.append(item)
+        records.append(dict(date=day['date'], time=day['time'], rows=rows))
+    payload = json.dumps(records, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    return f"""<div class="pr" id="pink-ranks" role="region" aria-labelledby="pr-title">
+      <div class="pr-head">
+        <h3 id="pr-title">분홍봉 순위 비교</h3>
+        <select id="pr-date" aria-label="순위를 비교할 정기 신호 날짜와 시각" hidden></select>
+      </div>
+      <div class="pr-caption"><span id="pr-state" role="status">정기 조회 대기</span><strong id="pr-count"></strong></div>
+      <div id="pr-grid"></div>
+      <div id="pr-signals"></div>
+      <details class="pk-fold" id="pr-why" hidden><summary id="pr-more">종목별 선정 이유</summary><div id="pr-reasons"></div></details>
+      <details class="pk-fold" id="pr-guide"><summary>순위 기준과 2중·3중 컨펌 읽는 법</summary>
+        <p><b>3중 컨펌</b>은 분홍봉, 내 조건식, AI 종가처럼 세 명단에 함께 잡힌 경우입니다. 분홍봉과 내 조건식 두 곳에만 잡히면 <b>2중 컨펌</b>입니다. 같은 날의 명단을 기준으로 하며 조회 시각은 다를 수 있습니다.</p>
+        <p><b>공통 선정</b>은 같은 정기 조회에서 과거 7조건과 V5 모두 2위 안에 든 종목입니다. 점수를 더하거나 매수 비중을 늘리지 않습니다.</p>
+        <p>7조건과 V5가 겹쳐도 분홍봉은 한 곳으로만 셉니다. ‘점수 미보관’은 포착 기록은 있지만 해당 명단에 점수가 남지 않았다는 뜻입니다.</p>
+        <p><b>과거 7조건</b>은 시총 3천억 원 이상 분홍봉에서 고릅니다. 당일 상승률 29.5% 미만, 같은 테마의 다른 종목 +2% 이상, 외국인이나 기관 순매수가 필요합니다. 정배열이 아니면서 위쪽 매물 비중이 10% 이상이면 제외합니다.</p>
+        <p>거래대금이 시가총액의 40% 미만, 최근 5거래일 상승률이 50% 미만이고 7일 시장경보가 없어야 합니다. 테마 상승률이 높은 순, 같으면 거래대금이 작은 순입니다.</p>
+        <p><b>V5</b>는 필수 조건 통과 후 2점 이상에서 점수와 테마 상승률 순으로 선정된 기존 알림 순위입니다. 수동 매수 검토 1위와는 기준이 다릅니다.</p>
+        <p><b>동시 포착</b>은 같은 날 분홍봉과 다른 명단에 함께 오른 경우입니다. <b>더블컨펌</b>은 내 조건식과 AI 종가 또는 AI 스윙이 겹쳐 따로 표시된 경우입니다. 지난 더블컨펌 기록은 내 조건식 저장 당시 AI 종가와 겹쳤다는 뜻입니다.</p>
+      </details>
+    </div><script type="application/json" id="pink-rank-data">{payload}</script>"""
+
+
 def manual_panel(day):
     """공개 신호 중 매수 전 검토에 필요한 값만 기존 V5 목록과 분리한다."""
     seed = {}
@@ -133,7 +180,7 @@ def manual_panel(day):
       <details class="pk-fold" id="pm-all" hidden><summary id="pm-count">검색 종목 지표</summary><div id="pm-rows"></div></details>
       <details class="pk-fold" id="pm-guide"><summary>더블컨펌 · 매수 기준과 +4% 매도가 계산</summary>
         <p>내 조건식과 AI 종가 또는 스윙이 겹치면 조건식 계산에 4점이 한 번 반영됩니다. 점수 상한과 관망 기준은 그대로 적용됩니다. 돌파·눌림은 동시 포착으로 표시합니다.</p>
-        <p>분홍봉의 V5 점수와 수동 순위는 바뀌지 않습니다. 지난 더블컨펌은 조건식에 저장된 기록입니다. 각 명단의 조회 시각은 다를 수 있습니다.</p>
+        <p>분홍봉과 다른 명단에 함께 뜨면 동시 포착입니다. 지난 더블컨펌 기록은 내 조건식과 AI 종가가 조건식 저장 당시 겹쳤다는 뜻입니다. 분홍봉 순위와 점수는 바뀌지 않습니다.</p>
         <ol>
           <li>분홍봉 찾기 전체에서 당일 NXT 장전 거래가 확인된 종목을 봅니다. 직전 7일 경보와 +29.5% 이상 급등은 제외합니다. V5 통과 여부와 별개입니다.</li>
           <li>직전 최대 249거래일 고가보다 5% 이상 낮은 후보 중 상승률 1위를 고릅니다. 같으면 거래대금이 큰 순, 종목코드 오름차순입니다.</li>
@@ -265,7 +312,7 @@ def exit_panel(data):
 def render(data, exit_data=None):
     days = data.get('days') or []
     if not days:
-        return f'<section class="pk"><h2>분홍봉 찾기</h2><p>아직 표시할 정기 조회 기록이 없습니다.</p>{manual_panel(None)}{exit_panel(exit_data)}</section>'
+        return f'<section class="pk"><h2>분홍봉 찾기</h2><p>아직 표시할 정기 조회 기록이 없습니다.</p>{rank_panel([])}{manual_panel(None)}{exit_panel(exit_data)}</section>'
     d = days[0]
     date = datetime.strptime(d['date'],'%Y-%m-%d').date()
     today = datetime.now(KST).date()
@@ -284,6 +331,7 @@ def render(data, exit_data=None):
     <p class="pk-note">{notice} 자동 주문 없음.
       <button id="px-jump" type="button" aria-controls="pink-exit">매도 확인 ↓</button></p>
     <div class="pk-stats"><span>검색 <b>{len(d['rows'])}</b></span><span>V5 통과 <b>{len(picked)}</b></span><span>V5 제외 <b>{len(out)}</b></span></div>
+    {rank_panel(days)}
     {manual_panel(d)}
     {exit_panel(exit_data)}
     <div class="pk-grid"><div class="pk-main">

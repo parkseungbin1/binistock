@@ -2,6 +2,7 @@
 (() => {
     'use strict';
     const finite = Number.isFinite;
+    const pct=(n,signed=true)=>finite(n)?(signed && n>0?'+':'')+n.toFixed(2)+'%':'—';
     const stamp = /^15:0[89]:[0-5]\d$|^15:[12]\d:[0-5]\d$/;
     function session(day, now) {
         if (!day) return 'wait';
@@ -71,13 +72,65 @@
         result.rows=[...shown.values()];
         return result;
     }
+    function rankDates(days,latest,now) {
+        const byDate=new Map();
+        for(const d of [...days,latest]){
+            if(!d || !/^\d{4}-\d\d-\d\d$/.test(d.date) || !/^\d\d:\d\d:\d\d$/.test(d.time) ||
+               !Array.isArray(d.rows) || ['wait','preview'].includes(session(d,now)))continue;
+            if(!byDate.has(d.date) || byDate.get(d.date).time<d.time)byDate.set(d.date,d);
+        }
+        return [...byDate.values()].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);
+    }
+    function sevenRule(r){
+        if(finite(r.cap)&&r.cap<3000)return '시총 3천억 원 미만';
+        if(finite(r.chg)&&r.chg>=29.5)return '당일 +29.5% 이상';
+        if(finite(r.th_ret)&&r.th_ret<2)return '테마 +2% 미만';
+        if(r.flow==='둘다아님')return '외국인·기관 순매수 없음';
+        if(['혼합','역배열','na'].includes(r.arr)&&finite(r.over15)&&r.over15>=10)
+            return '비정배열 · 위쪽 매물 10% 이상';
+        if(finite(r.turn)&&r.turn>=40)return '거래대금 / 시총 '+r.turn.toFixed(1)+'% · 40% 이상';
+        if(finite(r.r5)&&r.r5>=50)return '5일 등락 '+pct(r.r5)+' · +50% 이상';
+        if(r.k_alert===true)return '최근 7일 시장경보';
+        // 원본 7조건은 테마·수급·시장경보 확인이 안 된 종목을 선정하지 않는다.
+        if(!finite(r.th_ret))return '테마 미확인';
+        if(!['둘다','외인만','기관만'].includes(r.flow))return '수급 미확인';
+        if(r.k_alert!==false)return '시장경보 미확인';
+        if(!finite(r.r5))return '보류 · 5일 등락 미확인';
+        if(!finite(r.turn)||r.turn<0||!finite(r.amt_eok)||r.amt_eok<=0)return '보류 · 거래대금 미확인';
+        if(!finite(r.price)||r.price<=0||!finite(r.chg)||!finite(r.cap))return '보류 · 시세 미확인';
+        if(r.arr!=='정배열'&&(!finite(r.over15)||r.over15<0||r.over15>=10))return '보류 · 매물 또는 배열 미확인';
+        return '';
+    }
+    function compareRanks(rows){
+        const reasons=new Map(), validCode=r=>r&&/^[0-9A-Z]{6}$/.test(r.code);
+        const invalid=!rows.every(validCode)||new Set(rows.map(r=>r.code)).size!==rows.length;
+        if(invalid)return {seven:[],v5:[],common:[],reasons,pending:true,invalid:true};
+        // 공개 파일은 발송한 V5 1·2위를 먼저 저장한다. 이후 정렬은 별도의 후보 배열에서만 한다.
+        const v5=rows.filter(r=>r.picked===true).slice(0,2);
+        const pool=[];
+        let pending=false;
+        for(const r of rows){
+            const reason=sevenRule(r);
+            if(reason)reasons.set(r.code,reason);
+            else pool.push(r);
+            if(reason.startsWith('보류'))pending=true;
+        }
+        pool.sort((a,b)=>b.th_ret-a.th_ret || a.amt_eok-b.amt_eok || a.code.localeCompare(b.code));
+        const seven=pending?[]:pool.slice(0,2);
+        for(const r of pool)if(!seven.includes(r))reasons.set(r.code,pending?'자료 확인 대기':'상위 2종목 순위 밖');
+        return {seven,v5,common:seven.filter(r=>v5.includes(r)).map(r=>r.code),reasons,pending};
+    }
     const fields={condition:'내 조건식',closing:'AI 종가',swing:'AI 스윙',breakout:'돌파',pullback:'눌림'};
     function signalText(entry,confirmed) {
-        const values=Object.entries(fields).filter(([k])=>finite(entry[k])).map(([k,name])=>name+' '+entry[k]+'점');
-        if(!values.length)return null;
-        const label=confirmed===true?'더블컨펌 기록':confirmed==='closing'?'종가 더블컨펌':
-            confirmed==='swing'?'스윙 더블컨펌':'동시 포착';
-        return {label,double:Boolean(confirmed),values};
+        const values=['분홍봉'];
+        // 지난 조건식 기록의 참 값은 저장 당시 AI 종가 포착을 뜻한다. 점수는 추정하지 않는다.
+        for(const [k,name] of Object.entries(fields)){
+            if(finite(entry[k]))values.push(name+' '+entry[k]+'점');
+            else if(confirmed===true&&(k==='closing'||k==='condition'))values.push(name+' 점수 미보관');
+        }
+        if(values.length<2)return null;
+        const pair=confirmed?'내 조건식 + '+(confirmed==='swing'?'AI 스윙':'AI 종가'):'';
+        return {label:values.length+'중 컨펌',double:Boolean(confirmed),pair,values};
     }
     function stored(row) {
         return signalText({condition:row.cond,closing:row.ai},row.double===true);
@@ -110,7 +163,7 @@
         return rows.length?{date:past.date,rows}:null;
     }
     if (typeof document === 'undefined') {
-        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals};
+        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals,compareRanks,rankDates};
         return;
     }
 
@@ -120,7 +173,6 @@
     const feed='https://raw.githubusercontent.com/parkseungbin1/binistock/main/data/pink_signals.json';
     const kst=()=>new Date(Date.now()+9*3600000).toISOString();
     const won=n=>finite(n)?Math.round(n).toLocaleString('ko-KR')+'원':'—';
-    const pct=(n,signed=true)=>finite(n)?(signed && n>0?'+':'')+n.toFixed(2)+'%':'—';
     const node=(tag,cls,text)=>{
         const n=document.createElement(tag);
         if (cls) n.className=cls;
@@ -149,10 +201,15 @@
     let current=null, busy=false, last=0, previous='';
     const source=JSON.parse(document.getElementById('pink-sources')?.textContent||'{}');
     let history=[];
-    function signalLine(match){
+    function signalLine(match,brief=false){
         const line=node('span','ps-line');
-        line.append(node('strong',match.double?'ps-double':'ps-also',match.label));
+        line.append(node('strong',match.values.length>=3?'ps-double':'ps-also',match.label));
         for(const text of match.values)line.append(node('span','ps-score',text));
+        if(match.pair){
+            line.title='조건식 더블컨펌 · '+match.pair;
+            if(!brief && !match.values.some(s=>s.includes('미보관')))
+                line.append(node('span','ps-pair','조건식 더블컨펌 · '+match.pair));
+        }
         for(const text of match.watch||[])line.append(node('span','ps-watch',text));
         return line;
     }
@@ -163,10 +220,8 @@
     function showPrior(box,now){
         const past=priorSignals(current,now,history);
         if(!past)return;
-        const matched=past.rows.filter(r=>r.double===true);
         const fold=node('details','ps-past');
-        const title=matched.length?'더블컨펌 · '+(matched[0].name||matched[0].code)+
-            (matched.length>1?' 외 '+(matched.length-1)+'개':''):'동시 포착 '+past.rows.length+'개';
+        const title='함께 포착된 종목 '+past.rows.length+'개';
         const summary=node('summary','',past.date.replaceAll('-','.')+' 정기 기록 · '+title);
         summary.setAttribute('aria-label',summary.textContent+' 상세');
         fold.append(summary);
@@ -175,9 +230,82 @@
             line.append(node('b','',(r.name||r.code)+(finite(r.pink)?' · V5 '+r.pink+'점':'')),signalLine(stored(r)));
             fold.append(line);
         }
-        fold.append(node('p','ps-note','V5 통과 종목만 대조했습니다. 더블컨펌은 내 조건식에 저장된 표시이며, 남아 있는 점수만 보여줍니다.'));
+        fold.append(node('p','ps-note','V5 통과 종목 기준입니다. 조건식 저장 당시 AI 종가에 함께 잡혔다면 종가 점수가 남지 않아도 한 곳으로 셉니다.'));
         box.append(fold);
     }
+    const pr=id=>document.getElementById('pr-'+id);
+    const snapshots=JSON.parse(document.getElementById('pink-rank-data')?.textContent||'[]');
+    let savedDate='';
+    function rankCell(r,i,isSeven,shared){
+        const cell=node('div','pr-cell'+(shared?' pr-common':''));
+        const top=node('div','pr-order');
+        top.append(node('b','',i+'위'));
+        if(shared)top.append(node('span','pr-both','✓ 공통'));
+        cell.append(top);
+        if(!r){
+            cell.classList.add('pr-blank');
+            cell.append(node('span','','선정 없음'));
+            return cell;
+        }
+        cell.dataset.rankCode=r.code;
+        cell.append(stock(r),node('span','pr-value',isSeven?'테마 '+pct(r.th_ret):'V5 '+(finite(r.score)?r.score+'점':'점수 미확인')));
+        return cell;
+    }
+    function drawRanks(now){
+        const picker=pr('date');
+        if(!picker)return;
+        const days=rankDates(snapshots,current,now);
+        const d=days.find(day=>day.date===savedDate)||days[0];
+        const grid=pr('grid'),signals=pr('signals'),reasons=pr('reasons');
+        for(const box of [picker,grid,signals,reasons])box.replaceChildren();
+        pr('why').hidden=true;
+        pr('count').textContent='';
+        picker.hidden=!d;
+        if(!d){
+            pr('state').textContent=current?.preview?'미리보기 제외 · 정기 기록 없음':'정기 조회 대기';
+            return;
+        }
+        for(const item of days)picker.add(new Option(item.date.replaceAll('-','.')+' · '+item.time.slice(0,5),item.date));
+        picker.value=d.date;
+        const a=compareRanks(d.rows);
+        const state=session(d,now);
+        const period=state==='live'?'오늘 정기 신호':state==='closed'?'오늘 장 마감':'지난 정기 기록';
+        pr('state').textContent=period+(d.rows.some(r=>r.restored===true)?' · 5일 등락 복원':'');
+        if(a.invalid){pr('count').textContent='종목코드 확인 필요';return;}
+        pr('count').textContent=a.pending?'7조건 자료 미확인':'공통 선정 '+a.common.length+'개';
+        grid.append(node('strong','pr-label','과거 7조건'),node('strong','pr-label','V5'));
+        for(let i=0;i<2;i++){
+            const old=a.seven[i],v=a.v5[i];
+            if(i && !old && !v)break;
+            if(a.pending)grid.append(node('div','pr-cell pr-blank',i?'—':'순위 확인 보류'));
+            else grid.append(rankCell(old,i+1,true,a.common.includes(old?.code)));
+            grid.append(rankCell(v,i+1,false,a.common.includes(v?.code)));
+        }
+        const shown=[...new Set([...a.seven,...a.v5])];
+        for(const r of shown){
+            const match=matchSignals(d,r.code,now,source,history);
+            if(!match)continue;
+            const line=node('div','pr-match');
+            const parts=signalLine(match,true);
+            line.append(node('b','',r.name||r.code),parts.firstElementChild,parts);
+            signals.append(line);
+        }
+        for(const r of [...new Set([...shown,...d.rows])]){
+            const seven=a.seven.indexOf(r),v5=a.v5.indexOf(r);
+            const line=node('div','pr-reason');
+            line.append(node('b','',r.name||r.code),
+                node('span','','7조건 · '+(seven<0?a.reasons.get(r.code):seven+1+'위 · 테마 '+pct(r.th_ret))),
+                node('span','','V5 · '+(v5<0?r.reason||'미선정':v5+1+'위 · '+(finite(r.score)?r.score+'점':'점수 미확인'))));
+            reasons.append(line);
+        }
+        pr('more').textContent='종목별 순위와 제외 이유 · '+d.rows.length+'개';
+        pr('why').hidden=!d.rows.length;
+    }
+    if(pr('date'))pr('date').onchange=()=>{
+        const latest=rankDates(snapshots,current,kst())[0];
+        savedDate=pr('date').value===latest?.date?'':pr('date').value;
+        drawRanks(kst());
+    };
     // 첫 화면과 분홍봉 탭이 같은 조회 결과와 같은 한국 시간을 쓴다.
     const first=document.getElementById('tp-pink');
     function drawFirst(now) {
@@ -241,6 +369,7 @@
         el('time').textContent=stampText;
         root.dataset.state=live?status:'history';
         el('state').textContent=live?labels[status]:phases[phase];
+        drawRanks(now);
         drawFirst(now);
         el('prior').replaceChildren();
         showPrior(el('prior'),now);
@@ -324,7 +453,7 @@
                 (!stamp.test(day.time)||day.time>now.slice(11,19))))throw Error();
             if(!current || day.date>current.date || (day.date===current.date &&
                 ((!day.preview && current.preview) || (Boolean(day.preview)===Boolean(current.preview) && day.time>current.time)))){
-                current=day;draw();
+                current=day;savedDate='';draw();
             }
             el('feedback').textContent=force?'확인 '+kst().slice(11,16):'';
         }catch(_){el('feedback').textContent='갱신 실패 · 조회 날짜 확인';}
