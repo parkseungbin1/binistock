@@ -33,6 +33,25 @@ body.light-mode #tp-pink {--pf:#a21d60;--pf-text:#17243d;--pf-sub:#51627b}
 #tp-pink .tpf-up {color:var(--bvRise,#ff95a3)}
 #tp-pink .tpf-down {color:var(--bvFall,#8dc0ff)}
 #tp-pink .tpf-arrow {font-size:20px;color:var(--pf-sub)}
+/* 분홍봉 점수와 다른 전략의 점수는 같은 줄에서 더하지 않는다. */
+:is(#tp-pink,.pk) .ps-line {
+  display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;grid-column:1/-1;min-width:0;
+  margin:3px 0 5px;line-height:1.5;font-size:13px;letter-spacing:-.01em;text-align:left;
+  color:var(--pf-sub,var(--dim));font-variant-numeric:tabular-nums
+}
+:is(#tp-pink,.pk) .ps-line>* {white-space:nowrap}
+:is(#tp-pink,.pk) .ps-double {color:var(--bvMint,#61e1c6);background:#23caab1c;border-radius:5px;padding:1px 7px;font-weight:700}
+:is(#tp-pink,.pk) .ps-also {color:var(--pf,var(--rose))}
+:is(#tp-pink,.pk) .ps-watch {color:var(--bvGold,#ffd079);font-weight:650}
+body.light-mode :is(#tp-pink,.pk) .ps-double {color:#006c58}
+body.light-mode :is(#tp-pink,.pk) .ps-watch {color:#8d4708}
+:is(#tp-pink,.pk) .ps-past {border-top:1px solid #a986a44a;margin-top:5px;font-size:13px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+:is(#tp-pink,.pk) .ps-past summary {display:flex;align-items:center;gap:8px;min-height:38px;color:var(--pf-sub,var(--dim));padding:6px 0;cursor:pointer;font-weight:600}
+:is(#tp-pink,.pk) .ps-past summary::after {content:'';width:6px;height:6px;border-right:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);flex-shrink:0;margin:0 4px 3px auto}
+:is(#tp-pink,.pk) .ps-past[open] summary::after {transform:rotate(225deg);margin-top:5px}
+:is(#tp-pink,.pk) .ps-record {display:flex;align-items:center;gap:1px 13px;flex-wrap:wrap;padding-top:6px}
+:is(#tp-pink,.pk) .ps-note {font-size:13px;color:var(--pf-sub,var(--dim));margin:6px 0}
+.pk .pm .pm-desc .ps-line {width:100%}
 #tp-pink {container-type:inline-size}
 @container (max-width:495px) {
   #tp-pink .tpf-row {grid-template-columns:minmax(0,1fr) auto 10px;gap:3px 7px}

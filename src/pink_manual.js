@@ -71,8 +71,46 @@
         result.rows=[...shown.values()];
         return result;
     }
+    const fields={condition:'내 조건식',closing:'AI 종가',swing:'AI 스윙',breakout:'돌파',pullback:'눌림'};
+    function signalText(entry,confirmed) {
+        const values=Object.entries(fields).filter(([k])=>finite(entry[k])).map(([k,name])=>name+' '+entry[k]+'점');
+        if(!values.length)return null;
+        const label=confirmed===true?'더블컨펌 기록':confirmed==='closing'?'종가 더블컨펌':
+            confirmed==='swing'?'스윙 더블컨펌':'동시 포착';
+        return {label,double:Boolean(confirmed),values};
+    }
+    function stored(row) {
+        return signalText({condition:row.cond,closing:row.ai},row.double===true);
+    }
+    function matchSignals(day,code,now,feed,history) {
+        const phase=session(day,now);
+        if(phase==='preview'||phase==='wait'||!/^[0-9A-Z]{6}$/.test(code)||!stamp.test(day.time))return null;
+        if(phase==='past'||phase==='closed'){
+            const saved=history.find(d=>d.date===day.date && d.time===day.time.slice(0,5));
+            const row=saved?.rows.find(r=>r.code===code && finite(r.pink));
+            if(row)return stored(row);
+        }
+        if(feed.date!==day.date || !stamp.test(feed.time) || feed.time<day.time ||
+            (day.date===now.slice(0,10) && feed.time>now.slice(11,19)))return null;
+        const item=feed.items?.[code];
+        if(!item)return null;
+        const confirm=finite(item.condition) && ['closing','swing'].includes(item.confirm) &&
+            finite(item[item.confirm]) && item.confirm;
+        const result=signalText(item,confirm);
+        if(result && Array.isArray(item.watch))result.watch=item.watch;
+        return result;
+    }
+    function priorSignals(day,now,history) {
+        const phase=session(day,now);
+        if(phase!=='preview' && phase!=='wait')return null;
+        const past=history.find(d=>(d.date<now.slice(0,10) ||
+            (phase==='preview' && d.date===now.slice(0,10) && now.slice(11,16)>='15:30')) && (!day || d.date<=day.date));
+        if(!past)return null;
+        const rows=past.rows.filter(r=>r.pass===true && stored(r));
+        return rows.length?{date:past.date,rows}:null;
+    }
     if (typeof document === 'undefined') {
-        module.exports={review,session,target,measureText,firstPicks};
+        module.exports={review,session,target,measureText,firstPicks,matchSignals,priorSignals};
         return;
     }
 
@@ -109,6 +147,37 @@
         return grid;
     }
     let current=null, busy=false, last=0, previous='';
+    const source=JSON.parse(document.getElementById('pink-sources')?.textContent||'{}');
+    let history=[];
+    function signalLine(match){
+        const line=node('span','ps-line');
+        line.append(node('strong',match.double?'ps-double':'ps-also',match.label));
+        for(const text of match.values)line.append(node('span','ps-score',text));
+        for(const text of match.watch||[])line.append(node('span','ps-watch',text));
+        return line;
+    }
+    function addSignals(box,day,code,now){
+        const hit=matchSignals(day,code,now,source,history);
+        if(hit)box.append(signalLine(hit));
+    }
+    function showPrior(box,now){
+        const past=priorSignals(current,now,history);
+        if(!past)return;
+        const matched=past.rows.filter(r=>r.double===true);
+        const fold=node('details','ps-past');
+        const title=matched.length?'더블컨펌 · '+(matched[0].name||matched[0].code)+
+            (matched.length>1?' 외 '+(matched.length-1)+'개':''):'동시 포착 '+past.rows.length+'개';
+        const summary=node('summary','',past.date.replaceAll('-','.')+' 정기 기록 · '+title);
+        summary.setAttribute('aria-label',summary.textContent+' 상세');
+        fold.append(summary);
+        for(const r of past.rows){
+            const line=node('div','ps-record');
+            line.append(node('b','',(r.name||r.code)+(finite(r.pink)?' · V5 '+r.pink+'점':'')),signalLine(stored(r)));
+            fold.append(line);
+        }
+        fold.append(node('p','ps-note','V5 통과 종목만 대조했습니다. 더블컨펌은 내 조건식에 저장된 표시이며, 남아 있는 점수만 보여줍니다.'));
+        box.append(fold);
+    }
     // 첫 화면과 분홍봉 탭이 같은 조회 결과와 같은 한국 시간을 쓴다.
     const first=document.getElementById('tp-pink');
     function drawFirst(now) {
@@ -123,7 +192,7 @@
             live&&rows.length&&status==='unknown'?' · 수동 순위 확인 보류':'';
         stamp.textContent=when+stage+note;
         box.replaceChildren();
-        if(phase==='wait')return;
+        if(phase==='wait'){showPrior(box,now);return;}
         if(!rows.length){
             box.append(node('p','tpf-empty',preview?'미리보기 통과 종목 없음':
                 status==='unknown'?'수동 순위 확인 보류 · V5 통과 없음':'통과 종목 없음'));
@@ -142,6 +211,7 @@
             const quote=node('span','tpf-quote');
             quote.append(node('span','',won(r.price)),node('small',r.chg>0?'tpf-up':r.chg<0?'tpf-down':'',pct(r.chg)));
             button.append(info,flags,quote,node('span','tpf-arrow','›'));
+            addSignals(button,current,r.code,now);
             button.onclick=()=>{
                 window.switchRecTrack('pink',null,true);
                 // 실시간 자료가 정기판보다 최신이면 지난 날짜의 카드로 이동하지 않는다.
@@ -160,6 +230,7 @@
             };
             box.append(button);
         }
+        showPrior(box,now);
     }
     function draw() {
         const now=kst(),phase=session(current,now);
@@ -171,6 +242,8 @@
         root.dataset.state=live?status:'history';
         el('state').textContent=live?labels[status]:phases[phase];
         drawFirst(now);
+        el('prior').replaceChildren();
+        showPrior(el('prior'),now);
         const content=el('feature');
         content.replaceChildren();
         if (lead && phase!=='preview' && phase!=='wait') {
@@ -181,7 +254,9 @@
             const text=status==='hold'?'위쪽 매물 10% 이상 · 차순위도 보류':
                        status==='caution'?'장중 평균가보다 3% 이상 높습니다. 과열에 주의하세요.':
                        '위쪽 매물 10% 미만 · 평균가 이격 +3% 미만';
-            content.append(title,values(lead,true),node('p','pm-explain',live?text:'당시 판정 · '+labels[status]+'　'+text));
+            content.append(title);
+            addSignals(content,current,lead.code,now);
+            content.append(values(lead,true),node('p','pm-explain',live?text:'당시 판정 · '+labels[status]+'　'+text));
             const info=node('p','pm-info','NXT 장전 확인 · 고점 대비 '+pct(m.high)+' · 15:'+m.at.slice(2)+' 봉');
             content.append(info);
         } else {
@@ -202,15 +277,33 @@
             const reason=phase==='preview'?'참고':phase==='wait'?'대기':
                 r.reason || (lead===r?(live?'1위 · ':'당시 1위 · ')+labels[status]:lead?'차순위':'순위 미확정');
             desc.append(node('span','',reason+' · '+won(m.price)+' '+pct(m.chg)));
+            addSignals(desc,current,r.code,now);
             line.append(desc,values(r,false));rows.append(line);
         }
         if (phase==='preview' || (!lead && checked.length<=3)) more.open=true;
+        if(root.querySelector('.ps-line') && (phase==='live'||phase==='closed') && current.date===source.date &&
+            stamp.test(source.time) && source.time>=current.time){
+            content.append(node('p','pm-info','전략 대조 '+source.time.slice(0,5)+
+                (source.hts?' · 내 조건식 '+source.hts:' · 내 조건식 미확인')+' · V5 추가 점수 없음'));
+        }
     }
     const valid=d=>d && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && /^\d{2}:\d{2}:\d{2}$/.test(d.time)
         && Array.isArray(d.rows) && d.rows.every(r=>r && typeof r.code==='string');
     const seed=JSON.parse(document.getElementById('pink-manual-data').textContent);
     if (valid(seed)) current=seed;
     draw();
+    // 정기 기록과 V5 카드는 이 스크립트 뒤에서 생성된다. 갱신된 수동판과 정기판의 시각을 분리한다.
+    function completePage(){
+        history=JSON.parse(document.getElementById('dashboard-comparisons')?.textContent||'[]');
+        draw();
+        const now=kst();
+        for(const card of document.querySelectorAll('.pk-main .pk-stock[data-pink-code]')){
+            const match=matchSignals(seed,card.dataset.pinkCode,now,source,history);
+            if(match)card.querySelector('.pk-name')?.after(signalLine(match));
+        }
+    }
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',completePage,{once:true});
+    else completePage();
 
     // 정기판 빌드가 늦어도 이 영역만 공개 시세로 갱신한다. 이전 자료가 오늘 후보를 덮지 않는다.
     async function refresh(force=false) {

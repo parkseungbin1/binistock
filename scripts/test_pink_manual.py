@@ -6,11 +6,37 @@ import unittest
 from bs4 import BeautifulSoup
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.pink_view import render
+from src.pink_view import render, render_pink_sources
 from src.today_picks import build_today_plan, render_today_box_html
 
 
 class ManualSection(unittest.TestCase):
+    def test_pink_sources_allowlist_and_date(self):
+        c = dict(code='000101', score=97, tags=['👑종가더블컨펌'], private='공개금지')
+        def pack(closing_date='2027-01-04', hts_time='2027-01-04 15:05:30'):
+            raw = render_pink_sources('2027-01-04 15:10:00 KST', closing_date, hts_time,
+                [dict(c, score=90),dict(c, code='</script>')], [c], [dict(c, code='000102', score=0)],
+                [dict(c, score=float('nan'))], [])
+            self.assertNotIn('공개금지',raw)
+            self.assertEqual(raw.count('</script>'),1)
+            return json.loads(BeautifulSoup(raw,'html.parser').select_one('#pink-sources').string)
+        p=pack()
+        self.assertEqual(p,dict(date='2027-01-04',time='15:10:00',hts='15:05',items={
+            '000101':dict(closing=90,condition=97,confirm='closing'),'000102':dict(swing=0)}))
+        self.assertNotIn('closing',pack('2027-01-03')['items']['000101'])
+        for when in ('',None,'2027-01-03 15:10:10','2027-01-04 17:10:11','미확인'):
+            self.assertEqual(pack(hts_time=when)['items']['000101'],dict(closing=90))
+        self.assertEqual(c['tags'],['👑종가더블컨펌'])
+
+    def test_watch_does_not_make_a_new_buy(self):
+        w=dict(code='000101',score=88,tags=['🌊스윙더블컨펌'])
+        plan={'swing_rows':[dict(w,kind='blocked',status='미공개')]}
+        html=render_pink_sources('2027-01-04 15:10:03 KST','2027-01-04','2027-01-04 15:09:51',
+                                 [],[w],[w],[],[],plan)
+        row=json.loads(BeautifulSoup(html,'html.parser').script.string)['items']['000101']
+        self.assertEqual(row,dict(condition=88,swing=88,confirm='swing',watch=['스윙 관망']))
+        self.assertNotIn('미공개',html)
+
     def test_today_priority_display_only(self):
         p=build_today_plan([dict(code='001234',name='종가',score=90)],[],[],30)
         page=BeautifulSoup(render_today_box_html(p,'확인',today='2027-01-04'),'html.parser')

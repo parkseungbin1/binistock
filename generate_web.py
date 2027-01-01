@@ -1582,8 +1582,13 @@ def generate_html():
     arch_tab_html = build_encrypted_architecture_tab_html()
     from src.theme_bubble import build_theme_bubble_tab_html
     theme_bubble_html = build_theme_bubble_tab_html()
-    from src.pink_view import build_pink_tab, build_top_theme
+    from src.pink_view import build_pink_tab, build_top_theme, render_pink_sources
     pink_tab_html, pink_badge = build_pink_tab(with_badge=True)
+    pink_tab_html = render_pink_sources(
+        now_str, closing_ref_date, condition_meta.get('updated_at') if cond_is_hts else '',
+        closing_picks, condition_picks, swing_picks, breakout_picks, pullback_picks,
+        _tp_plan if today_box_html else None,
+    ) + pink_tab_html
     pink_top_html = build_top_theme()
     pink_css = (Path(__file__).resolve().parent / 'src' / 'pink_view.css').read_text(encoding='utf-8')
     live_css = (Path(__file__).resolve().parent / 'src' / 'live_view.css').read_text(encoding='utf-8')

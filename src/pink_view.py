@@ -72,6 +72,42 @@ def details(row):
     return '<details class="pk-fold"><summary>점수와 공시 상세</summary><dl>'+''.join(lines)+'</dl></details>'
 
 
+def render_pink_sources(now, closing_date, hts_at, closing, condition, swing, breakout, pullback, plan=None):
+    """공개 점수·기존 가점 태그와 관망 여부만 내보낸다. 날짜가 다른 명단은 섞지 않는다."""
+    date, clock = now[:10], now[11:19]
+    hts = str(hts_at or '')
+    valid_hts = (hts[:10] == date and re.fullmatch(r'\d{4}-\d\d-\d\d[ T](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d', hts[:19])
+                 and hts[11:19] <= clock)
+    items = {}
+    for track, rows in [('closing', closing if closing_date == date else []),
+                        ('condition', condition if valid_hts else []), ('swing', swing),
+                        ('breakout', breakout), ('pullback', pullback)]:
+        for row in rows or []:
+            if not isinstance(row, dict):
+                continue
+            code, score = str(row.get('code') or ''), row.get('score')
+            if not re.fullmatch('[0-9A-Z]{6}', code) or type(score) not in (float, int) or not math.isfinite(score):
+                continue
+            entry = items.setdefault(code, {})
+            entry[track] = score
+            if track == 'condition':
+                tags = row.get('tags') or []
+                if '👑종가더블컨펌' in tags:
+                    entry['confirm'] = 'closing'
+                elif '🌊스윙더블컨펌' in tags:
+                    entry['confirm'] = 'swing'
+    for track, name in [('closing', '종가'), ('swing', '스윙')]:
+        if track == 'closing' and closing_date != date:
+            continue
+        for row in (plan or {}).get(track + '_rows', []):
+            entry = items.get(row.get('code'))
+            if entry and row.get('kind') in ('blocked', 'off') and (track in entry or (track == 'closing' and 'condition' in entry)):
+                entry.setdefault('watch', []).append(name + (' 관망' if row['kind'] == 'blocked' else ' 쉬는 날'))
+    data = dict(date=date, time=clock, hts=hts[11:16] if valid_hts else '', items=items)
+    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False).replace('<', '\\u003c')
+    return f'<script type="application/json" id="pink-sources">{payload}</script>'
+
+
 def manual_panel(day):
     """공개 신호 중 매수 전 검토에 필요한 값만 기존 V5 목록과 분리한다."""
     seed = {}
@@ -93,8 +129,11 @@ def manual_panel(day):
       </div>
       <div class="pm-caption"><span id="pm-time"></span><span id="pm-feedback" role="status"></span></div>
       <div id="pm-feature"></div>
+      <div id="pm-prior"></div>
       <details class="pk-fold" id="pm-all" hidden><summary id="pm-count">검색 종목 지표</summary><div id="pm-rows"></div></details>
-      <details class="pk-fold" id="pm-guide"><summary>매수 기준과 +4% 매도가 계산</summary>
+      <details class="pk-fold" id="pm-guide"><summary>더블컨펌 · 매수 기준과 +4% 매도가 계산</summary>
+        <p>내 조건식과 AI 종가 또는 스윙이 겹치면 조건식 계산에 4점이 한 번 반영됩니다. 점수 상한과 관망 기준은 그대로 적용됩니다. 돌파·눌림은 동시 포착으로 표시합니다.</p>
+        <p>분홍봉의 V5 점수와 수동 순위는 바뀌지 않습니다. 지난 더블컨펌은 조건식에 저장된 기록입니다. 각 명단의 조회 시각은 다를 수 있습니다.</p>
         <ol>
           <li>분홍봉 찾기 전체에서 당일 NXT 장전 거래가 확인된 종목을 봅니다. 직전 7일 경보와 +29.5% 이상 급등은 제외합니다. V5 통과 여부와 별개입니다.</li>
           <li>직전 최대 249거래일 고가보다 5% 이상 낮은 후보 중 상승률 1위를 고릅니다. 같으면 거래대금이 큰 순, 종목코드 오름차순입니다.</li>
