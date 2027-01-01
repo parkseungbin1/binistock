@@ -196,10 +196,37 @@ def history(days):
         <ul>{''.join(records)}</ul></details>"""
 
 
-def render(data):
+def exit_panel(data):
+    payload = json.dumps(data or {}, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
+    script = (HERE / 'pink_exit.js').read_text(encoding='utf-8')
+    return f"""<div id="pink-exit" class="px" role="region" aria-labelledby="px-title">
+      <div class="px-head">
+        <div><h3 id="px-title">매도 확인</h3><span id="px-stamp"></span></div>
+        <button type="button" id="px-help" aria-controls="px-guide" aria-expanded="false">매도 기준</button>
+      </div>
+      <div id="px-guide" hidden>
+        <ol>
+          <li>정기 신호일 종가에 샀다고 가정합니다. 매수일은 0일, 다음 거래일부터 최대 5거래일입니다. 실제 단가를 입력하면 목표가를 다시 계산합니다.</li>
+          <li>기본은 +4%입니다. 신호 당시 평균가 이격이 +3% 이상이고 첫날 정규장 고가가 목표가 미만이며 종가가 매수가보다 낮으면 ‘+3% 검토’에 표시합니다. 첫날 장전도 미도달했는지 확인하면 둘째 날부터 +3%를 표시합니다.</li>
+          <li>1~4일째 종가가 당일 포함 최근 5개 정규장 종가의 평균보다 낮으면 다음 장전까지 목표가를 시도한 뒤 정규장 시가에 잔량을 정리하는 기준입니다. 5일째 남은 수량은 종가 정리 기준입니다.</li>
+        </ol>
+        <p>호가에 맞춰 올린 비용 전 가격입니다. 정규장 고가 도달만으로 매도 완료를 판정하지 않습니다. NXT 장전과 주문 체결은 직접 확인하세요.</p>
+        <p>신호·시세는 정기 배포 때 갱신됩니다. ‘내 종목’과 매수가는 이 브라우저에만 저장되며 다른 기기에 전송되지 않습니다.</p>
+      </div>
+      <div id="px-tabs" role="group" aria-label="확인할 매도 조건"></div>
+      <p class="px-caption" id="px-info"></p>
+      <div id="px-list"></div>
+      <button type="button" id="px-more" hidden>더 보기</button>
+      <p class="px-foot" id="px-feedback" role="status"></p>
+    </div>
+    <script type="application/json" id="pink-exit-data">{payload}</script>
+    <script>{script}</script>"""
+
+
+def render(data, exit_data=None):
     days = data.get('days') or []
     if not days:
-        return f'<section class="pk"><h2>분홍봉 찾기</h2><p>아직 표시할 정기 조회 기록이 없습니다.</p>{manual_panel(None)}</section>'
+        return f'<section class="pk"><h2>분홍봉 찾기</h2><p>아직 표시할 정기 조회 기록이 없습니다.</p>{manual_panel(None)}{exit_panel(exit_data)}</section>'
     d = days[0]
     date = datetime.strptime(d['date'],'%Y-%m-%d').date()
     today = datetime.now(KST).date()
@@ -215,9 +242,11 @@ def render(data):
     return f"""<section class="pk" aria-label="분홍봉 찾기">
     <div class="pk-head"><div><time>{stamps}</time><h2>분홍봉 찾기</h2></div>
       <div class="pk-stage"><strong>{status}</strong><small>{health}</small></div></div>
-    <p class="pk-note">{notice} 자동 주문 없음.</p>
+    <p class="pk-note">{notice} 자동 주문 없음.
+      <button id="px-jump" type="button" aria-controls="pink-exit">매도 확인 ↓</button></p>
     <div class="pk-stats"><span>검색 <b>{len(d['rows'])}</b></span><span>V5 통과 <b>{len(picked)}</b></span><span>V5 제외 <b>{len(out)}</b></span></div>
     {manual_panel(d)}
+    {exit_panel(exit_data)}
     <div class="pk-grid"><div class="pk-main">
       <h3>V5 통과 종목 <small>3점 이상 45% · 2점 22.5%</small></h3>{show(picked) or empty}
       <h3>V5 제외 사유 <small>{len(out)}종목</small></h3>{show(out) or '<p class="pk-note">제외 종목 없음</p>'}
@@ -234,7 +263,14 @@ def build_pink_tab(with_badge=False):
     badge = '기록 없음'
     try:
         data = json.loads(path.read_text(encoding='utf-8'))
-        html = render(data)
+        try:
+            from src import pink_exit
+            prices = pink_exit.snapshot(data.get('days') or [], datetime.now(KST),
+                                        reader=pink_exit.read_daily, cache=pink_exit.CACHE)
+        except Exception as exc:
+            logging.warning('분홍봉 매도 시세 표시 보류 (%s)', type(exc).__name__)
+            prices = None
+        html = render(data, exit_data=prices)
         if data.get('days'):
             day = data['days'][0]
             count = sum(1 for row in day['rows'] if row.get('picked'))
